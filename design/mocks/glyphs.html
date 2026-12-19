@@ -687,9 +687,16 @@ function logoPNG(width=2048,ink=LOGO_INK,heat=LOGO_HEAT){
   return new Promise(res=>{const svg=logoSVG(ink,heat),m=svg.match(/width="(\d+)" height="(\d+)"/),w=+m[1],h=+m[2],img=new Image();
     img.onload=()=>{const cv=document.createElement('canvas');cv.width=width;cv.height=Math.round(width*h/w);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);res(cv.toDataURL('image/png'));};
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
-function download(name,href){const a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();}
-document.getElementById('dlSvg').addEventListener('click',()=>download('sauuna-logo.svg','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSVG())));
-document.getElementById('dlPng').addEventListener('click',async()=>download('sauuna-logo.png',await logoPNG()));
+/* Saving: in the artifact viewer through its downloads capability (the viewer confirms); opened as a
+   plain file, through an ordinary download link. Where neither can save, the buttons hide. */
+let saver=null;const dlBar=document.getElementById('dlSvg').parentNode;
+if(window.claude&&typeof claude.use==='function'){dlBar.hidden=true;claude.use('downloads').then(ns=>{saver=ns;dlBar.hidden=!ns;}).catch(()=>{});}
+async function offer(name,data,mime){
+  if(saver){try{await saver.save({filename:name,data});}catch(e){if(e&&['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e.code))dlBar.hidden=true;}return;}
+  if(window.claude)return;
+  const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('dlSvg').addEventListener('click',()=>offer('sauuna-logo.svg',logoSVG(),'image/svg+xml'));
+document.getElementById('dlPng').addEventListener('click',async()=>{const u=await logoPNG(),b=await (await fetch(u)).blob();offer('sauuna-logo.png',b,'image/png');});
 window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...o,...viewOf(P)};syncControls();schedule();}};
 
 /* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
