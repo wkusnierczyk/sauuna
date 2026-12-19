@@ -531,9 +531,24 @@ const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color
 const sheetChars=[...'0123456789:%°-+/·','ABCDEFGHIKLMNOPRSTUVWXYZ',...'abcdefghijklmnopqrstuvwxyzäöü'].flatMap(s=>[...s]);
 let skel=false,pixMode='aa';
 function cellCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function drawGlyphCell(cv,ch){
+/* a glyph's ink in its own units: the pen's half width around strokes (more at flat mitred corners), dots, waves */
+function inkBounds(g){const hw=P.weight*(P.terminals==='round'?0.5:0.75),b=[Infinity,Infinity,-Infinity,-Infinity];
+  const add=(x,y,r)=>{b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r);};
+  for(const l of [...g.d,...g.c])for(const [x,y] of l)add(x,y,hw);
+  for(const [x,y,r] of g.dots)add(x,y,r);
+  for(const l of g.waves)for(const [x,y] of l)add(x,y,P.weight*0.3);
+  return b;}
+/* one scale and baseline for every cell: the usual ones, unless some glyph's ink would leave the cell,
+   then the largest that keeps all of it inside */
+function cellFrame(gs,W,H){const pad=4;let top=1,bot=0,wid=0;
+  for(const g of gs){const b=inkBounds(g);top=Math.max(top,b[3]);bot=Math.min(bot,b[1]);wid=Math.max(wid,b[2]-b[0]);}
+  const cap=H*0.58,base=H*0.78;
+  if(base-top*cap>=pad&&base-bot*cap<=H-pad&&wid*cap<=W-2*pad)return {cap,base};
+  const c=Math.min(cap,(H-2*pad)/(top-bot),(W-2*pad)/wid);
+  return {cap:c,base:H/2+(top+bot)/2*c};}
+function drawGlyphCell(cv,ch,fr){
   const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const cap=H*0.58,base=H*0.78,g=GLYPHS[ch](),gw=adv(g)*cap,x0=(W-gw)/2;
+  const {cap,base}=fr,g=GLYPHS[ch](),gw=adv(g)*cap,x0=(W-gw)/2;
   ctx.strokeStyle=tok('--line');ctx.lineWidth=1;
   for(const y of [base,base-cap*P.xheight,base-cap]){ctx.beginPath();ctx.moveTo(4,Math.round(y)+.5);ctx.lineTo(W-4,Math.round(y)+.5);ctx.stroke();}
   const ink=getComputedStyle(document.body).color;
@@ -541,12 +556,14 @@ function drawGlyphCell(cv,ch){
 }
 function buildSheet(){
   const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c}"></canvas></div>`).join('');}
-  sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c));
   const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['ä','steam'],['ö','steam'],['ü','steam']];
   const ae=document.getElementById('alts');
   /* ä ö ü (no value): drawn in the current settings, so the waves the Steam controls set are shown */
   if(!ae.childElementCount)ae.innerHTML=alts.map(([c,k,v],i)=>`<div class="cell"><canvas id="a${i}" width="172" height="172" aria-label="${c} ${k} ${v??''}"></canvas><span>${c}${v==null?'':' · '+String(v)}</span></div>`).join('');
-  alts.forEach(([c,k,v],i)=>{if(v==null){drawGlyphCell(document.getElementById('a'+i),c);return;}const keep=P[k];P[k]=v;drawGlyphCell(document.getElementById('a'+i),c);P[k]=keep;});
+  const alt=([,k,v],fn)=>v==null?fn():withP({[k]:v},fn);
+  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);
+  sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c,fr));
+  alts.forEach((a,i)=>alt(a,()=>drawGlyphCell(document.getElementById('a'+i),a[0],fr)));
 }
 const BLURS=[['none',0],['light',0.5],['medium',1],['heavy',1.5],['very heavy',2]];
 const FACES=[['Sauuna',null],['Atkinson Hyperlegible','"Atkinson Hyperlegible", sans-serif'],['B612 Mono','"B612 Mono", monospace']];
