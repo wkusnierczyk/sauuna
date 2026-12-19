@@ -168,6 +168,12 @@ The first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
 - **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü` with heat waves; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
+- **Punctuation off the baseline follows the waist and the bowls** (owner, 2026-12-19), so it sits in the same geometry as the figures it stands between (`12:45`, `2× 3:00`, `-5°`):
+  - the dashes, `+`, `×` and `·` are centred on the 8's waist (§7, Waists);
+  - the colon's dots sit at the centres of the 8's two bowls; the semicolon's upper dot sits like the colon's;
+  - `°`, `′`, `'` and `"` hang from the cap height, where the figures' tops are.
+  
+  Each of these marks gets a row in the lab's Waists, matching the waist by default. A mark can still be given its own height, which matters most for the hyphen inside lowercase words.
 - **Files:** `Sauuna-Regular.ttf` (for apps and the watch pipeline) and `Sauuna-Regular.woff2` (for the web).
 - **Not in it:** capital umlauts, a Bold, kerning, the `ss01` alternate and the `uu` ligature (§5).
 

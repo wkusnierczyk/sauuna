@@ -3,6 +3,17 @@
 A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a project of its own. Release
 0.1.0 is planned: `design.md` §12, the milestone `0.1.0`, and its issues.
 
+## First session in Claude Code
+
+Do these before any issue, once; the planning session could not (it had no GraphQL):
+
+1. Create the project board: `gh project create --owner wkusnierczyk --title Sauuna`.
+2. Convert its Status field to `Pending` / `Parked` / `Progressing` / `Done`, as the playbook's
+   `reference/tracking.md` shows (one `updateProjectV2Field` mutation, colours as its table gives).
+3. Add every issue of this repository to it, and wkusnierczyk/garmin-sauna-app#33, which waits on this
+   release. Set each card's Status from its `progress:` label (all `Pending` at the start).
+4. Link the board to the repository, and remove this section in the PR that does it.
+
 ## Rules
 
 - `design/design.md` is authoritative. A change of direction goes there first.
@@ -39,10 +50,8 @@ The playbook's `reference/tracking.md` applies, adapted to a font, which has no 
   included, closed when the release is out; and `Backlog`, for work wanted but not scheduled.
 - **Issues:** one per branch, one at a time, in the order the milestone's issues give (their bodies name
   what they depend on). Title prefixes `[FEATURE]`, `[BUG]`, `[CLEANUP]`, `[DOCS]`.
-- **Project board:** "Sauuna", Status `Pending` / `Parked` / `Progressing` / `Done`, with every issue on it.
-  **Not yet created**: the session that planned 0.1.0 had no GraphQL. The first Claude Code session
-  creates it (`gh project create --owner wkusnierczyk --title Sauuna`, then the Status field as the
-  playbook converts it) and adds every issue and PR.
+- **Project board:** "Sauuna", Status `Pending` / `Parked` / `Progressing` / `Done`, with every issue and PR
+  on it, set together with the `progress:` label. Created in the first session (above).
 - **PRs:** every change goes through a PR from now on, even while `main` is unprotected: the playbook's
   steps (title prefix, labels, `Closes #N`, Copilot's review, then Codex locally with
   `~/dev/garmin/playbook/tools/codex-review.sh`, then the independent review). The owner merges.
