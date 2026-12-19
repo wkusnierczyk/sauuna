@@ -67,7 +67,7 @@ Roughly in order of effect on reading small, blurred text:
 7. **Roundness.** Below about one pixel a corner radius disappears, so roundness shows through rounded terminals and soft corners, and through superelliptic curves (squarish rounds, as in DIN or B612). Squarish rounds also sit better on the pixel grid than circles. A fully geometric face (circular `o`, single-storey `a`) looks calm but has a small x-height and ambiguous shapes; humanist faces read best small.
 8. **Terminals.** Horizontal or rounded stroke ends stay crisp; angled cuts become jagged in a bitmap.
 9. **Pixel fit.** Below about 20 px the automatic conversion turns muddy; those sizes are tuned by hand. On MIP displays, check with few colours and little antialiasing.
-10. **Character.** Warmth comes from the soft corners and the steam (§5), not from quirks in the letters: legibility first.
+10. **Character.** Warmth comes from the soft corners and the steam (§5), not from quirks in the letters: legibility first. Tapered stroke ends are an experiment that works against even strokes (4): a thinned end is the first part blur and small pixels lose, so taper belongs at display sizes, if anywhere.
 
 ## 5. The steam on u
 
@@ -85,7 +85,7 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 - **Rise and drop:** the first u raised, the second lowered.
 - **Overlap:** the second u slid into the first, from touching, through sharing a stem, to starting inside the first u's opening.
 - **Flip:** the second u mirrored, so its stem is on the left and the pair is symmetric.
-- **Steam:** one wave per u, or one group shared over both.
+- **Steam:** one wave per u, or one group shared over both; aligned at one height above the higher u, or each wave at a constant distance above its own u.
 - **Vessel:** the u's width, a plain stem or a round cup, and a handle.
 - **Steam weight, gap and end:** how heavy the waves are, how far above the rim they start, and whether they taper.
 
@@ -104,13 +104,15 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | x-height | lowercase height, as a share of the cap height |
 | Squareness | the superellipse exponent of every round: 2 is a circle, higher is squarer |
 | Aperture | how far `c e s 2 3 5 6 9` open |
-| Bowls | the upper bowl of `3 8 B S s` against the lower; the bowl of `6 9` and the lower bowl of `a`, each of its own size or matched to the 8's top or bottom bowl |
+| Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl |
+| a bowl to stem | how far the bowl of `a` stops short of its stem; 0 puts the bowl's side on the stem |
 | Terminals | round or flat stroke ends |
 | Spacing | the space around each glyph |
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
-| Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed, `7` straight or curved |
+| Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
+| Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10) |
 | Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
-| Logo | rise and drop, overlap, flip, own or shared steam, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
+| Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 
@@ -142,6 +144,7 @@ Proposed: the **SIL Open Font License 1.1**, as the owner's apps use for their f
 | Labels | Capitals, mixed case, or both, in the sauna app. Decides whether tier 2 or tier 3 comes next. |
 | Steam threshold | The smallest size that keeps the wave on `u`. |
 | Weights | One weight per size, or a Regular and a Bold. |
+| Text and display | Whether the face splits into a text style for the watch (even strokes, no steam) and a display style for the logo and large sizes (steam, taper), drawn from the same skeletons. |
 | Repository visibility | Private now; public at the first release, if the licence is OFL. |
 
 ## 12. References
