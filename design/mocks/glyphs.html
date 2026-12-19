@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sauuna glyph lab</title>
-<meta name="claude:search" content="A parametric type design lab for Sauuna, a typeface for reading a watch in the sauna. Sliders shape every glyph at once (weight, width, x-height, squareness, apertures, figure details, steam waves above the u) and the results show live on two round watch screens, a glyph sheet, a fog legibility ladder and pixel previews. Also called a font playground or glyph editor.">
+<meta name="claude:search" content="A parametric type design lab for Sauuna, a typeface for reading a watch in the sauna. Sliders shape every glyph at once (weight, width, x-height, squareness, apertures, figure details, steam waves above the u) and the results show live on two round watch screens or a glyph sheet beside the controls, a fog legibility ladder and pixel previews. Also called a font playground or glyph editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
@@ -30,12 +30,21 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
 .dial canvas{width:100%;height:100%;display:block;border-radius:50%}
 .dial .haze{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(235,240,245,.35) 60%,rgba(220,228,235,.25));opacity:0}
 .side{display:grid;gap:36px;min-width:0}
-@media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}.faces{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.dial{width:100%}}
+.lview{justify-self:center}
+#watchView{display:grid;gap:18px;justify-items:center}
+.sheetslot{width:min(380px,40vw);max-height:calc(100vh - 110px);overflow-y:auto;display:grid;gap:10px;align-content:start;padding:2px}
+.sheetslot .sheet{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px}
+[hidden]{display:none!important}
+@media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}.faces{position:static}#watchView{grid-template-columns:repeat(2,minmax(0,1fr))}.dial{width:100%}.sheetslot{width:100%;max-height:none}}
 </style>
 <main>
   <aside class="faces">
+    <div class="seg lview" id="lviewSeg" role="radiogroup" aria-label="Left panel shows"><input type="radio" name="lview" id="lv_watch" value="watch" checked><label for="lv_watch">Watch</label><input type="radio" name="lview" id="lv_set" value="set"><label for="lv_set">Glyph sheet</label></div>
+    <div id="watchView">
     <figure><div class="dial"><canvas id="dialA" width="416" height="416" aria-label="Running screen on a 416 px AMOLED watch"></canvas><div class="haze" id="hazeA"></div></div><figcaption>AMOLED, 416 px (epix Pro 47 mm)</figcaption></figure>
     <figure><div class="dial"><canvas id="dialM" width="280" height="280" aria-label="Running screen on a 280 px MIP watch" style="image-rendering:pixelated"></canvas><div class="haze" id="hazeM"></div></div><figcaption>MIP, 280 px, 64 colours (fēnix 7X)</figcaption></figure>
+    </div>
+    <div id="sheetSlot" class="sheetslot" hidden></div>
   </aside>
   <div class="side">
 
@@ -90,8 +99,9 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 <section>
   <h2>Glyph sheet</h2>
   <p>Grey lines mark the baseline, the x-height and the cap height. Turn on the skeleton to see the pen's path.</p>
-  <div class="bar" style="margin-bottom:12px"><span class="seg" id="skelSeg"></span></div>
-  <div class="sheet" id="sheet"></div>
+  <div id="sheetBlock" style="display:grid;gap:12px"><div class="bar"><span class="seg" id="skelSeg"></span></div>
+  <div class="sheet" id="sheet"></div></div>
+  <p id="sheetMoved" class="hint" hidden>The glyph sheet is in the left panel now. Switch the panel back to Watch to have it here.</p>
   <h2 style="margin-top:22px">Alternates</h2>
   <p>The discrete choices, all drawn, so none hides behind a control.</p>
   <div class="sheet" id="alts"></div>
@@ -480,6 +490,16 @@ function syncControls(){
 }
 function stepOf(id){for(const [,items] of GROUPS)for(const it of items)if(it[0]===id&&!Array.isArray(it[2]))return it[4];return null;}
 
+/* ---------- left panel: watch, or the glyph sheet itself ---------- */
+let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet')lview=v;}catch(e){}
+const sheetBlock=document.getElementById('sheetBlock'),sheetHome=document.getElementById('sheetMoved');
+function showView(){const slot=document.getElementById('sheetSlot'),onLeft=lview==='sheet';
+  document.getElementById('watchView').hidden=onLeft;slot.hidden=!onLeft;sheetHome.hidden=!onLeft;
+  if(onLeft&&sheetBlock.parentNode!==slot)slot.append(sheetBlock);
+  if(!onLeft&&sheetBlock.parentNode===slot)sheetHome.before(sheetBlock);
+  document.getElementById('lv_'+(onLeft?'set':'watch')).checked=true;}
+document.getElementById('lviewSeg').addEventListener('change',e=>{lview=e.target.value==='set'?'sheet':'watch';try{localStorage.setItem('sauuna-lab-view',lview);}catch(_){}showView();});
+
 /* ---------- redraw ---------- */
 let raf=0;
 function redraw(){raf=0;
@@ -512,7 +532,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=Math.min(188,Math.max(96,hr+(secs%7===0?-3:1)));
   drawDial(document.getElementById('dialA'),null);drawDial(document.getElementById('dialM'),P.dialPixels==='mono'?'mono':'mip');}
   requestAnimationFrame(tick);}
-redraw();
+redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});
 hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...d};syncControls();schedule();}});
