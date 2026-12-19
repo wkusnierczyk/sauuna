@@ -191,6 +191,8 @@ Sauuna-0.1.0/
   specimen.png       every character, and a sample at watch sizes
 ```
 
+The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes.
+
 The version is semantic: 0.x while the shapes may still change; a change to a shape is a minor version, a fix to a file that leaves the shapes alone a patch. The sauna app pins a release, as it would pin a face from `google/fonts`.
 
 ### 12.3 The product page
