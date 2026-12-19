@@ -140,6 +140,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 .icons{display:flex;gap:10px;align-items:end}
 .icons canvas{width:auto;image-rendering:pixelated;background:#000;border-radius:50%}
 </style>
+<style>.ctl.follow input[type=range],.ctl.follow output{opacity:.4}</style>
 <section>
   <h2>Logo</h2>
   <p>The current settings with a few logo parameters changed, and the launcher icon at 40 and 24 px beside each. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
@@ -167,7 +168,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 <script>
 {
 /* ---------- parameters ---------- */
-const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,topBowl:0.46,terminals:'round',spacing:0.09,
+const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,topBowl:0.46,nineBowl:0.62,nineMatch:'own',aBowl:0.66,aMatch:'own',terminals:'round',spacing:0.09,
   join:1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
   logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa'};
@@ -192,9 +193,14 @@ const GROUPS=[
     ['xheight','x-height',0.55,0.8,0.01,'Lowercase height, share of cap height'],
     ['squareness','Squareness',2,6,0.05,'2 is a circle; higher is squarer'],
     ['aperture','Aperture',0,1,0.01,'How far c e s 2 3 5 6 9 open'],
-    ['topBowl','Top bowl',0.38,0.5,0.005,'Upper bowl of 3 8 B S, against the lower'],
     ['spacing','Spacing',0.02,0.22,0.005,'Space each side of a glyph'],
     ['terminals','Terminals',[['round','Round'],['flat','Flat']]]]],
+  ['Bowls',[
+    ['topBowl','Top bowl',0.38,0.5,0.005,'Upper bowl of 3 8 B S s, against the lower'],
+    ['nineBowl','6 9 bowl',0.4,0.75,0.005,'Height of the bowl of 6 and 9'],
+    ['nineMatch','6 9 bowl size',[['own','Own'],['top','As 8 top'],['bottom','As 8 bottom']]],
+    ['aBowl','a bowl',0.4,0.8,0.005,'Height of the lower bowl of the double-storey a'],
+    ['aMatch','a bowl size',[['own','Own'],['top','As 8 top'],['bottom','As 8 bottom']]]]],
   ['Figures',[
     ['oneFlag','1 flag',0,0.5,0.01,'Length of the flag on 1'],
     ['oneFoot','1 foot',[['on','On'],['off','Off']]],
@@ -243,6 +249,8 @@ function mapG(g,f){g.d=g.d.map(l=>l.map(f));g.c=g.c.map(l=>l.map(f));g.dots=g.do
 const apOpen=()=>200-P.aperture*60;     /* terminal angle of 2 3 5 S, lower = more open */
 const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
+/* a bowl's height: its own, or the 8's top or bottom bowl */
+const bowlOf=(v,m)=>m==='top'?P.topBowl:m==='bottom'?1-P.topBowl:v;
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
 
@@ -263,7 +271,7 @@ const GLYPHS={
    if(P.four==='closed')g.p(line([sx,b.T],[b.L,cb],[b.R,cb]));else g.p(line([b.L+(b.R-b.L)*0.1,b.T],[b.L,cb],[b.R,cb]));return g;},
  '5':()=>{const g=G(FW()),b=box(g.w,0,1),hb=(b.T-b.B)*0.6,a=arc(b.cx,b.B+hb/2,b.rx,hb/2,140,-(apOpen()-20));
    g.p([[b.R,b.T],[a[0][0],b.T],...a]);return g;},
- '6':()=>{const g=G(FW()),b=box(g.w,0,1),hb=(b.T-b.B)*0.62,cyb=b.B+hb/2;
+ '6':()=>{const g=G(FW()),b=box(g.w,0,1),hb=(b.T-b.B)*bowlOf(P.nineBowl,P.nineMatch),cyb=b.B+hb/2;
    g.closed(arc(b.cx,cyb,b.rx,hb/2,0,360));
    g.p([...arc(b.cx,b.cy,b.rx,b.ry,12+P.aperture*48,180),[b.L,cyb]]);return g;},
  '7':()=>{const g=G(FW()),b=box(g.w,0,1),w=b.R-b.L;
@@ -311,8 +319,9 @@ const GLYPHS={
  /* lowercase */
  'a':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X);
    if(P.aStorey==='single'){g.closed(arc(b.cx-b.rx*0.04,b.cy,b.rx*0.96,b.ry,0,360,[0,3]));g.p(line([b.R,b.T],[b.R,b.B]));return g;}
-   const top=b.B+(b.T-b.B)*0.42;g.p([...arc(b.cx,b.T-(b.T-top)*0.62,b.rx,(b.T-top)*0.62,170-P.aperture*30,0),[b.R,b.B]]);
-   g.closed(arc(b.cx-b.rx*0.06,b.B+(top-b.B)*0.62+0.0,b.rx*0.94,(top-b.B)*0.62+P.weight*0.25,0,360,[0,3]));return g;},
+   const hB=(b.T-b.B)*bowlOf(P.aBowl,P.aMatch),ryB=hB/2,top=Math.min(b.T-P.weight,b.B+Math.max(0.02,hB-P.weight*0.5)/1.24);
+   g.p([...arc(b.cx,b.T-(b.T-top)*0.62,b.rx,(b.T-top)*0.62,170-P.aperture*30,0),[b.R,b.B]]);
+   g.closed(arc(b.cx-b.rx*0.06,b.B-P.weight*0.25+ryB,b.rx*0.94,ryB,0,360,[0,3]));return g;},
  'b':()=>{const g=GLYPHS['d']();return mapG(g,([x,y])=>[g.w-x,y]);},
  'c':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X),a=apC();g.p(arc(b.cx,b.cy,b.rx,b.ry,a,360-a));return g;},
  'd':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p(line([b.R,ASC-P.weight/2],[b.R,b.B]));return g;},
@@ -532,7 +541,9 @@ function buildControls(){
   document.getElementById('skelSeg').innerHTML=`<input type="radio" name="skel" id="skel_off" value="off" checked><label for="skel_off">Ink only</label><input type="radio" name="skel" id="skel_on" value="on"><label for="skel_on">Ink and skeleton</label>`;
   document.getElementById('pixSeg').innerHTML=`<input type="radio" name="pixm" id="pix_aa" value="aa" checked><label for="pix_aa">Antialiased (AMOLED)</label><input type="radio" name="pixm" id="pix_mip" value="mip"><label for="pix_mip">64 colours (MIP)</label><input type="radio" name="pixm" id="pix_mono" value="mono"><label for="pix_mono">1-bit</label>`;
 }
-function syncControls(){
+const FOLLOWS={nineBowl:'nineMatch',aBowl:'aMatch'};
+function syncFollow(){for(const [k,m] of Object.entries(FOLLOWS)){const el=document.getElementById(k);if(el){el.disabled=P[m]!=='own';el.closest('.ctl').classList.toggle('follow',P[m]!=='own');}}}
+function syncControls(){syncFollow();
   for(const [,items] of GROUPS)for(const it of items){const id=it[0];
     if(Array.isArray(it[2])){const r=document.getElementById(`${id}_${P[id]}`);if(r)r.checked=true;}
     else{const el=document.getElementById(id);el.value=P[id];document.getElementById('o_'+id).textContent=fmt(P[id],it[4]);}}
@@ -562,7 +573,7 @@ buildControls();syncControls();
 document.getElementById('groups').addEventListener('input',e=>{
   const t=e.target;if(!t.id&&!t.name)return;
   if(t.type==='range'){P[t.id]=+t.value;document.getElementById('o_'+t.id).textContent=fmt(P[t.id],stepOf(t.id));}
-  else if(t.type==='radio'){const v=t.value;P[t.name]=/^\d+$/.test(v)?+v:v;}
+  else if(t.type==='radio'){const v=t.value;P[t.name]=/^\d+$/.test(v)?+v:v;syncFollow();}
   save();schedule();});
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
   P={...PROPOSAL,...PRESETS[b.dataset.preset],fog:P.fog,dialPixels:P.dialPixels};

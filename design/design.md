@@ -62,7 +62,7 @@ Roughly in order of effect on reading small, blurred text:
 2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`.
 3. **Counters.** Room inside `o d b p 0 8 6 9`. Heavier strokes add contrast but eat counters, so the weight is chosen per size, slightly heavier at the smallest.
 4. **Even strokes.** Monolinear, or nearly: thin parts disappear on a small or blurred screen.
-5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures: `1` with a flag and a foot, `7` with a straight stem, `0` narrower than `O`, `4` open at the top.
+5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures: `1` with a flag and a foot, `7` with a straight stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
 6. **Width and spacing.** Normal to slightly wide, not condensed; generous spacing at small sizes, since touching letters merge when blurred. **All figures one width** (tabular), so ticking numbers never shift.
 7. **Roundness.** Below about one pixel a corner radius disappears, so roundness shows through rounded terminals and soft corners, and through superelliptic curves (squarish rounds, as in DIN or B612). Squarish rounds also sit better on the pixel grid than circles. A fully geometric face (circular `o`, single-storey `a`) looks calm but has a small x-height and ambiguous shapes; humanist faces read best small.
 8. **Terminals.** Horizontal or rounded stroke ends stay crisp; angled cuts become jagged in a bitmap.
@@ -104,7 +104,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | x-height | lowercase height, as a share of the cap height |
 | Squareness | the superellipse exponent of every round: 2 is a circle, higher is squarer |
 | Aperture | how far `c e s 2 3 5 6 9` open |
-| Top bowl | the size of the upper bowl in `3 8 B S`, against the lower |
+| Bowls | the upper bowl of `3 8 B S s` against the lower; the bowl of `6 9` and the lower bowl of `a`, each of its own size or matched to the 8's top or bottom bowl |
 | Terminals | round or flat stroke ends |
 | Spacing | the space around each glyph |
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
