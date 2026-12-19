@@ -91,6 +91,8 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 
 The vessel and the steam decide what the pair reads as. Narrow u's with a stem, and heavy waves starting at the rim, read as two chimneys; wide round cups with a handle, and light tapered waves starting above the rim, read as two mugs. Both suit a sauna, since a wood-fired one has a chimney.
 
+**The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, for the typeface and the sauna app alike. Colour variants follow as they are needed.
+
 The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The launcher icon (about 40 px) carries one wave at most; more turns to mush.
 
 ## 7. Parameters
@@ -114,7 +116,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
 | Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
-Settings kept for reference are saved as takes in `takes/`, one JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19).
+Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.
 
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 

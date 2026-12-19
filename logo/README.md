@@ -1,0 +1,15 @@
+# The Sauuna logo
+
+The default logo of the typeface and of the sauna app (wkusnierczyk/garmin-sauna-app).
+
+| File | What |
+|:--|:--|
+| `sauuna-logo.svg` | the wordmark, ink `#1e1a16` and heat `#d2541a`, transparent background |
+| `sauuna-logo.png` | the same, 2048 px wide, rasterised from the SVG |
+
+Drawn by the glyph lab (`design/mocks/glyphs.html`) from Take A (`design/takes/take-a.json`): load the take,
+switch the left panel to Logo, and use Download SVG or PNG. To redraw it after a change to the lab, do the
+same; the files here change only when the logo is meant to change.
+
+Colour variants (on dark, one colour, the watch's orange) are made as they are needed, from the same take,
+and added to the table above.

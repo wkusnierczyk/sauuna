@@ -7,6 +7,10 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   owner; change both in one step, republishing the same artifact so its link stays.
 - Glyphs are generated from code (skeletons stroked with a pen, `design.md` §7). Keep the mock's
   parameter names and the generator's the same, so a setting copied from the mock is a valid input.
+- Saved takes (`design/takes/`) must keep reproducing: a new parameter defaults to the look before it,
+  and a fix to a glyph's drawing is listed in `design/takes/README.md`.
+- The default logo is in `logo/`, drawn by the lab from Take A; regenerate it only when the logo is meant
+  to change.
 - Legibility comes first (`design.md` §4): no decoration on the figures; the steam on `u` stays an
   alternate, off at small sizes.
 - Sizes as shares of the cap height, never pixels; pixel sizes appear only in previews.

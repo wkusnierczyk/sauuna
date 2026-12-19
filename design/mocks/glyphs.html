@@ -49,6 +49,7 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
       <canvas id="pLogoLight" width="880" height="300" aria-label="The wordmark in the current settings, on the page"></canvas>
       <canvas id="pLogoDark" width="880" height="300" aria-label="The wordmark in the current settings, on black as on the watch"></canvas>
       <div class="icons"><canvas id="pIc40" width="40" height="40" style="width:80px" aria-label="Launcher icon, 40 px"></canvas><canvas id="pIc24" width="24" height="24" style="width:48px" aria-label="Launcher icon, 24 px"></canvas><span class="hint">Launcher icon at 40 and 24 px, shown twice the size</span></div>
+      <div class="bar"><button type="button" id="dlSvg">Download SVG</button><button type="button" id="dlPng">Download PNG</button><span class="hint">The wordmark in the current settings, ink and heat colours, transparent background</span></div>
     </div>
   </aside>
   <div class="side">
@@ -182,7 +183,7 @@ const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,w
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
-    logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa'};
+    logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
 const PRESETS = {
   'Proposal':{},
   'Softer':{squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
@@ -271,7 +272,8 @@ const GROUPS=[
     ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]]]],
   ['Viewing',[
     ['fog','Fog on the dials',0,1,0.01,'Blur and haze over the watch glass'],
-    ['dialPixels','MIP dial',[['aa','Antialiased'],['mono','1-bit']]]]]
+    ['dialPixels','MIP dial',[['aa','Antialiased'],['mono','1-bit']]],
+    ['dialPage','Dial page',[['large1','Large: time and heart rate'],['large2','Large: step'],['packed','Packed']]]]]
 ];
 
 /* ---------- glyph geometry, in cap-height units, y up ---------- */
@@ -342,7 +344,9 @@ const GLYPHS={
  'G':()=>{const g=G(CW(1.05)),b=box(g.w,0,1),a=apC(),y=yAt(b,mid('G'));g.p([...arc(b.cx,b.cy,b.rx,b.ry,a,352),[b.R,y]]);g.p(line([b.cx+b.rx*0.15,y],[b.R,y]));return g;},
  'H':()=>{const g=G(CW(1)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T]));g.p(line([b.R,b.B],[b.R,b.T]));{const y=yAt(b,mid('H'));g.p(line([b.L,y],[b.R,y]));}return g;},
  'I':()=>{const on=P.iSerif==='on',g=G(on?CW(0.5):P.weight),b=box(g.w,0,1);g.p(line([b.cx,b.B],[b.cx,b.T]));if(on){g.p(line([b.L,b.T],[b.R,b.T]));g.p(line([b.L,b.B],[b.R,b.B]));}return g;},
- 'K':()=>{const g=G(CW(0.96)),b=box(g.w,0,1),j=b.L+(b.R-b.L)*0.08;g.p(line([b.L,b.B],[b.L,b.T]));const y=yAt(b,mid('K'));g.p(line([b.R,b.T],[j,y]));g.p(line([b.L+(b.R-b.L)*0.3,y+(b.T-b.B)*0.165],[b.R,b.B]));return g;},
+ 'K':()=>{const g=G(CW(0.96)),b=box(g.w,0,1),j=b.L+(b.R-b.L)*0.08;g.p(line([b.L,b.B],[b.L,b.T]));const y=yAt(b,mid('K')),t=0.3;g.p(line([b.R,b.T],[j,y]));
+   /* the leg branches from the arm, a share t of the way out, so it never crosses it */
+   g.p(line([j+(b.R-j)*t,y+(b.T-y)*t],[b.R,b.B]));return g;},
  'L':()=>{const g=G(CW(0.8)),b=box(g.w,0,1);g.p(line([b.L,b.T],[b.L,b.B],[b.R,b.B]));return g;},
  'M':()=>{const g=G(CW(1.25)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.cx,yAt(b,mid('M'))],[b.R,b.T],[b.R,b.B]));return g;},
  'N':()=>{const g=G(CW(1.04)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.R,b.B],[b.R,b.T]));return g;},
@@ -457,6 +461,9 @@ const ZONE=['#5d666e','#A3ADB6','#3FA9F5','#5ED38A','#FF9F2E','#FF4D4D'];
 let secs=12*60+47,hr=148;
 function heart(ctx,x,y,s,col){ctx.save();ctx.translate(x,y);ctx.scale(s/20,s/20);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,8);
   ctx.bezierCurveTo(-12,0,-11,-11,-5,-10);ctx.bezierCurveTo(-2,-10,0,-7,0,-6);ctx.bezierCurveTo(0,-7,2,-10,5,-10);ctx.bezierCurveTo(11,-11,12,0,0,8);ctx.fill();ctx.restore();}
+/* viewing settings: how the lab shows the face, not part of it; presets and takes leave them alone */
+const VIEW_KEYS=['fog','dialPixels','dialPage'];
+const viewOf=p=>Object.fromEntries(VIEW_KEYS.map(k=>[k,p[k]]));
 function drawDial(cv,mode){
   const ctx=cv.getContext('2d'),W=cv.width,k=W/416,C=W/2;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,W);
   ctx.save();ctx.scale(k,k);
@@ -466,6 +473,7 @@ function drawDial(cv,mode){
   for(const [a,b,z] of segs){ctx.strokeStyle=ZONE[z];ctx.beginPath();ctx.arc(208,208,200,-Math.PI/2+a*2*Math.PI,-Math.PI/2+b*2*Math.PI);ctx.stroke();}
   ctx.restore();
   const cap=v=>v*k;
+  if(P.dialPage==='large1'||P.dialPage==='large2'){drawLargePage(ctx,cap,C,P.dialPage);quantise(ctx,W,mode);return;}
   drawWordmark(ctx,C,cap(98),cap(34),cap(200),'#FF8A3D','#FFB07A');
   drawText(ctx,'Finnish · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
@@ -478,10 +486,32 @@ function drawDial(cv,mode){
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(pillX,cap(299),pill,cap(38),cap(10));ctx.fill();
   drawText(ctx,'Z4',pillX+pill/2,cap(328),cap(22),'#000',{align:'center'});
   drawText(ctx,'Next: cold 2:00',C,cap(368),cap(16),'#8E98A2',{align:'center'});
-  if(mode){/* MIP: snap to 64 colours, or to 1-bit */
-    const im=ctx.getImageData(0,0,W,W),d=im.data;
-    for(let i=0;i<d.length;i+=4){if(mode==='mono'){const v=(d[i]+d[i+1]+d[i+2])/3>90?255:0;d[i]=d[i+1]=d[i+2]=v;}else{for(let c=0;c<3;c++)d[i+c]=Math.round(d[i+c]/85)*85;}}
-    ctx.putImageData(im,0,0);}
+  quantise(ctx,W,mode);
+}
+function quantise(ctx,W,mode){if(!mode)return;/* MIP: snap to 64 colours, or to 1-bit */
+  const im=ctx.getImageData(0,0,W,W),d=im.data;
+  for(let i=0;i<d.length;i+=4){if(mode==='mono'){const v=(d[i]+d[i+1]+d[i+2])/3>90?255:0;d[i]=d[i+1]=d[i+2]=v;}else{for(let c=0;c<3;c++)d[i+c]=Math.round(d[i+c]/85)*85;}}
+  ctx.putImageData(im,0,0);}
+/* The app's large layout (garmin-sauna-app design.md §5.4.1), at the same shares of the screen.
+   Page 1: the timer and the heart rate at the same size. Page 2: the step, round and next step. */
+function drawLargePage(ctx,cap,C,page){
+  const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`,z=4,col=ZONE[z],grey='#8E98A2',white='#F3F5F7';
+  if(page==='large1'){
+    drawWordmark(ctx,C,cap(92),cap(26),cap(170),'#FF8A3D','#FFB07A');
+    drawText(ctx,t,C,cap(194),fitCap(t,cap(330),cap(79)),white,{align:'center'});
+    ctx.fillStyle='#3a4148';ctx.fillRect(C-cap(110),cap(213),cap(220),cap(2));
+    const hc=cap(79),hs=String(hr),maxW=textWidth('188')*hc,wv=textWidth(hs)*hc,H=cap(36),gap=cap(13),right=C+(H+gap+maxW)/2;
+    heart(ctx,right-wv-gap-H/2,cap(279),H,col);
+    drawText(ctx,hs,right,cap(318),hc,col,{align:'right'});
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(C-cap(27),cap(333),cap(54),cap(34),cap(9));ctx.fill();
+    drawText(ctx,'Z4',C,cap(358),cap(20),'#000',{align:'center'});
+  }else{
+    drawWordmark(ctx,C,cap(132),cap(40),cap(260),'#FF8A3D','#FFB07A');
+    drawText(ctx,'Finnish · 86°',C,cap(186),cap(26),white,{align:'center'});
+    drawText(ctx,'Round 2 of 3',C,cap(245),cap(26),white,{align:'center'});
+    drawText(ctx,'Next: cold 2:00',C,cap(304),cap(26),grey,{align:'center'});
+    drawText(ctx,t,C,cap(358),cap(23),grey,{align:'center'});
+  }
 }
 function fogDials(){const f=P.fog;for(const [cid,hid,sc] of [['dialA','hazeA',1],['dialM','hazeM',1]]){
   document.getElementById(cid).style.filter=f>0?`blur(${(f*3.2*sc).toFixed(2)}px) contrast(${(1-f*0.45).toFixed(2)})`:'none';
@@ -624,6 +654,44 @@ function syncControls(){syncFollow();
 }
 function stepOf(id){for(const [,items] of GROUPS)for(const it of items)if(it[0]===id&&!Array.isArray(it[2]))return it[2]==='waist'?0.005:it[4];return null;}
 
+/* ---------- logo export: the canvas drawing replayed into SVG paths ---------- */
+/* Records the few canvas calls the wordmark uses; points are transformed, so the SVG has no transforms. */
+class SvgCtx{
+  constructor(){this.m=[1,0,0,1,0,0];this.st=[];this.out=[];this.d='';this.lineWidth=1;this.strokeStyle='#000';this.fillStyle='#000';this.lineCap='butt';this.lineJoin='miter';this.miterLimit=10;this.box=[1e9,1e9,-1e9,-1e9];}
+  setTransform(a,b,c,d,e,f){this.m=[a,b,c,d,e,f];}
+  save(){this.st.push({m:[...this.m],lw:this.lineWidth,ss:this.strokeStyle,fs:this.fillStyle,lc:this.lineCap,lj:this.lineJoin});}
+  restore(){const t=this.st.pop();if(!t)return;this.m=t.m;this.lineWidth=t.lw;this.strokeStyle=t.ss;this.fillStyle=t.fs;this.lineCap=t.lc;this.lineJoin=t.lj;}
+  translate(x,y){const[a,b,c,d,e,f]=this.m;this.m=[a,b,c,d,e+a*x+c*y,f+b*x+d*y];}
+  scale(x,y){const[a,b,c,d,e,f]=this.m;this.m=[a*x,b*x,c*y,d*y,e,f];}
+  k(){return Math.hypot(this.m[0],this.m[1]);}
+  tp(x,y){const[a,b,c,d,e,f]=this.m;return[a*x+c*y+e,b*x+d*y+f];}
+  pt(x,y){const[u,v]=this.tp(x,y);this.pts.push([u,v]);return u.toFixed(2)+' '+v.toFixed(2);}
+  beginPath(){this.d='';this.pts=[];}
+  moveTo(x,y){this.d+='M'+this.pt(x,y);}
+  lineTo(x,y){this.d+='L'+this.pt(x,y);}
+  closePath(){this.d+='Z';}
+  arc(x,y,r,a0,a1){const n=32;for(let i=0;i<=n;i++){const a=a0+(Math.min(a1,a0+2*Math.PI)-a0)*i/n;this.d+=(i||!this.d?(i?'L':'M'):'L')+this.pt(x+r*Math.cos(a),y+r*Math.sin(a));}}
+  rect(x,y,w,h){this.moveTo(x,y);this.lineTo(x+w,y);this.lineTo(x+w,y+h);this.lineTo(x,y+h);this.closePath();}
+  grow(pad){for(const[u,v]of this.pts){this.box[0]=Math.min(this.box[0],u-pad);this.box[1]=Math.min(this.box[1],v-pad);this.box[2]=Math.max(this.box[2],u+pad);this.box[3]=Math.max(this.box[3],v+pad);}}
+  stroke(){const w=this.lineWidth*this.k();this.grow(w/2);this.out.push(`<path d="${this.d}" fill="none" stroke="${this.strokeStyle}" stroke-width="${w.toFixed(2)}" stroke-linecap="${this.lineCap}" stroke-linejoin="${this.lineJoin}"/>`);}
+  fill(){this.grow(0);this.out.push(`<path d="${this.d}" fill="${this.fillStyle}"/>`);}
+  clearRect(){}
+  svg(margin=8){const[x0,y0,x1,y1]=this.box,x=x0-margin,y=y0-margin,w=x1-x0+2*margin,h=y1-y0+2*margin;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="sauuna">\n<title>sauuna</title>\n${this.out.join('\n')}\n</svg>\n`;}
+}
+/* The default colours are the page's light-mode ink and heat; variants pass their own. */
+const LOGO_INK='#1e1a16',LOGO_HEAT='#d2541a';
+function logoSVG(ink=LOGO_INK,heat=LOGO_HEAT){const c=new SvgCtx();drawLogo(c,1280,420,ink,heat);return c.svg();}
+function logoPNG(width=2048,ink=LOGO_INK,heat=LOGO_HEAT){
+  /* the PNG is the SVG rasterised, so the two always match */
+  return new Promise(res=>{const svg=logoSVG(ink,heat),m=svg.match(/width="(\d+)" height="(\d+)"/),w=+m[1],h=+m[2],img=new Image();
+    img.onload=()=>{const cv=document.createElement('canvas');cv.width=width;cv.height=Math.round(width*h/w);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);res(cv.toDataURL('image/png'));};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
+function download(name,href){const a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();}
+document.getElementById('dlSvg').addEventListener('click',()=>download('sauuna-logo.svg','data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSVG())));
+document.getElementById('dlPng').addEventListener('click',async()=>download('sauuna-logo.png',await logoPNG()));
+window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...o,...viewOf(P)};syncControls();schedule();}};
+
 /* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
 let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet'||v==='logo')lview=v;}catch(e){}
 const sheetBlock=document.getElementById('sheetBlock'),sheetHome=document.getElementById('sheetMoved');
@@ -651,10 +719,10 @@ document.getElementById('groups').addEventListener('input',e=>{
   save();schedule();});
 document.getElementById('groups').addEventListener('click',e=>{const b=e.target.closest('[data-waistall]');if(b)setAllWaists(b.dataset.waistall);});
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
-  P={...PROPOSAL,...PRESETS[b.dataset.preset],fog:P.fog,dialPixels:P.dialPixels};
+  P={...PROPOSAL,...PRESETS[b.dataset.preset],...viewOf(P)};
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
 document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
-document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>k!=='fog'&&k!=='dialPixels')),null,2),st=document.getElementById('copied');
+document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
   navigator.clipboard.writeText(txt).then(()=>{st.textContent='Copied.';},()=>{st.textContent='Copy refused here: '+txt.replace(/\s+/g,' ');});});
 document.getElementById('skelSeg').addEventListener('change',e=>{skel=e.target.value==='on';buildSheet();});
 document.getElementById('pixSeg').addEventListener('change',e=>{pixMode=e.target.value;buildPix();});
