@@ -75,7 +75,8 @@ Roughly in order of effect on reading small, blurred text:
 The heat waves live on the umlauts, not on the `u` (owner, 2026-12-19).
 
 - **`u` is always plain.** Text that needs a `u` gets the ordinary letter, at every size.
-- **`ä ö ü` carry heat waves in place of the diaeresis**: two short waves where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
+- **`ä ö ü` carry heat waves in place of the diaeresis**: always two short waves, where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
+- **The waves end at the ascender at most** (owner, 2026-12-19), whatever the steam height and gap say; below it, the height control shapes them. They are never shorter than the dots they replace.
 - **An app asks for a steamy letter by writing the umlaut.** The sauna app writes `ü` where it wants the waves, and `u` everywhere else. No OpenType feature is involved, so the waves survive Garmin's bitmap pipeline, which keeps no features.
 - **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps cannot ask.
 - **The waves never switch off by size.** They are the letter's mark, as the dots are. The steam threshold of the mock (`steamMinPx`) no longer applies to them.
@@ -118,7 +119,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10) |
-| Steam | the heat waves on `ä ö ü` (§5): how many (0 to 2), amplitude, wavelength, height and gap; the logo's steam has parameters of its own |
+| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own |
 | Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.

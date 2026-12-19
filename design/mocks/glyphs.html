@@ -181,7 +181,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 /* ---------- parameters ---------- */
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,waist:0.54,terminals:'round',spacing:0.09,
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
-  steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
+  steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
 const PRESETS = {
@@ -194,8 +194,10 @@ const PRESETS = {
   'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"follow","waist_a":0.66,"waistFrom_a":"match","waist_e":0.445,"waistFrom_e":"follow","waist_s":0.545,"waistFrom_s":"follow","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
+/* the umlauts always carry two waves (design.md §5): a take or saved state with one loads as two */
+const loaded=p=>{if(p.steam===1)p.steam=2;return p;};
 let P = {...PROPOSAL};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...P,...s};}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P=loaded({...P,...s});}}catch(e){}
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
 hot?.snapshot(()=>P);
@@ -252,7 +254,7 @@ const GROUPS=[
     ['taperLength','Taper length',0.05,0.8,0.01,'Over how long a stretch, share of cap height'],
     ['taperAt','Tapered ends',[['both','Both'],['top','Upper'],['bottom','Lower']]]]],
   ['Steam on ä ö ü',[
-    ['steam','Waves',[[0,'None: dots'],[1,'One'],[2,'Two']]],
+    ['steam','Waves',[[0,'None: dots'],[2,'Two']]],
     ['steamHeight','Height',0.12,0.4,0.01,'Share of cap height'],
     ['steamAmp','Amplitude',0.01,0.1,0.002,'Sideways swing'],
     ['steamCycles','Cycles',0.5,2.5,0.05,'Wiggles from bottom to top'],
@@ -412,10 +414,13 @@ const GLYPHS={
  'ä':()=>{const g=GLYPHS['a']();umlaut(g);return g;}
 };
 function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*0.42;g.p([[b.L,b.B],[b.L,b.T],[xc,b.T],...arc(xc,(m+b.T)/2,b.R-xc,(b.T-m)/2,90,-90),[b.L,m]]);return g;}
-/* ä ö ü: heat waves in place of the diaeresis (design.md §5), drawn with the steam parameters, at every size.
-   Two waves stand where the two dots would be, one stands in the middle; with no waves the dots return. */
+/* ä ö ü: two heat waves in place of the diaeresis (design.md §5), on the dots' centres, drawn with the steam
+   parameters, at every size. A wave's ink ends at the ascender at most: past it, its height is clamped and its
+   cycles fit into what is left. Where the gap leaves less than a dot's diameter under the ascender, the wave starts
+   lower, so it is never shorter than the dots it replaces, but never into the letter. Waves None (steam 0): the dots. */
 function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
-  if(P.steam>0){for(const l of steamPaths(c,P.xheight+P.steamGap+P.weight,P.steam,P.steamHeight,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
+  const lim=ASC-P.weight*0.3,y0=Math.max(P.xheight+P.weight*0.3,Math.min(P.xheight+P.steamGap+P.weight,lim-2*dotR())),h=Math.min(P.steamHeight,lim-y0);
+  if(P.steam>0&&h>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
   g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
 const has=ch=>!!GLYPHS[ch];
 
@@ -699,7 +704,7 @@ async function offer(name,data,mime){
   const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 document.getElementById('dlSvg').addEventListener('click',()=>offer('sauuna-logo.svg',logoSVG(),'image/svg+xml'));
 document.getElementById('dlPng').addEventListener('click',async()=>{const u=await logoPNG(),b=await (await fetch(u)).blob();offer('sauuna-logo.png',b,'image/png');});
-window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...o,...viewOf(P)};syncControls();schedule();}};
+window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P=loaded({...PROPOSAL,...o,...viewOf(P)});syncControls();schedule();}};
 
 /* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
 let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet'||v==='logo')lview=v;}catch(e){}
@@ -730,7 +735,7 @@ document.getElementById('groups').addEventListener('input',e=>{
   save();schedule();});
 document.getElementById('groups').addEventListener('click',e=>{const b=e.target.closest('[data-waistall]');if(b)setAllWaists(b.dataset.waistall);});
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
-  P={...PROPOSAL,...PRESETS[b.dataset.preset],...viewOf(P)};
+  P=loaded({...PROPOSAL,...PRESETS[b.dataset.preset],...viewOf(P)});
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
 document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
 document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
@@ -749,7 +754,7 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
 redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});
-hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...d};syncControls();schedule();}});
+hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P=loaded({...PROPOSAL,...d});syncControls();schedule();}});
 }
 </script>
 </body>
