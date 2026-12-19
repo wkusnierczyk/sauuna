@@ -114,6 +114,8 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
 | Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
+Settings kept for reference are saved as takes in `takes/`, one JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19).
+
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 
 ## 8. Pipeline
