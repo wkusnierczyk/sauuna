@@ -1,7 +1,7 @@
 # Sauuna. Design
 
 Status: Draft  
-Version: 0.2  
+Version: 0.3  
 Date: 2026-12-19  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
@@ -14,14 +14,15 @@ Glyph mock: [mocks/glyphs.html](mocks/glyphs.html), also published for the owner
 2. [The name](#2-the-name)
 3. [Scope](#3-scope)
 4. [Design considerations](#4-design-considerations)
-5. [The steam on u](#5-the-steam-on-u)
+5. [Heat waves on the umlauts](#5-heat-waves-on-the-umlauts)
 6. [The logo](#6-the-logo)
 7. [Parameters](#7-parameters)
 8. [Pipeline](#8-pipeline)
 9. [Testing](#9-testing)
 10. [Licence](#10-licence)
 11. [Open questions](#11-open-questions)
-12. [References](#12-references)
+12. [Release and distribution](#12-release-and-distribution)
+13. [References](#13-references)
 
 ## 1. Purpose
 
@@ -50,7 +51,7 @@ The glyphs are needed in tiers. Each tier is usable on its own.
 | 2. Capitals | `A C D E G H I L M N O P R S T U X Z` and the rest of `A`–`Z` | labels: SAUNA, COLD, REST, HIGH HEART RATE, NEXT | weeks |
 | 3. Lowercase | `a`–`z`, `ä ö ü`, punctuation | program names, step details, menus | weeks to months |
 
-The sauna app ships with tier 1 at least. Until tiers 2 and 3 exist, its labels use an OFL face (§12).
+Release 0.1.0 holds all three tiers (§12.1), so the sauna app needs no second face.
 
 Every glyph the app draws must be in the set: the degree sign, `ö` of löyly and the `·` separator are easy to forget.
 
@@ -69,14 +70,18 @@ Roughly in order of effect on reading small, blurred text:
 9. **Pixel fit.** Below about 20 px the automatic conversion turns muddy; those sizes are tuned by hand. On MIP displays, check with few colours and little antialiasing.
 10. **Character.** Warmth comes from the soft corners and the steam (§5), not from quirks in the letters: legibility first. Tapered stroke ends are an experiment that works against even strokes (4): a thinned end is the first part blur and small pixels lose, so taper belongs at display sizes, if anywhere.
 
-## 5. The steam on u
+## 5. Heat waves on the umlauts
 
-A wave rising above the `u`: one, at most two, never the three of a coffee mug.
+The heat waves live on the umlauts, not on the `u` (owner, 2026-12-19).
 
-- **It can read as an accent.** A mark above `u` is close to `ũ` (a letter in Vietnamese and Guaraní) and, next to `ü` and `ö` in the same text, to a diaeresis. At small sizes the wave is one or two pixels and looks exactly like one.
-- **Capitals have no room.** Above lowercase `u` there is space up to the ascender; above capital `U` there is almost none before the next line.
-- **So:** the plain `u` is the default glyph, and the steamy `u` a stylistic alternate (`ss01`) and an `uu` ligature, used at display sizes. The watch's bitmaps are made per size, so the wave can be on at large sizes and off below a threshold, which the mock decides.
-- **No steam on the figures.** They stay plain for legibility.
+- **`u` is always plain.** Text that needs a `u` gets the ordinary letter, at every size.
+- **`ä ö ü` carry heat waves in place of the diaeresis**: two short waves where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
+- **An app asks for a steamy letter by writing the umlaut.** The sauna app writes `ü` where it wants the waves, and `u` everywhere else. No OpenType feature is involved, so the waves survive Garmin's bitmap pipeline, which keeps no features.
+- **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps cannot ask.
+- **The waves never switch off by size.** They are the letter's mark, as the dots are. The steam threshold of the mock (`steamMinPx`) no longer applies to them.
+- **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).
+- **No waves on the figures.** They stay plain for legibility.
+- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text.
 
 ## 6. The logo
 
@@ -113,7 +118,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10) |
-| Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
+| Steam | the heat waves on `ä ö ü` (§5): how many (0 to 2), amplitude, wavelength, height and gap; the logo's steam has parameters of its own |
 | Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.
@@ -122,11 +127,14 @@ Once the parameters settle, the generator writes the font with `fontTools`, and 
 
 ## 8. Pipeline
 
-1. **Generate** the outlines from the skeletons and parameters (Python, `fontTools`), with the stroked skeleton expanded to outlines.
-2. **Build** `Sauuna-Regular.ttf` (and further weights later), with the `ss01` and `uu` features.
-3. **Rasterise** for the watch with the playbook's pipeline (`reference/fonts.md` in wkusnierczyk/garmin-playbook): `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink.
-4. **Hand-tune** the bitmaps of the smallest sizes.
-5. **Release** the font with versions; the sauna app pins one, as it would pin a face from `google/fonts`.
+The glyph lab is the source of the shapes. The generator reads them from it, so the lab and the font cannot drift.
+
+1. **Export** the skeletons: the lab, opened headless with a take loaded (Take A for 0.1.0), writes every glyph's skeleton as JSON: its advance, open and closed polylines, dots, and the pen (weight, terminals). One function on the page does this (`window.sauunaModel`), and its output format is versioned with the font.
+2. **Generate** the outlines (Python): each stroke is expanded by the pen into an outline, round or flat at the ends and the joins as the terminals say, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the take.
+3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
+4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
+5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
+6. **On the watch**, the app rasterises the release's TTF with the playbook's pipeline (`reference/fonts.md` in wkusnierczyk/garmin-playbook): `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
 
 ## 9. Testing
 
@@ -137,21 +145,65 @@ Once the parameters settle, the generator writes the font with `fontTools`, and 
 
 ## 10. Licence
 
-Proposed: the **SIL Open Font License 1.1**, as the owner's apps use for their faces. Others may use, change and redistribute the font, and it may be bundled in a paid app. Whether to declare "Sauuna" a Reserved Font Name (which makes changed versions use another name) is open (§11).
+The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (owner, 2026-12-19). Anyone may use the font, embed it in apps, paid ones included, change it and redistribute it; a changed version must take another name, so "Sauuna" always means this face. The licence text, with the copyright line and the reserved name, is `OFL.txt` at the repository's root and in every bundle.
+
+The code (the lab, the generator, the build) is under the MIT licence, as the owner's tools are.
 
 ## 11. Open questions
 
 | Question | Notes |
 |---|---|
-| Licence | OFL 1.1 proposed; Reserved Font Name or not. |
-| Trademark | A search in IGE and EUIPO before registering or selling under the name. |
-| Labels | Capitals, mixed case, or both, in the sauna app. Decides whether tier 2 or tier 3 comes next. |
-| Steam threshold | The smallest size that keeps the wave on `u`. |
-| Weights | One weight per size, or a Regular and a Bold. |
-| Text and display | Whether the face splits into a text style for the watch (even strokes, no steam) and a display style for the logo and large sizes (steam, taper), drawn from the same skeletons. |
-| Repository visibility | Private now; public at the first release, if the licence is OFL. |
+| Trademark | A search in IGE and EUIPO before registering or selling under the name. The OFL release itself sells nothing. |
+| Capital umlauts | `Ä Ö Ü` with waves need room above the capitals; a design of their own, after 0.1.0. |
+| Characters beyond the app's | Latin accents, more punctuation, symbols: wanted, not scheduled. |
+| Weights | One Regular in 0.1.0; a Bold, or a weight per size, later. |
+| Text and display | Whether the face splits into a text style for the watch (even strokes) and a display style for the logo and large sizes (taper), drawn from the same skeletons. |
+| Hand-tuned bitmaps | The smallest watch sizes, after 0.1.0, in the app's font pipeline. |
 
-## 12. References
+## 12. Release and distribution
+
+### 12.1 Release 0.1.0
+
+The first release, for the sauna app first and for anyone else under the OFL.
+
+- **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
+- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü` with heat waves; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
+- **Files:** `Sauuna-Regular.ttf` (for apps and the watch pipeline) and `Sauuna-Regular.woff2` (for the web).
+- **Not in it:** capital umlauts, a Bold, kerning, the `ss01` alternate and the `uu` ligature (§5).
+
+### 12.2 The bundle
+
+Each release attaches `Sauuna-<version>.zip` to its GitHub release:
+
+```
+Sauuna-0.1.0/
+  fonts/ttf/Sauuna-Regular.ttf
+  fonts/webfonts/Sauuna-Regular.woff2
+  OFL.txt
+  FONTLOG.txt        what changed, release by release
+  README.txt         what the font is, how to install it, how an app uses it
+  specimen.png       every character, and a sample at watch sizes
+```
+
+The version is semantic: 0.x while the shapes may still change; a change to a shape is a minor version, a fix to a file that leaves the shapes alone a patch. The sauna app pins a release, as it would pin a face from `google/fonts`.
+
+### 12.3 The product page
+
+A page for the font, not for the app, on GitHub Pages (`wkusnierczyk.github.io/sauuna`), built from `site/` in the repository:
+
+- what Sauuna is for: reading a watch in the sauna, through fog, without glasses;
+- a specimen set in the font itself: the alphabet, the figures, the umlauts' heat waves, a sample at watch sizes, the logo;
+- what makes it legible (§4), briefly;
+- **Download**, pointing at the latest release's bundle;
+- the licence, and a link to the repository.
+
+The page loads the release's WOFF2, so what it shows is the released font.
+
+### 12.4 Going public
+
+The repository is private until 0.1.0 and public from its release (owner, 2026-12-19): GitHub Pages and public release downloads need it. Before the switch: no secrets, no Claude session links in the history (none on 2026-12-19), the licence files in place, and `main` protected once the plan allows it.
+
+## 13. References
 
 Faces to learn from, all under the OFL:
 
