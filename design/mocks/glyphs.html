@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 {
 /* ---------- parameters ---------- */
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,topBowl:0.46,terminals:'round',spacing:0.09,
-  oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
+  join:1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
   logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa'};
 const PRESETS = {
@@ -202,6 +202,7 @@ const GROUPS=[
     ['four','4',[['open','Open'],['closed','Closed']]],
     ['seven','7',[['straight','Straight'],['curved','Curved']]]]],
   ['Letters',[
+    ['join','Joins',0,1,0.01,'Where a curve meets a stem in a b d g h m n p q r u y: 1 leaves a notch, 0 closes it'],
     ['aStorey','a',[['double','Double storey'],['single','Single storey']]],
     ['lTail','l tail',[['on','On'],['off','Off']]],
     ['iSerif','I serifs',[['on','On'],['off','Off']]]]],
@@ -230,8 +231,10 @@ const GROUPS=[
 
 /* ---------- glyph geometry, in cap-height units, y up ---------- */
 const ASC=1.04, DESC=-0.26;
-function se(cx,cy,rx,ry,a){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),e=2/P.squareness;return [cx+rx*Math.sign(c)*Math.abs(c)**e, cy+ry*Math.sign(s)*Math.abs(s)**e];}
-function arc(cx,cy,rx,ry,a0,a1){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)/3)),o=[];for(let i=0;i<=n;i++)o.push(se(cx,cy,rx,ry,a0+(a1-a0)*i/n));return o;}
+/* jq: quadrants (0 = 0..90°, 1 = 90..180°, …) where the curve meets a stem; those are squared by `join` */
+const joinN=()=>P.squareness*(1+9*(1-P.join));
+function se(cx,cy,rx,ry,a,jq){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),q=Math.floor((((a%360)+360)%360)/90),e=2/(jq&&jq.includes(q)?joinN():P.squareness);return [cx+rx*Math.sign(c)*Math.abs(c)**e, cy+ry*Math.sign(s)*Math.abs(s)**e];}
+function arc(cx,cy,rx,ry,a0,a1,jq){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)/(jq?1:3))),o=[];for(let i=0;i<=n;i++)o.push(se(cx,cy,rx,ry,a0+(a1-a0)*i/n,jq));return o;}
 function quad(p0,p1,p2){const o=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;o.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]]);}return o;}
 function box(W,b,t){const s=P.weight,L=s/2,R=W-s/2,B=b+s/2,T=t-s/2;return {L,R,B,T,cx:(L+R)/2,cy:(B+T)/2,rx:(R-L)/2,ry:(T-B)/2};}
 function G(W){return {w:W,d:[],c:[],dots:[],p(...pts){this.d.push(pts.flat().length&&Array.isArray(pts[0][0])?pts.flat():pts);return this;},closed(pts){this.c.push(pts);return this;},dot(x,y,r){this.dots.push([x,y,r]);return this;}};}
@@ -307,12 +310,12 @@ const GLYPHS={
  'Z':()=>{const g=G(CW(0.92)),b=box(g.w,0,1);g.p(line([b.L,b.T],[b.R,b.T],[b.L,b.B],[b.R,b.B]));return g;},
  /* lowercase */
  'a':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X);
-   if(P.aStorey==='single'){g.closed(arc(b.cx-b.rx*0.04,b.cy,b.rx*0.96,b.ry,0,360));g.p(line([b.R,b.T],[b.R,b.B]));return g;}
+   if(P.aStorey==='single'){g.closed(arc(b.cx-b.rx*0.04,b.cy,b.rx*0.96,b.ry,0,360,[0,3]));g.p(line([b.R,b.T],[b.R,b.B]));return g;}
    const top=b.B+(b.T-b.B)*0.42;g.p([...arc(b.cx,b.T-(b.T-top)*0.62,b.rx,(b.T-top)*0.62,170-P.aperture*30,0),[b.R,b.B]]);
-   g.closed(arc(b.cx-b.rx*0.06,b.B+(top-b.B)*0.62+0.0,b.rx*0.94,(top-b.B)*0.62+P.weight*0.25,0,360));return g;},
+   g.closed(arc(b.cx-b.rx*0.06,b.B+(top-b.B)*0.62+0.0,b.rx*0.94,(top-b.B)*0.62+P.weight*0.25,0,360,[0,3]));return g;},
  'b':()=>{const g=GLYPHS['d']();return mapG(g,([x,y])=>[g.w-x,y]);},
  'c':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X),a=apC();g.p(arc(b.cx,b.cy,b.rx,b.ry,a,360-a));return g;},
- 'd':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));g.p(line([b.R,ASC-P.weight/2],[b.R,b.B]));return g;},
+ 'd':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p(line([b.R,ASC-P.weight/2],[b.R,b.B]));return g;},
  'e':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),y=b.cy,a=apC()*0.85;g.p([[b.L,y],[b.R,y],...arc(b.cx,b.cy,b.rx,b.ry,0,360-a).slice(1)]);return g;},
  'h':()=>{const g=GLYPHS['n']();g.p(line([P.weight/2,P.xheight-P.weight/2],[P.weight/2,ASC-P.weight/2]));return g;},
  'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,X+P.weight*1.6+0.03,dotR());return g;},
@@ -320,23 +323,23 @@ const GLYPHS={
    if(P.lTail!=='on'){g.p(line([b.cx,b.B],[b.cx,b.T]));return g;}
    const x=b.L+P.weight*0.1,r=Math.min(0.16,(b.R-x)*0.7);g.p([[x,b.T],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);return g;},
  'm':()=>{const X=P.xheight,g=G(LW(1.38)),b=box(g.w,0,X),xm=b.cx,ry=(b.T-b.B)*0.48;
-   g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc((b.L+xm)/2,b.T-ry,(xm-b.L)/2,ry,180,0),[xm,b.B]]);g.p([...arc((xm+b.R)/2,b.T-ry,(b.R-xm)/2,ry,180,0),[b.R,b.B]]);return g;},
- 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0),[b.R,b.B]]);return g;},
+   g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc((b.L+xm)/2,b.T-ry,(xm-b.L)/2,ry,180,0,[1]),[xm,b.B]]);g.p([...arc((xm+b.R)/2,b.T-ry,(b.R-xm)/2,ry,180,0,[1]),[b.R,b.B]]);return g;},
+ 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
  'o':()=>{const X=P.xheight,g=G(LW(0.98)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
- 'p':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));g.p(line([b.L,b.T],[b.L,DESC+P.weight/2]));return g;},
- 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82));return g;},
+ 'p':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[1,2]));g.p(line([b.L,b.T],[b.L,DESC+P.weight/2]));return g;},
+ 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82,[1]));return g;},
  's':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X),m=b.B+(b.T-b.B)*(1-P.topBowl),a=apOpen()-20;
    g.p([...arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270),...arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,90,-a)]);return g;},
  't':()=>{const X=P.xheight,g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,0.92],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);g.p(line([b.L,X-P.weight/2],[b.R,X-P.weight/2]));return g;},
- 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360)]);g.p(line([b.R,b.T],[b.R,b.B]));g.steamable=true;return g;},
+ 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));g.steamable=true;return g;},
  'x':()=>{const X=P.xheight,g=G(LW(0.88)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.B]));g.p(line([b.R,b.T],[b.L,b.B]));return g;},
  'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*0.45,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
-   g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360)]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
+   g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
  'f':()=>{const g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,top=ASC-P.weight/2,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,b.B],[x,top-r],...arc(x+r,top-r,r,r,180,90),[b.R,top]]);g.p(line([b.L,P.xheight-P.weight/2],[b.R,P.xheight-P.weight/2]));return g;},
  'g':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X),dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
-   g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.2,dy]]);return g;},
+   g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.2,dy]]);return g;},
  'j':()=>{const X=P.xheight,g=G(LW(0.42)),b=box(g.w,0,X),dy=DESC+P.weight/2,x=b.R,r=Math.min(0.12,(b.R-b.L)*0.8);
    g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,X+P.weight*1.6+0.03,dotR());return g;},
  'k':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X);g.p(line([b.L,b.B],[b.L,ASC-P.weight/2]));g.p(line([b.R,b.T],[b.L+(b.R-b.L)*0.06,X*0.4]));g.p(line([b.L+(b.R-b.L)*0.32,X*0.55],[b.R,b.B]));return g;},
@@ -472,7 +475,7 @@ function withP(o,fn){const keep=P;P={...P,...o};try{return fn();}finally{P=keep;
 /* the logo's u: width, stem or cup, handle; cx is the middle of the cup */
 function logoU(){const X=P.xheight,base=LW(0.92)*P.logoCup,hw=P.logoHandle==='on'?P.weight*2.4+X*0.06:0,g=G(base+hw),b=box(base,0,X);
   if(P.logoBowl==='cup'){const ry=(b.T-b.B)*0.72;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360),[b.R,b.T]]);}
-  else{const ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360)]);g.p(line([b.R,b.T],[b.R,b.B]));}
+  else{const ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));}
   if(hw)g.p(arc(b.R,b.B+(b.T-b.B)*0.56,hw-P.weight/2,(b.T-b.B)*0.33,90,-90));
   g.cx=base/2;g.cupW=base;return g;}
 function strokeSteam(ctx,lines,w){

@@ -107,6 +107,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Top bowl | the size of the upper bowl in `3 8 B S`, against the lower |
 | Terminals | round or flat stroke ends |
 | Spacing | the space around each glyph |
+| Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed, `7` straight or curved |
 | Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
 | Logo | rise and drop, overlap, flip, own or shared steam, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
