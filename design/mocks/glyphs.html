@@ -321,6 +321,17 @@ const GLYPHS={
  'x':()=>{const X=P.xheight,g=G(LW(0.88)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.B]));g.p(line([b.R,b.T],[b.L,b.B]));return g;},
  'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*0.45,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360)]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
+ 'f':()=>{const g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,top=ASC-P.weight/2,r=Math.min(0.14,(b.R-x)*0.8);
+   g.p([[x,b.B],[x,top-r],...arc(x+r,top-r,r,r,180,90),[b.R,top]]);g.p(line([b.L,P.xheight-P.weight/2],[b.R,P.xheight-P.weight/2]));return g;},
+ 'g':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X),dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
+   g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.2,dy]]);return g;},
+ 'j':()=>{const X=P.xheight,g=G(LW(0.42)),b=box(g.w,0,X),dy=DESC+P.weight/2,x=b.R,r=Math.min(0.12,(b.R-b.L)*0.8);
+   g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,X+P.weight*1.6+0.03,dotR());return g;},
+ 'k':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X);g.p(line([b.L,b.B],[b.L,ASC-P.weight/2]));g.p(line([b.R,b.T],[b.L+(b.R-b.L)*0.06,X*0.4]));g.p(line([b.L+(b.R-b.L)*0.32,X*0.55],[b.R,b.B]));return g;},
+ 'q':()=>{const g=GLYPHS['p']();return mapG(g,([x,y])=>[g.w-x,y]);},
+ 'v':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.cx,b.B],[b.R,b.T]));return g;},
+ 'w':()=>{const X=P.xheight,g=G(LW(1.3)),b=box(g.w,0,X),w=b.R-b.L;g.p(line([b.L,b.T],[b.L+w*0.24,b.B],[b.cx,b.T-X*0.32],[b.R-w*0.24,b.B],[b.R,b.T]));return g;},
+ 'z':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.T],[b.L,b.B],[b.R,b.B]));return g;},
  'ö':()=>{const g=GLYPHS['o']();umlaut(g);return g;},
  'ü':()=>{const g=GLYPHS['u']();g.steamable=false;umlaut(g);return g;},
  'ä':()=>{const g=GLYPHS['a']();umlaut(g);return g;}
@@ -371,18 +382,18 @@ function drawDial(cv,mode){
   for(const [a,b,z] of segs){ctx.strokeStyle=ZONE[z];ctx.beginPath();ctx.arc(208,208,200,-Math.PI/2+a*2*Math.PI,-Math.PI/2+b*2*Math.PI);ctx.stroke();}
   ctx.restore();
   const cap=v=>v*k;
-  drawText(ctx,'SAUNA',C,cap(92),cap(26),'#FF8A3D',{align:'center'});
-  drawText(ctx,'FINNISH · 86°',C,cap(128),cap(17),'#8E98A2',{align:'center'});
+  drawWordmark(ctx,C,cap(98),cap(34),cap(200),P.logo,'#FF8A3D','#FFB07A');
+  drawText(ctx,'Finnish · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
   drawText(ctx,t,C,cap(238),fitCap(t,cap(330),cap(92)),'#F3F5F7',{align:'center'});
-  drawText(ctx,'ROUND 2 OF 3',C,cap(276),cap(17),'#8E98A2',{align:'center'});
+  drawText(ctx,'Round 2 of 3',C,cap(276),cap(18),'#8E98A2',{align:'center'});
   /* heart rate block: fixed box, right-aligned */
   const hc=cap(40),z=4,col=ZONE[z],hs=String(hr),maxW=textWidth('188')*hc,wv=textWidth(hs)*hc,pill=cap(52),gap=cap(12),boxR=C+(cap(34)+cap(10)+maxW+gap+pill)/2,pillX=boxR-pill,dR=pillX-gap;
   heart(ctx,dR-wv-cap(10)-cap(17),cap(318),cap(34),col);
   drawText(ctx,hs,dR,cap(338),hc,col,{align:'right'});
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(pillX,cap(299),pill,cap(38),cap(10));ctx.fill();
   drawText(ctx,'Z4',pillX+pill/2,cap(328),cap(22),'#000',{align:'center'});
-  drawText(ctx,'NEXT COLD 2:00',C,cap(368),cap(15),'#8E98A2',{align:'center'});
+  drawText(ctx,'Next: cold 2:00',C,cap(368),cap(16),'#8E98A2',{align:'center'});
   if(mode){/* MIP: snap to 64 colours, or to 1-bit */
     const im=ctx.getImageData(0,0,W,W),d=im.data;
     for(let i=0;i<d.length;i+=4){if(mode==='mono'){const v=(d[i]+d[i+1]+d[i+2])/3>90?255:0;d[i]=d[i+1]=d[i+2]=v;}else{for(let c=0;c<3;c++)d[i+c]=Math.round(d[i+c]/85)*85;}}
@@ -396,7 +407,7 @@ function fogDials(){const f=P.fog;for(const [cid,hid,sc] of [['dialA','hazeA',1]
 const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
 const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
 /* ---------- sections ---------- */
-const sheetChars=[...'0123456789:%°-+/·','ABCDEFGHIKLMNOPRSTUVWXYZ',...'abcdehilmnoprstuxyäöü'].flatMap(s=>[...s]);
+const sheetChars=[...'0123456789:%°-+/·','ABCDEFGHIKLMNOPRSTUVWXYZ',...'abcdefghijklmnopqrstuvwxyzäöü'].flatMap(s=>[...s]);
 let skel=false,pixMode='aa';
 function cellCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function drawGlyphCell(cv,ch,label,over){
@@ -439,9 +450,13 @@ function buildPix(){
 const LOGO_MODES=[['plain','Plain'],['offset','Offset'],['meld','Melded'],['shared','Shared steam']];
 function drawLogo(ctx,W,H,mode,col,steamCol,word='sauuna'){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const i0=word.indexOf('uu'),gs=layout(word),cap=H*0.62/ (P.xheight+P.steamGap+P.steamHeight+0.15) ;
+  drawWordmark(ctx,W/2,H*0.86,H*0.62/(P.xheight+P.steamGap+P.steamHeight+0.15),W*0.92,mode,col,steamCol,word);
+}
+/* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW */
+function drawWordmark(ctx,cx0,base,cap,maxW,mode,col,steamCol,word='sauuna'){
+  const i0=word.indexOf('uu'),gs=layout(word);
   let total=gs.reduce((a,g)=>a+adv(g),0);const u=gs[i0],ua=adv(u),meld=mode==='meld'?ua*(0.35+P.logoShift):0;total-=meld;
-  const sc=Math.min(cap,(W*0.92)/total),base=H*0.86,ox=(W-total*sc)/2;
+  const sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
   ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);let x=0;
   gs.forEach((g,i)=>{let dy=0;if(mode==='offset'&&(i===i0||i===i0+1))dy=(i===i0?1:-1)*P.logoShift*P.xheight;if(i===i0+1&&mode==='meld')x-=meld;
     ctx.save();ctx.translate(x+P.spacing,dy);strokeG(ctx,g,col);
