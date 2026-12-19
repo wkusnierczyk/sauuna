@@ -36,16 +36,33 @@ The playbook's `reference/tracking.md` applies, adapted to a font, which has no 
 - **Labels:** `category:`, `urgency:`, `importance:`, `progress:` as in the playbook, plus the type labels
   (`enhancement`, `bug`, `documentation`). No `edition:` labels.
 - **Milestones:** one per release (`0.1.0`), holding the work that release ships, its release PR
-  included, closed when the release is out; and `Backlog`, for work wanted but not scheduled.
+  included, closed when the release is out; and `Backlog`, for work wanted but not scheduled. The
+  release's issues also carry the label `release:<version>` (colour `C2E0C6`, "Ships with or before
+  release <version>"), as the playbook's `release.md` scopes a release.
 - **Issues:** one per branch, one at a time, in the order the milestone's issues give (their bodies name
   what they depend on). Title prefixes `[FEATURE]`, `[BUG]`, `[CLEANUP]`, `[DOCS]`.
 - **Project board:** [Sauuna](https://github.com/users/wkusnierczyk/projects/62) (user project 62, linked
   to this repository), Status `Pending` / `Parked` / `Progressing` / `Done`, with every issue and PR on it,
   set together with the `progress:` label. It also holds wkusnierczyk/garmin-sauna-app#33, which waits on
   release 0.1.0.
-- **PRs:** every change goes through a PR from now on, even while `main` is unprotected: the playbook's
-  steps (title prefix, labels, `Closes #N`, Copilot's review, then Codex locally with
-  `~/dev/garmin/playbook/tools/codex-review.sh`, then the independent review). The owner merges.
+- **PRs:** every change goes through a PR, even while `main` is unprotected: the playbook's steps (title
+  prefix, labels, `Closes #N`, linked with `~/dev/garmin/playbook/tools/link-pr.sh`, Codex locally with
+  `~/dev/garmin/playbook/tools/codex-review.sh`, then the independent review; Copilot is never waited
+  for). Claude squash-merges each PR into the release branch once it is ready, then runs the playbook's
+  `tools/land.sh`.
+
+## Releases
+
+One integration branch per release, as the family rules and the playbook's `release.md` describe (owner,
+2026-12-19):
+
+- `dev-<version>` is cut from `origin/main` when the release's work starts (`dev-0.1.0` exists).
+  Every branch starts from `origin/dev-<version>`, and every PR targets it, small fixes included: a PR
+  merged straight into `main` breaks the fast-forward.
+- The release PR (`[DOCS] Release as <version>`) is the branch's last. Then the owner fast-forwards
+  `main` onto it (`git push origin origin/dev-<version>:main`, never a squash), Claude tags
+  `v<version>` on `main`'s head, and `dev-<version>` is deleted.
+- One release branch at a time.
 
 ## Build
 
@@ -55,4 +72,5 @@ Planned by the 0.1.0 issues; none of it exists yet:
   `build/Sauuna-Regular.ttf` and `.woff2`.
 - `make check`: character set, outline validity, and the font compared with the lab's drawing.
 - `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists.
-- CI builds and checks every PR, and a tag `v<version>` attaches the bundle to its GitHub release.
+- CI builds and checks every PR and every push to `dev-*`, and a tag `v<version>` attaches the bundle
+  to its GitHub release.
