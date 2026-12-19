@@ -3,9 +3,12 @@
 
 .PHONY: setup check check-lab
 
-# Node packages from the lockfile, and the headless Chromium the checks drive.
+# Node packages from the lockfile, and the headless Chromium the checks drive. On Linux also the
+# system libraries Chromium needs, which Playwright installs with the package manager (asks for sudo).
+PLAYWRIGHT_DEPS := $(if $(filter Linux,$(shell uname -s)),--with-deps)
+
 setup: node_modules/.package-lock.json
-	npx playwright install --only-shell chromium
+	npx playwright install $(PLAYWRIGHT_DEPS) --only-shell chromium
 
 node_modules/.package-lock.json: package.json package-lock.json
 	npm ci

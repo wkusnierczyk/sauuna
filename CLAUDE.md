@@ -67,12 +67,13 @@ One integration branch per release, as the family rules and the playbook's `rele
 ## Build
 
 Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` once (`npm ci` and
-Playwright's headless Chromium), then:
+Playwright's headless Chromium; on Linux also its system libraries, with sudo), then:
 
 - `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
   opens from disk in headless Chromium with no page error, console error or failed request, and every
   cell of its glyph sheet has ink, the figures among them. It needs no network: the Google Fonts
-  stylesheet is answered with an empty one and any other non-file request fails the check.
+  stylesheet is answered with an empty one, any other non-file request fails the check, and Chromium
+  resolves no host names, so the lab's preconnect hints open no connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab.
 - CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
   with Playwright's Chromium cached. Actions do not run while the repository is private, so until it

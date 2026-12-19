@@ -4,10 +4,13 @@
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
-// The check never touches the network. The lab's stylesheet from Google Fonts is answered with an empty
-// one, so the page falls back to system fonts (the fog ladder's comparison faces are the only users);
-// any other request that is not a local file is refused and fails the check, so a new dependency on the
-// network shows here rather than as a flaky run.
+// The check never touches the network, at two levels. Requests: the lab's stylesheet from Google Fonts is
+// answered with an empty one, so the page falls back to system fonts (the fog ladder's comparison faces
+// are the only users); any other request that is not a local file is refused and fails the check, so a
+// new dependency on the network shows here rather than as a flaky run. Below the requests: Chromium
+// resolves no host name at all (`--host-resolver-rules`), so nothing the routing does not see, such as
+// the lab's two `<link rel="preconnect">` hints, can open a connection either. A file:// page needs no
+// resolution, and a request answered by the routing never reaches the resolver.
 //
 // Exit status: 0 when the lab passes, 1 when it fails, 2 when the check itself cannot run.
 
@@ -37,10 +40,12 @@ const external = new Set();
 
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND'] });
 } catch (e) {
   console.error(`check-lab: cannot start headless Chromium (${e.message.split('\n')[0]}).`);
-  console.error('check-lab: run `make setup` (or `npx playwright install chromium`) first.');
+  console.error(process.platform === 'linux'
+    ? 'check-lab: run `make setup` first (it installs Chromium\'s system libraries too, with sudo).'
+    : 'check-lab: run `make setup` first.');
   process.exit(2);
 }
 
