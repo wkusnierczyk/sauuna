@@ -39,17 +39,26 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
 </style>
 <main>
   <aside class="faces">
-    <div class="seg lview" id="lviewSeg" role="radiogroup" aria-label="Left panel shows"><input type="radio" name="lview" id="lv_watch" value="watch" checked><label for="lv_watch">Watch</label><input type="radio" name="lview" id="lv_set" value="set"><label for="lv_set">Glyph sheet</label></div>
+    <div class="seg lview" id="lviewSeg" role="radiogroup" aria-label="Left panel shows"><input type="radio" name="lview" id="lv_watch" value="watch" checked><label for="lv_watch">Watch</label><input type="radio" name="lview" id="lv_set" value="set"><label for="lv_set">Glyph sheet</label><input type="radio" name="lview" id="lv_logo" value="logo"><label for="lv_logo">Logo</label></div>
     <div id="watchView">
     <figure><div class="dial"><canvas id="dialA" width="416" height="416" aria-label="Running screen on a 416 px AMOLED watch"></canvas><div class="haze" id="hazeA"></div></div><figcaption>AMOLED, 416 px (epix Pro 47 mm)</figcaption></figure>
     <figure><div class="dial"><canvas id="dialM" width="280" height="280" aria-label="Running screen on a 280 px MIP watch" style="image-rendering:pixelated"></canvas><div class="haze" id="hazeM"></div></div><figcaption>MIP, 280 px, 64 colours (fēnix 7X)</figcaption></figure>
     </div>
     <div id="sheetSlot" class="sheetslot" hidden></div>
+    <div id="logoView" class="logoview" hidden>
+      <canvas id="pLogoLight" width="880" height="300" aria-label="The wordmark in the current settings, on the page"></canvas>
+      <canvas id="pLogoDark" width="880" height="300" aria-label="The wordmark in the current settings, on black as on the watch"></canvas>
+      <div class="icons"><canvas id="pIc40" width="40" height="40" style="width:80px" aria-label="Launcher icon, 40 px"></canvas><canvas id="pIc24" width="24" height="24" style="width:48px" aria-label="Launcher icon, 24 px"></canvas><span class="hint">Launcher icon at 40 and 24 px, shown twice the size</span></div>
+    </div>
   </aside>
   <div class="side">
 
 <style>
 .hero{display:grid;gap:12px}
+.logoview{display:grid;gap:12px;width:min(440px,100%)}
+.logoview canvas{width:100%;height:auto;display:block;border-radius:14px}
+#pLogoLight{background:var(--panel);border:1px solid var(--line)}
+#pLogoDark{background:#000}
 .hero canvas{width:100%;max-width:640px;height:auto;display:block}
 </style>
 <section class="hero">
@@ -578,6 +587,9 @@ function buildLogos(){
   LOGO_LOOKS.forEach(([,o],k)=>{const cv=document.getElementById('lg_'+k);withP(o,()=>drawLogo(cv.getContext('2d'),cv.width,cv.height,ink,heat));
     drawIcon(document.getElementById('ic40_'+k),o);drawIcon(document.getElementById('ic24_'+k),o);});
   const h=document.getElementById('heroLogo');drawLogo(h.getContext('2d'),h.width,h.height,ink,heat);
+  if(lview==='logo'){const a=document.getElementById('pLogoLight'),d=document.getElementById('pLogoDark');
+    drawLogo(a.getContext('2d'),a.width,a.height,ink,heat);drawLogo(d.getContext('2d'),d.width,d.height,'#FF8A3D','#FFB07A');
+    drawIcon(document.getElementById('pIc40'),{});drawIcon(document.getElementById('pIc24'),{});}
 }
 document.getElementById('logos').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;
   Object.assign(P,LOGO_LOOKS[+b.dataset.look][1]);syncControls();save();schedule();});
@@ -610,15 +622,15 @@ function syncControls(){syncFollow();
 }
 function stepOf(id){for(const [,items] of GROUPS)for(const it of items)if(it[0]===id&&!Array.isArray(it[2]))return it[2]==='waist'?0.005:it[4];return null;}
 
-/* ---------- left panel: watch, or the glyph sheet itself ---------- */
-let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet')lview=v;}catch(e){}
+/* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
+let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet'||v==='logo')lview=v;}catch(e){}
 const sheetBlock=document.getElementById('sheetBlock'),sheetHome=document.getElementById('sheetMoved');
 function showView(){const slot=document.getElementById('sheetSlot'),onLeft=lview==='sheet';
-  document.getElementById('watchView').hidden=onLeft;slot.hidden=!onLeft;sheetHome.hidden=!onLeft;
+  document.getElementById('watchView').hidden=lview!=='watch';document.getElementById('logoView').hidden=lview!=='logo';slot.hidden=!onLeft;sheetHome.hidden=!onLeft;
   if(onLeft&&sheetBlock.parentNode!==slot)slot.append(sheetBlock);
   if(!onLeft&&sheetBlock.parentNode===slot)sheetHome.before(sheetBlock);
-  document.getElementById('lv_'+(onLeft?'set':'watch')).checked=true;}
-document.getElementById('lviewSeg').addEventListener('change',e=>{lview=e.target.value==='set'?'sheet':'watch';try{localStorage.setItem('sauuna-lab-view',lview);}catch(_){}showView();});
+  document.getElementById('lv_'+(onLeft?'set':lview)).checked=true;}
+document.getElementById('lviewSeg').addEventListener('change',e=>{lview=e.target.value==='set'?'sheet':e.target.value;try{localStorage.setItem('sauuna-lab-view',lview);}catch(_){}showView();schedule();});
 
 /* ---------- redraw ---------- */
 let raf=0;
