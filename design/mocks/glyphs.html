@@ -133,14 +133,16 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 
 <style>
 .logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.logo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.logo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.logo:hover{border-color:var(--heat)}
+.logo:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .logo canvas{width:100%;height:auto;display:block}
 .icons{display:flex;gap:10px;align-items:end}
 .icons canvas{width:auto;image-rendering:pixelated;background:#000;border-radius:50%}
 </style>
 <section>
   <h2>Logo</h2>
-  <p>The wordmark in the four treatments of the two u's, with the launcher icon at 40 and 24 px beside each. The selected treatment also heads this page.</p>
+  <p>The current settings with a few logo parameters changed, and the launcher icon at 40 and 24 px beside each. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
   <div class="logos" id="logos"></div>
 </section>
 
@@ -167,7 +169,8 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 /* ---------- parameters ---------- */
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,topBowl:0.46,terminals:'round',spacing:0.09,
   oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
-  steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logo:'offset',logoShift:0.1,fog:0,dialPixels:'aa'};
+  steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
+  logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa'};
 const PRESETS = {
   'Proposal':{},
   'Softer':{squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
@@ -208,9 +211,18 @@ const GROUPS=[
     ['steamAmp','Amplitude',0.01,0.1,0.002,'Sideways swing'],
     ['steamCycles','Cycles',0.5,2.5,0.05,'Wiggles from bottom to top'],
     ['steamGap','Gap',0,0.2,0.005,'Space above the u'],
-    ['steamMinPx','Smallest size',8,48,1,'Cap height in px below which the steam is off'],
-    ['logo','Logo u u',[['plain','Plain'],['offset','Offset'],['meld','Melded'],['shared','Shared steam']]],
-    ['logoShift','Logo offset',0,0.25,0.005,'Raise and lower, or overlap, of the two u']]],
+    ['steamMinPx','Smallest size',8,48,1,'Cap height in px below which the steam is off']]],
+  ['Logo',[
+    ['logoRise','Rise and drop',0,0.3,0.005,'First u up, second u down, share of x-height'],
+    ['logoOverlap','Overlap',0,1,0.01,'Slide the second u into the first; past about 0.55 it starts inside it'],
+    ['logoFlip','Second u',[['off','As is'],['on','Flipped']]],
+    ['logoSteam','Steam',[['own','One per u'],['shared','Shared']]],
+    ['logoCup','u width',0.8,1.6,0.01,'Logo u against the text u'],
+    ['logoBowl','u shape',[['stem','Stem'],['cup','Cup']]],
+    ['logoHandle','Handle',[['off','Off'],['on','On']]],
+    ['logoSteamWeight','Steam weight',0.25,1,0.01,'Share of the stroke weight'],
+    ['logoSteamGap','Steam gap',0,0.3,0.005,'Space between the rim and the steam'],
+    ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]]]],
   ['Viewing',[
     ['fog','Fog on the dials',0,1,0.01,'Blur and haze over the watch glass'],
     ['dialPixels','MIP dial',[['aa','Antialiased'],['mono','1-bit']]]]]
@@ -382,7 +394,7 @@ function drawDial(cv,mode){
   for(const [a,b,z] of segs){ctx.strokeStyle=ZONE[z];ctx.beginPath();ctx.arc(208,208,200,-Math.PI/2+a*2*Math.PI,-Math.PI/2+b*2*Math.PI);ctx.stroke();}
   ctx.restore();
   const cap=v=>v*k;
-  drawWordmark(ctx,C,cap(98),cap(34),cap(200),P.logo,'#FF8A3D','#FFB07A');
+  drawWordmark(ctx,C,cap(98),cap(34),cap(200),'#FF8A3D','#FFB07A');
   drawText(ctx,'Finnish · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
   drawText(ctx,t,C,cap(238),fitCap(t,cap(330),cap(92)),'#F3F5F7',{align:'center'});
@@ -447,44 +459,63 @@ function buildPix(){
   const cv=document.getElementById('pix');cv.width=Wpx*S;cv.height=off.height*S;cv.style.width=(Wpx*S)+'px';
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,cv.width,cv.height);
 }
-const LOGO_MODES=[['plain','Plain'],['offset','Offset'],['meld','Melded'],['shared','Shared steam']];
-function drawLogo(ctx,W,H,mode,col,steamCol,word='sauuna'){
+/* logo looks: the current settings with a few logo parameters changed; a click loads them */
+const LOGO_LOOKS=[
+  ['Plain',{logoRise:0,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
+  ['Offset',{logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
+  ['Overlapped',{logoRise:0,logoOverlap:0.4,logoFlip:'off',logoSteam:'shared'}],
+  ['Nested',{logoRise:0.16,logoOverlap:0.62,logoFlip:'off',logoSteam:'own'}],
+  ['Mirrored',{logoRise:0,logoOverlap:0.2,logoFlip:'on',logoSteam:'shared'}],
+  ['Mugs',{logoRise:0,logoOverlap:0,logoFlip:'off',logoCup:1.3,logoBowl:'cup',logoHandle:'on',logoSteamWeight:0.45,logoSteamGap:0.16,logoSteamEnd:'taper'}],
+  ['Chimneys',{logoCup:0.9,logoBowl:'stem',logoHandle:'off',logoSteamWeight:1,logoSteamGap:0.03,logoSteamEnd:'even'}]];
+function withP(o,fn){const keep=P;P={...P,...o};try{return fn();}finally{P=keep;}}
+/* the logo's u: width, stem or cup, handle; cx is the middle of the cup */
+function logoU(){const X=P.xheight,base=LW(0.92)*P.logoCup,hw=P.logoHandle==='on'?P.weight*2.4+X*0.06:0,g=G(base+hw),b=box(base,0,X);
+  if(P.logoBowl==='cup'){const ry=(b.T-b.B)*0.72;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360),[b.R,b.T]]);}
+  else{const ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360)]);g.p(line([b.R,b.T],[b.R,b.B]));}
+  if(hw)g.p(arc(b.R,b.B+(b.T-b.B)*0.56,hw-P.weight/2,(b.T-b.B)*0.33,90,-90));
+  g.cx=base/2;g.cupW=base;return g;}
+function strokeSteam(ctx,lines,w){
+  for(const l of lines){
+    if(P.logoSteamEnd!=='taper'){ctx.lineWidth=w;ctx.beginPath();l.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();continue;}
+    for(let k=0;k<l.length-1;k++){ctx.lineWidth=w*(1-0.65*k/(l.length-1));ctx.beginPath();ctx.moveTo(...l[k]);ctx.lineTo(...l[k+1]);ctx.stroke();}}}
+function drawLogo(ctx,W,H,col,steamCol,word='sauuna'){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  drawWordmark(ctx,W/2,H*0.86,H*0.62/(P.xheight+P.steamGap+P.steamHeight+0.15),W*0.92,mode,col,steamCol,word);
+  const tall=P.xheight*(1+P.logoRise)+P.logoSteamGap+P.weight+P.steamHeight*1.15+0.1;
+  drawWordmark(ctx,W/2,H*0.9-P.logoRise*P.xheight*H*0.7/tall,H*0.78/tall,W*0.92,col,steamCol,word);
 }
 /* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW */
-function drawWordmark(ctx,cx0,base,cap,maxW,mode,col,steamCol,word='sauuna'){
+function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
   const i0=word.indexOf('uu'),gs=layout(word);
-  let total=gs.reduce((a,g)=>a+adv(g),0);const u=gs[i0],ua=adv(u),meld=mode==='meld'?ua*(0.35+P.logoShift):0;total-=meld;
-  const sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
-  ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);let x=0;
-  gs.forEach((g,i)=>{let dy=0;if(mode==='offset'&&(i===i0||i===i0+1))dy=(i===i0?1:-1)*P.logoShift*P.xheight;if(i===i0+1&&mode==='meld')x-=meld;
-    ctx.save();ctx.translate(x+P.spacing,dy);strokeG(ctx,g,col);
-    const own=(mode==='plain'||mode==='offset')&&g.steamable,first=i===i0;
-    if(own||((mode==='meld'||mode==='shared')&&first)){
-      let cx=g.w/2,cnt=Math.max(1,P.steam),spread=g.w*0.42;
-      if(!own){cx=(adv(gs[i0])+adv(gs[i0+1])-(mode==='meld'?meld:0))/2-P.spacing;cnt=mode==='meld'?Math.max(1,P.steam):Math.max(2,P.steam+1);spread=g.w*0.5;}
-      ctx.strokeStyle=steamCol;ctx.lineWidth=P.weight*0.7;ctx.lineCap='round';
-      for(const l of steamPaths(cx,P.xheight+P.steamGap+P.weight,cnt,P.steamHeight*1.15,P.steamAmp*1.3,P.steamCycles,spread)){ctx.beginPath();l.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();}}
-    ctx.restore();x+=adv(g);});
+  if(i0>=0){gs[i0]=logoU();gs[i0+1]=logoU();
+    if(P.logoFlip==='on'){const g=gs[i0+1];mapG(g,([x,y])=>[g.w-x,y]);g.cx=g.w-g.cx;}}
+  const pull=i0>=0?P.logoOverlap*(gs[i0].cupW+2*P.spacing):0;
+  const total=gs.reduce((a,g)=>a+adv(g),0)-pull,sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
+  const dyOf=i=>i===i0?P.logoRise*P.xheight:i===i0+1?-P.logoRise*P.xheight:0;
+  const y0=P.xheight+P.logoSteamGap+P.weight,h=P.steamHeight*1.15,amp=P.steamAmp*1.3,sw=P.weight*P.logoSteamWeight;
+  ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
+  const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.spacing);x+=adv(g);});
+  gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));strokeG(ctx,g,col);ctx.restore();});
+  if(i0>=0&&P.steam>0){ctx.strokeStyle=steamCol;ctx.lineCap='round';
+    if(P.logoSteam==='shared'){const a=xs[i0]+gs[i0].cx,b=xs[i0+1]+gs[i0+1].cx,top=Math.max(dyOf(i0),dyOf(i0+1));
+      strokeSteam(ctx,steamPaths((a+b)/2,y0+top,Math.max(2,P.steam+1),h,amp,P.steamCycles,Math.max(gs[i0].cupW*0.5,Math.abs(b-a)/2)),sw);}
+    else for(const i of [i0,i0+1])strokeSteam(ctx,steamPaths(xs[i]+gs[i].cx,y0+dyOf(i),P.steam,h,amp,P.steamCycles,gs[i].cupW*0.42),sw);}
   ctx.restore();
 }
-function drawIcon(cv,mode){const ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,W);
-  /* one u with steam, or the pair */
-  const tmp=cellCanvas(W*4,W*4),t=tmp.getContext('2d'),gs=mode==='plain'||mode==='offset'?'u':'uu';
-  const cap=W*4*0.62/(P.xheight+P.steamGap+P.steamHeight+0.1);t.save();
-  const keep=P.steam,keepMin=P.steamMinPx;P.steam=Math.max(1,Math.min(1,P.steam));P.steamMinPx=0;
-  if(gs==='u')drawText(t,'u',W*2,W*4*0.82,cap,'#FF8A3D',{align:'center'});
-  else{drawLogo(t,W*4,W*4,mode,'#FF8A3D','#FF8A3D','uu');}
-  P.steam=keep;P.steamMinPx=keepMin;t.restore();
+function drawIcon(cv,look){const ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,W);
+  const tmp=cellCanvas(W*4,W*4),t=tmp.getContext('2d');
+  withP({...look,steam:1},()=>drawLogo(t,W*4,W*4,'#FF8A3D','#FF8A3D','uu'));
   ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);}
 function buildLogos(){
   const el=document.getElementById('logos');
-  if(!el.childElementCount)el.innerHTML=LOGO_MODES.map(([m,l])=>`<div class="logo"><canvas id="lg_${m}" width="640" height="220" aria-label="Logo, ${l}"></canvas><div class="icons"><canvas id="ic40_${m}" width="40" height="40" style="width:80px"></canvas><canvas id="ic24_${m}" width="24" height="24" style="width:48px"></canvas><span class="hint">${l}</span></div></div>`).join('');
+  if(!el.childElementCount)el.innerHTML=LOGO_LOOKS.map(([l],k)=>`<button type="button" class="logo" data-look="${k}" aria-label="Load the ${esc(l)} logo settings"><canvas id="lg_${k}" width="640" height="220"></canvas><span class="icons"><canvas id="ic40_${k}" width="40" height="40" style="width:80px"></canvas><canvas id="ic24_${k}" width="24" height="24" style="width:48px"></canvas><span class="hint">${esc(l)}</span></span></button>`).join('');
   const ink=getComputedStyle(document.body).color,heat=tok('--heat');
-  for(const [m] of LOGO_MODES){const cv=document.getElementById('lg_'+m);drawLogo(cv.getContext('2d'),cv.width,cv.height,m,ink,heat);drawIcon(document.getElementById('ic40_'+m),m);drawIcon(document.getElementById('ic24_'+m),m);}
-  const h=document.getElementById('heroLogo');drawLogo(h.getContext('2d'),h.width,h.height,P.logo,ink,heat);
+  LOGO_LOOKS.forEach(([,o],k)=>{const cv=document.getElementById('lg_'+k);withP(o,()=>drawLogo(cv.getContext('2d'),cv.width,cv.height,ink,heat));
+    drawIcon(document.getElementById('ic40_'+k),o);drawIcon(document.getElementById('ic24_'+k),o);});
+  const h=document.getElementById('heroLogo');drawLogo(h.getContext('2d'),h.width,h.height,ink,heat);
 }
+document.getElementById('logos').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;
+  Object.assign(P,LOGO_LOOKS[+b.dataset.look][1]);syncControls();save();schedule();});
 
 /* ---------- controls ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

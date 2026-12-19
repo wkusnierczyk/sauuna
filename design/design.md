@@ -1,7 +1,7 @@
 # Sauuna. Design
 
 Status: Draft  
-Version: 0.1  
+Version: 0.2  
 Date: 2026-12-19  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
@@ -80,14 +80,18 @@ A wave rising above the `u`: one, at most two, never the three of a coffee mug.
 
 ## 6. The logo
 
-The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot. Variants to try in the mock:
+The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot. Its two u's are shaped by logo parameters of their own, each independent of the others, so treatments combine (a raised and lowered pair can also overlap):
 
-- **Plain:** two u's, each with its wave.
-- **Offset:** one u raised, the other lowered, waves above each.
-- **Melded:** the two u's overlapping into one double cup, one shared steam.
-- **Shared steam:** one group of waves over both.
+- **Rise and drop:** the first u raised, the second lowered.
+- **Overlap:** the second u slid into the first, from touching, through sharing a stem, to starting inside the first u's opening.
+- **Flip:** the second u mirrored, so its stem is on the left and the pair is symmetric.
+- **Steam:** one wave per u, or one group shared over both.
+- **Vessel:** the u's width, a plain stem or a round cup, and a handle.
+- **Steam weight, gap and end:** how heavy the waves are, how far above the rim they start, and whether they taper.
 
-The launcher icon (about 40 px) carries one wave at most; more turns to mush.
+The vessel and the steam decide what the pair reads as. Narrow u's with a stem, and heavy waves starting at the rim, read as two chimneys; wide round cups with a handle, and light tapered waves starting above the rim, read as two mugs. Both suit a sauna, since a wood-fired one has a chimney.
+
+The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The launcher icon (about 40 px) carries one wave at most; more turns to mush.
 
 ## 7. Parameters
 
@@ -105,6 +109,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Spacing | the space around each glyph |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed, `7` straight or curved |
 | Steam | waves on `u` (0 to 2), amplitude, wavelength, gap |
+| Logo | rise and drop, overlap, flip, own or shared steam, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 
