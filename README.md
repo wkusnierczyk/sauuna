@@ -19,8 +19,11 @@ Made first for the sauna watch app, [garmin-sauna-app](https://github.com/wkusni
 
 Copyright 2026 Wacław Kuśnierczyk.
 
-- **The fonts** are under the SIL Open Font License 1.1, with "Sauuna" as a Reserved Font Name:
-  [`OFL.txt`](OFL.txt). Anyone may use them, embed them in apps, paid ones included, change them and
-  redistribute them, but not sell them by themselves; a changed version must take another name.
-  [`FONTLOG.txt`](FONTLOG.txt) tells what the font is and what changed.
-- **The code** (the glyph lab, the generator, the build) is under the MIT licence: [`LICENSE`](LICENSE).
+- **The fonts and their sources** (`design/`: the glyph lab and the takes) are under the SIL Open Font
+  License 1.1, with "Sauuna" as a Reserved Font Name: [`OFL.txt`](OFL.txt). Anyone may use them, embed
+  them in apps, paid ones included, change them and redistribute them, but not sell them by
+  themselves; a changed version must take another name. [`FONTLOG.txt`](FONTLOG.txt) tells what the
+  font is and what changed.
+- **The tools** (`tools/`, the generator, the `Makefile`, the workflows) are under the MIT licence:
+  [`LICENSE`](LICENSE).
+- **The logo** (`logo/`) is under neither: all rights reserved.

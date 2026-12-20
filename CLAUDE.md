@@ -23,7 +23,9 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 - Sizes as shares of the cap height, never pixels; pixel sizes appear only in previews.
 - Fonts are rasterised for the watch by the app, with the Garmin playbook's pipeline
   (`wkusnierczyk/garmin-playbook`, `reference/fonts.md`). This repository ships TTF and WOFF2.
-- Licences: the fonts under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); the code under MIT.
+- Licences, by folder: the fonts and their sources (`design/`: the lab, the takes) under the OFL 1.1 with
+  "Sauuna" reserved (`OFL.txt`); the tools (`tools/`, the generator, `Makefile`, workflows) under MIT
+  (`LICENSE`); the logo (`logo/`) under neither, all rights reserved.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
   repository goes public at 0.1.0.
 - Design document headings stay valid anchors: no em or en dashes, slashes or colons. Keep the two

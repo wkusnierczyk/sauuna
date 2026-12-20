@@ -86,10 +86,15 @@ made from Sauuna is welcome.
 
 Licence
 
-Copyright 2026 Wacław Kuśnierczyk, with Reserved Font Name Sauuna.
+Copyright 2026 Wacław Kuśnierczyk (https://github.com/wkusnierczyk/sauuna),
+with Reserved Font Name "Sauuna".
 
 The fonts are licensed under the SIL Open Font License 1.1 (OFL.txt). You may
 use them, embed them in apps (paid ones included), change them and
 redistribute them; you may not sell the fonts by themselves, and a changed
 version must take another name. OFL.txt is the licence; this paragraph is
 only a summary.
+
+In the repository, the font's sources (design/: the glyph lab and the takes)
+are under the OFL too; the tools that build the font are under the MIT
+licence; the Sauuna logo is under neither, all rights reserved.

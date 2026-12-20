@@ -147,7 +147,11 @@ The glyph lab is the source of the shapes. The generator reads them from it, so 
 
 The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (owner, 2026-12-19). Anyone may use the font, embed it in apps, paid ones included, change it and redistribute it; a changed version must take another name, so "Sauuna" always means this face. The licence text, with the copyright line and the reserved name, is `OFL.txt` at the repository's root and in every bundle.
 
-The code (the lab, the generator, the build) is under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
+The repository is licensed by folder (owner, 2026-12-20):
+
+- **The fonts and their sources** (`design/`: the lab, the takes) under the OFL, as above.
+- **The tools** (`tools/`, the generator's code, the `Makefile`, the workflows) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
+- **The logo** (`logo/`) under neither: all rights reserved.
 
 ## 11. Open questions
 
