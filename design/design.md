@@ -82,7 +82,7 @@ The heat waves live on the umlauts, not on the `u` (owner, 2026-12-19).
 - **The waves never switch off by size.** They are the letter's mark, as the dots are. The steam threshold of the mock (`steamMinPx`) no longer applies to them.
 - **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).
 - **No waves on the figures.** They stay plain for legibility.
-- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text.
+- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text. Its waves have parameters of their own (number, height, amplitude, cycles), so tuning the umlauts' waves never changes the logo.
 
 ## 6. The logo
 
@@ -91,7 +91,7 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 - **Rise and drop:** the first u raised, the second lowered.
 - **Overlap:** the second u slid into the first, from touching, through sharing a stem, to starting inside the first u's opening.
 - **Flip:** the second u mirrored, so its stem is on the left and the pair is symmetric.
-- **Steam:** one wave per u, or one group shared over both; aligned at one height above the higher u, or each wave at a constant distance above its own u.
+- **Steam:** none, one or two waves per u, each u with its own, or one group shared over both (one wave more than per u, at least two: Take A's three); aligned at one height above the higher u, or each wave at a constant distance above its own u; the waves' height, amplitude and cycles, independent of the umlauts' waves.
 - **Vessel:** the u's width, a plain stem or a round cup, and a handle.
 - **Steam weight, gap and end:** how heavy the waves are, how far above the rim they start, and whether they taper.
 
@@ -119,8 +119,8 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10) |
-| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own |
-| Logo | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
+| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (Logo) |
+| Logo | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.
 

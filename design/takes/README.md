@@ -16,4 +16,11 @@ A take is reproduced exactly as long as two rules hold:
 |:--|:--|:--|
 | A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). |
 
-From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged: its number of waves is now a logo parameter of its own, `logoWaves` (none, one or two per u), which a take saved without it takes from its `steam` as saved, so Take A's logo keeps its three shared waves.
+From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged, and now has logo parameters of its own, which a take saved without them takes from its steam as saved, so its logo draws as before (Take A's keeps its three shared waves):
+
+| Parameter | What | A take saved without it takes |
+|:--|:--|:--|
+| `logoWaves` | none, one or two waves per u (shared: one more, at least two) | its `steam` |
+| `logoSteamHeight` | the waves' length, share of cap height | its `steamHeight` × 1.15 |
+| `logoSteamAmp` | the waves' sideways swing | its `steamAmp` × 1.3 |
+| `logoSteamCycles` | the waves' wiggles from bottom to top | its `steamCycles` |
