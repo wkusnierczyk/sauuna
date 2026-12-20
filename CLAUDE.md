@@ -67,12 +67,14 @@ One integration branch per release, as the family rules and the playbook's `rele
 ## Build
 
 Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` once (`npm ci` and
-Playwright's headless Chromium; on Linux also its system libraries, with sudo), then:
+Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
+distributions install them themselves), then:
 
 - `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
   opens from disk in headless Chromium with no page error, console error or failed request; every cell
   of its glyph sheet (the figures among them) and of its alternates has ink; and so does every cell of
-  the sheet again after the Take A preset is loaded, the settings the font is exported from. It needs
+  the sheet again after the Take A preset is loaded (the settings the font is exported from), once the
+  sheet has changed and settled and the sliders show `design/takes/take-a.json`. It needs
   no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

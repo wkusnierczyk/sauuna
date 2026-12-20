@@ -34,10 +34,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same PR supersedes a run still going. A push to dev-* is never
-# cancelled, so every merge commit there keeps its own build.
+# A newer push to the same PR supersedes its run, running or pending. A push to dev-* has
+# a group of its own commit, so no later push cancels or replaces it, even while it is
+# pending: every merge commit there keeps its own build.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
