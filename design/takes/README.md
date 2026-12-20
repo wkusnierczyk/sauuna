@@ -5,6 +5,10 @@ glyph and logo parameter of the lab, in the lab's parameter names, so it rebuild
 on the lab's defaults. Only the viewing settings (`fog`, `dialPixels`, `dialPage`) are left out. The lab offers each
 take as a preset.
 
+Copyright 2026 Wacław Kuśnierczyk. The takes are Font Software, under the SIL Open Font License 1.1 with
+Reserved Font Name "Sauuna" ([`OFL.txt`](../../OFL.txt)), except their `logo*` settings, which are the
+logo's: all rights reserved (they move to `logo/` in #21).
+
 A take is reproduced exactly as long as two rules hold:
 
 - **A new parameter defaults to the look before it.** A parameter added after a take was saved does not
