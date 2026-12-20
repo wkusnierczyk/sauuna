@@ -3,14 +3,22 @@
 #
 # For now that is one check, the glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
 # opens from disk in headless Chromium with no page error, console error or failed
-# request, and every cell of its glyph sheet has ink. The lab is the source of the
+# request, every cell of its glyph sheet and its alternates has ink, and so does every
+# cell of the sheet once the Take A preset is loaded. The lab is the source of the
 # shapes, so a broken lab on dev-0.1.0 would carry into every later issue. Later issues
 # add their steps here: exporting the skeletons (#3), generating the fonts (#4), and
 # `make font check` with the comparison and the artifacts (#5). The tag's release
 # workflow is #7's.
 #
 # The check needs no network: tools/check-lab.mjs answers the lab's Google Fonts
-# stylesheet with an empty one and refuses any other request that is not a local file.
+# stylesheet with an empty one, refuses any other request that is not a local file, and
+# runs Chromium with no host resolution.
+#
+# Actions are enabled, but while the repository is private GitHub refuses to start the
+# job for billing ("recent account payments have failed or your spending limit needs to
+# be increased"), so the red `build` check on a PR is that refusal, not a check result.
+# The owner plans to make the repository public at the 0.1.0 release; until the refusal
+# is resolved, each PR shows `make check` run locally.
 #
 # Actions pinned by commit SHA, the release trailing, as in the Garmin faces' workflows:
 # a tag is mutable, a SHA is not. Playwright is pinned by package-lock.json, and its
@@ -26,10 +34,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch or PR supersedes a run still going.
+# A newer push to the same PR supersedes a run still going. A push to dev-* is never
+# cancelled, so every merge commit there keeps its own build.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -38,6 +47,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # nothing after the checkout needs the token
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:

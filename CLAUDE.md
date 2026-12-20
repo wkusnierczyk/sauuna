@@ -70,14 +70,18 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` o
 Playwright's headless Chromium; on Linux also its system libraries, with sudo), then:
 
 - `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
-  opens from disk in headless Chromium with no page error, console error or failed request, and every
-  cell of its glyph sheet has ink, the figures among them. It needs no network: the Google Fonts
-  stylesheet is answered with an empty one, any other non-file request fails the check, and Chromium
-  resolves no host names, so the lab's preconnect hints open no connection either.
+  opens from disk in headless Chromium with no page error, console error or failed request; every cell
+  of its glyph sheet (the figures among them) and of its alternates has ink; and so does every cell of
+  the sheet again after the Take A preset is loaded, the settings the font is exported from. It needs
+  no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
+  fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
+  connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab.
 - CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
-  with Playwright's Chromium cached. Actions do not run while the repository is private, so until it
-  goes public every PR shows `make check` run locally.
+  with Playwright's Chromium cached. Actions are enabled, but while the repository is private GitHub
+  refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
+  check is that refusal, not a check result. The owner plans to make the repository public at the
+  0.1.0 release; until the refusal is resolved, every PR shows `make check` run locally.
 
 Planned by the 0.1.0 issues:
 
