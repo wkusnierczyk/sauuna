@@ -72,11 +72,30 @@ One integration branch per release, as the family rules and the playbook's `rele
 
 ## Build
 
-Planned by the 0.1.0 issues; none of it exists yet:
+Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` once (`npm ci` and
+Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
+distributions install them themselves), then:
+
+- `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
+  opens from disk in headless Chromium with no page error, console error or failed request; every cell
+  of its glyph sheet (the figures among them) and of its alternates has ink; and so does every cell of
+  the sheet again after the Take A preset is loaded (the settings the font is exported from), once the
+  sheet has changed and settled and the sliders show `design/takes/take-a.json`. It needs
+  no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
+  fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
+  connection either.
+  `node tools/check-lab.mjs <file>` checks another copy of the lab.
+- CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
+  with Playwright's Chromium cached. Actions are enabled, but while the repository is private GitHub
+  refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
+  check is that refusal, not a check result. The owner plans to make the repository public at the
+  0.1.0 release; until the refusal is resolved, every PR shows `make check` run locally.
+
+Planned by the 0.1.0 issues:
 
 - `make font`: export the skeletons from the lab (headless Chromium, Take A) and generate
-  `build/Sauuna-Regular.ttf` and `.woff2`.
-- `make check`: character set, outline validity, and the font compared with the lab's drawing.
-- `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists.
-- CI builds and checks every PR and every push to `dev-*`, and a tag `v<version>` attaches the bundle
-  to its GitHub release.
+  `build/Sauuna-Regular.ttf` and `.woff2` (#3, #4).
+- `make check` grows: character set, outline validity, and the font compared with the lab's drawing
+  (#5, which adds its steps to `build.yml`).
+- `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists; a tag `v<version>` attaches
+  the bundle to its GitHub release (#7).

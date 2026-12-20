@@ -1,0 +1,12 @@
+{
+  "name": "sauuna-tools",
+  "private": true,
+  "description": "Build and check tools for the Sauuna typeface",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
