@@ -20,14 +20,14 @@ Made first for the sauna watch app, [garmin-sauna-app](https://github.com/wkusni
 Copyright 2026 Wacław Kuśnierczyk.
 
 - **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`,
-  `FONTLOG.txt`, `bundle/`) and **their sources** (`design/`: the glyph lab, the takes) are under the
-  SIL Open Font License 1.1, with "Sauuna" as a Reserved Font Name: [`OFL.txt`](OFL.txt). Anyone may
-  use the fonts, embed them in apps, paid ones included, change them and redistribute them, but not
-  sell them by themselves; a changed version must take another name. [`FONTLOG.txt`](FONTLOG.txt)
-  tells what the font is and what changed.
+  `FONTLOG.txt`, `bundle/`), **their sources** (`design/`: the glyph lab, the takes) and **anything
+  generated from them** (such as `build/skeletons.json`) are under the SIL Open Font License 1.1, with
+  "Sauuna" as a Reserved Font Name: [`OFL.txt`](OFL.txt). Anyone may use the fonts, embed them in apps,
+  paid ones included, change them and redistribute them, but not sell them by themselves; a changed
+  version must take another name. [`FONTLOG.txt`](FONTLOG.txt) tells what the font is and what changed.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and
   **everything else** (`site/`, this README, `CLAUDE.md`, ...) are under the MIT licence:
   [`LICENSE`](LICENSE).
-- **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code
-  and settings, which move from the lab into `logo/` in #21: all rights reserved, under neither
-  licence.
+- **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and
+  settings, which move from the lab into `logo/` in
+  [#21](https://github.com/wkusnierczyk/sauuna/issues/21): all rights reserved, under neither licence.

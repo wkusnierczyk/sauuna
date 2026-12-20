@@ -45,8 +45,8 @@ Unreleased, in progress (Wacław Kuśnierczyk) Sauuna version 0.1.0
 - Heat waves on ä ö ü in place of the diaeresis; u always plain
 - Shapes from Take A of the glyph lab
 - Punctuation off the baseline follows the figures: the dashes, +, × and ·
-  centred on the waist of the 8, the colon's dots at the centres of its two
-  bowls, and ° ′ ' " hanging from the cap height
+  centred on the waist of the 8, the colon's dots at the centres of the 8's
+  two bowls, and ° ′ ' " hanging from the cap height
 - Tabular figures, no kerning
 
 Acknowledgements

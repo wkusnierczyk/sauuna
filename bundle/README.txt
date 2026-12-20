@@ -10,7 +10,7 @@ Home: https://github.com/wkusnierczyk/sauuna
 
 In this folder
 
-  fonts/ttf/Sauuna-Regular.ttf         for computers, apps and watches
+  fonts/ttf/Sauuna-Regular.ttf         for computers and apps (watches: see below)
   fonts/webfonts/Sauuna-Regular.woff2  for web pages
   OFL.txt                              the licence
   FONTLOG.txt                          what the font is, what changed, credits
@@ -93,19 +93,19 @@ Licence
 Copyright 2026 Wacław Kuśnierczyk (https://github.com/wkusnierczyk/sauuna),
 with Reserved Font Name "Sauuna".
 
-The fonts are licensed under the SIL Open Font License 1.1 (OFL.txt). You may
-use them, embed them in apps (paid ones included), change them and
-redistribute them; you may not sell the fonts by themselves, and a changed
-version must take another name. An app that includes the font, or bitmaps
-made from it, must also include the copyright line above and OFL.txt, and
-the bitmaps stay under the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence;
-this part is only a summary.
+Everything in this folder, the fonts, the text files and specimen.png, is
+licensed under the SIL Open Font License 1.1 (OFL.txt). You may use the fonts,
+embed them in apps (paid ones included), change them and redistribute them;
+you may not sell the fonts by themselves, and a changed version must take
+another name. An app that includes the font, or bitmaps made from it, must
+also include the copyright line above and OFL.txt, and the bitmaps stay under
+the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence; this part is only a
+summary.
 
 In the repository, the fonts, the text files that ship with them (OFL.txt,
-FONTLOG.txt, this README) and their sources (design/: the glyph lab, the
-takes) are under the OFL; all other code, wherever it lives (tools/, the
-generator, the Makefile, the workflows), and everything else (site/,
-README.md, ...) are under the MIT licence; except the Sauuna logo, wherever
-it appears (logo/, the product page), and its drawing code and settings,
-which move from the lab into logo/ (issue #21): all rights reserved, under
-neither licence.
+FONTLOG.txt, this README), their sources (design/: the glyph lab, the takes)
+and anything generated from them (such as build/skeletons.json) are under the
+OFL; all other code, wherever it lives (tools/, the generator, the Makefile,
+the workflows), and everything else (site/, README.md, ...) are under the MIT
+licence; except the Sauuna logo, wherever it appears, with its drawing code
+and settings: all rights reserved, under neither licence.
