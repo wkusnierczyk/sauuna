@@ -2,6 +2,9 @@
 
 The default logo of the typeface and of the sauna app (wkusnierczyk/garmin-sauna-app).
 
+Copyright 2026 Wacław Kuśnierczyk. All rights reserved: the logo, and its drawing code and settings, are
+under neither the SIL Open Font License nor the MIT licence.
+
 | File | What |
 |:--|:--|
 | `sauuna-logo.svg` | the wordmark, ink `#1e1a16` and heat `#d2541a`, transparent background |
