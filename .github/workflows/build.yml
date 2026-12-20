@@ -1,0 +1,79 @@
+# Build and check (#17). Every pull request, and every push to a dev-* release branch
+# (the playbook's release.md, step 4), runs `make check`.
+#
+# For now that is one check, the glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
+# opens from disk in headless Chromium with no page error, console error or failed
+# request, every cell of its glyph sheet and its alternates has ink, and so does every
+# cell of the sheet once the Take A preset is loaded. The lab is the source of the
+# shapes, so a broken lab on dev-0.1.0 would carry into every later issue. Later issues
+# add their steps here: exporting the skeletons (#3), generating the fonts (#4), and
+# `make font check` with the comparison and the artifacts (#5). The tag's release
+# workflow is #7's.
+#
+# The check needs no network: tools/check-lab.mjs answers the lab's Google Fonts
+# stylesheet with an empty one, refuses any other request that is not a local file, and
+# runs Chromium with no host resolution.
+#
+# Actions are enabled, but while the repository is private GitHub refuses to start the
+# job for billing ("recent account payments have failed or your spending limit needs to
+# be increased"), so the red `build` check on a PR is that refusal, not a check result.
+# The owner plans to make the repository public at the 0.1.0 release; until the refusal
+# is resolved, each PR shows `make check` run locally.
+#
+# Actions pinned by commit SHA, the release trailing, as in the Garmin faces' workflows:
+# a tag is mutable, a SHA is not. Playwright is pinned by package-lock.json, and its
+# Chromium is cached under that lockfile's hash, so a Playwright bump fetches the
+# browser that version expects.
+name: build
+
+on:
+  push:
+    branches: ['dev-*']
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR supersedes its run, running or pending. A push to dev-* has
+# a group of its own commit, so no later push cancels or replaces it, even while it is
+# pending: every merge commit there keeps its own build.
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # nothing after the checkout needs the token
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the Node packages
+        run: npm ci
+
+      - name: Cache Playwright's Chromium
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # The headless shell is all the checks drive. The system libraries it needs are not
+      # in the cache, so a cache hit still installs them.
+      - name: Install Chromium and its system libraries
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Install Chromium's system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Check
+        run: make check
