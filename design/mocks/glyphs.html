@@ -415,11 +415,18 @@ const GLYPHS={
 };
 function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*0.42;g.p([[b.L,b.B],[b.L,b.T],[xc,b.T],...arc(xc,(m+b.T)/2,b.R-xc,(b.T-m)/2,90,-90),[b.L,m]]);return g;}
 /* ä ö ü: two heat waves in place of the diaeresis (design.md §5), on the dots' centres, drawn with the steam
-   parameters, at every size. A wave's ink ends at the ascender at most: past it, its height is clamped and its
-   cycles fit into what is left. Where the gap leaves less than a dot's diameter under the ascender, the wave starts
-   lower, so it is never shorter than the dots it replaces, but never into the letter. Waves None (steam 0): the dots. */
+   parameters, at every size. Lengths are of the wave's path; its ink adds the pen (0.6 of the weight).
+   - The ascender: the wave's ink ends there at most. Past it, the height is clamped and the cycles fit into what is left.
+   - The minimum: the wave's path is never shorter than a dot's diameter, whatever the height control says (so its
+     ink is taller than a dot); where the gap leaves less room than that under the ascender, it starts lower.
+   - The letter: the wave's ink never starts below the letter's top (x-height), so it never overlaps the letter.
+   Where the room between the letter and the ascender is less than the minimum (a heavy weight with a tall
+   x-height; the Heavy preset), the ascender and the letter win over the minimum: the wave fills the room, from the
+   letter's top to the ascender. Its ink is then still at least a dot tall, unless the x-height leaves less than a
+   dot's diameter under the ascender (near the largest weight and x-height together). Waves None: the dots. */
 function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
-  const lim=ASC-P.weight*0.3,y0=Math.max(P.xheight+P.weight*0.3,Math.min(P.xheight+P.steamGap+P.weight,lim-2*dotR())),h=Math.min(P.steamHeight,lim-y0);
+  const lim=ASC-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
+  const h=Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start))),y0=Math.max(floor,Math.min(start,lim-h));
   if(P.steam>0&&h>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
   g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
 const has=ch=>!!GLYPHS[ch];
