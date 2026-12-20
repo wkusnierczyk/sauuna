@@ -69,6 +69,8 @@ Web pages: serve fonts/webfonts/Sauuna-Regular.woff2 and declare it:
     src: url("Sauuna-Regular.woff2") format("woff2");
   }
 
+The URL is relative to the stylesheet: point it at where you serve the file.
+
 Garmin watches (Connect IQ) draw bitmap fonts, not TTFs. Convert the TTF
 with ttf2bmp (https://github.com/wkusnierczyk/ttf2bmp), which writes AngelCode
 .fnt and .png files at the sizes you ask for, or with garmin-font-scaler
@@ -77,11 +79,13 @@ makes the sizes for each display resolution. Bitmaps keep no OpenType
 features: the heat waves come with the umlauts' own code points, and the
 figures are one width in the glyphs themselves, so both survive.
 
-The OFL counts a change of format as a modification (OFL FAQ 2.2,
-https://openfontlicense.org/ofl-faq/), so bitmaps made from Sauuna are a
-Modified Version: give them a name without "Sauuna" in it (their file names
-and the face name inside each .fnt). Saying in your credits that they are
-made from Sauuna is welcome.
+Bitmaps made from Sauuna are a Modified Version: OFL.txt counts "changing
+formats" as one, and so does the OFL FAQ (1.21,
+https://openfontlicense.org/ofl-faq/). A Modified Version must not be
+presented to users under the name "Sauuna" (OFL.txt, condition 3; FAQ 5.3).
+Please also keep "Sauuna" out of the bitmaps' file names and the face name
+inside each .fnt. Saying in your credits that they are made from Sauuna is
+welcome.
 
 
 Licence
@@ -92,9 +96,16 @@ with Reserved Font Name "Sauuna".
 The fonts are licensed under the SIL Open Font License 1.1 (OFL.txt). You may
 use them, embed them in apps (paid ones included), change them and
 redistribute them; you may not sell the fonts by themselves, and a changed
-version must take another name. OFL.txt is the licence; this paragraph is
-only a summary.
+version must take another name. An app that includes the font, or bitmaps
+made from it, must also include the copyright line above and OFL.txt, and
+the bitmaps stay under the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence;
+this part is only a summary.
 
-In the repository, the font's sources (design/: the glyph lab and the takes)
-are under the OFL too; the tools that build the font are under the MIT
-licence; the Sauuna logo is under neither, all rights reserved.
+In the repository, the fonts, the text files that ship with them (OFL.txt,
+FONTLOG.txt, this README) and their sources (design/: the glyph lab, the
+takes) are under the OFL; all other code, wherever it lives (tools/, the
+generator, the Makefile, the workflows), and everything else (site/,
+README.md, ...) are under the MIT licence; except the Sauuna logo, wherever
+it appears (logo/, the product page), and its drawing code and settings,
+which move from the lab into logo/ (issue #21): all rights reserved, under
+neither licence.

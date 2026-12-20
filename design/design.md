@@ -2,7 +2,7 @@
 
 Status: Draft  
 Version: 0.3  
-Date: 2026-12-19  
+Date: 2026-12-20  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
@@ -147,11 +147,11 @@ The glyph lab is the source of the shapes. The generator reads them from it, so 
 
 The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (owner, 2026-12-19). Anyone may use the font, embed it in apps, paid ones included, change it and redistribute it; a changed version must take another name, so "Sauuna" always means this face. The licence text, with the copyright line and the reserved name, is `OFL.txt` at the repository's root and in every bundle.
 
-The repository is licensed by folder (owner, 2026-12-20):
+The repository is licensed in three parts (owner, 2026-12-20):
 
-- **The fonts and their sources** (`design/`: the lab, the takes) under the OFL, as above.
-- **The tools** (`tools/`, the generator's code, the `Makefile`, the workflows) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
-- **The logo** (`logo/`) under neither: all rights reserved.
+- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) and **their sources** (`design/`: the lab, the takes) under the OFL, as above.
+- **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (`site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
+- **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and settings, which move from the lab into `logo/` in #21: all rights reserved, under neither licence. Until #21 lands they are still in the lab and in the takes' `logo*` keys, and stay all rights reserved there.
 
 ## 11. Open questions
 
