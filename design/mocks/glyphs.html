@@ -378,6 +378,9 @@ function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
+/* where the arches of n h m r and the bowls of u y spring from their stems: the arc's centre, this share of the
+   x-height box from its top (arches) or its bottom (bowls); one value, so they all spring at one height (#26) */
+const ARCH=0.5;
 
 const GLYPHS={
  '0':()=>{const g=G(FW()),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));
@@ -501,19 +504,19 @@ const GLYPHS={
  'l':()=>{const g=G(P.lTail==='on'?LW(0.42):Math.max(P.weight,0.16)),b=box(g.w,0,ASC);
    if(P.lTail!=='on'){g.p(line([b.cx,b.B],[b.cx,b.T]));return g;}
    const x=b.L+P.weight*0.1,r=Math.min(0.16,(b.R-x)*0.7);g.p([[x,b.T],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);return g;},
- 'm':()=>{const X=P.xheight,g=G(LW(1.38)),b=box(g.w,0,X),xm=b.cx,ry=(b.T-b.B)*0.48;
+ 'm':()=>{const X=P.xheight,g=G(LW(1.38)),b=box(g.w,0,X),xm=b.cx,ry=(b.T-b.B)*ARCH;
    g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc((b.L+xm)/2,b.T-ry,(xm-b.L)/2,ry,180,0,[1]),[xm,b.B]]);g.p([...arc((xm+b.R)/2,b.T-ry,(b.R-xm)/2,ry,180,0,[1]),[b.R,b.B]]);return g;},
- 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
+ 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
  'o':()=>{const X=P.xheight,g=G(LW(0.98)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
  'p':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[1,2]));g.p(line([b.L,b.T],[b.L,DESC+P.weight/2]));return g;},
- 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82,[1]));return g;},
+ 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82,[1]));return g;},
  's':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X),m=yAt(b,mid('s')),a=apOpen()-20;
    g.p([...arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270),...arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,90,-a)]);return g;},
  't':()=>{const X=P.xheight,g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,0.92],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);g.p(line([b.L,X-P.weight/2],[b.R,X-P.weight/2]));return g;},
- 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));return g;},
+ 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));return g;},
  'x':()=>{const X=P.xheight,g=G(LW(0.88)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.B]));g.p(line([b.R,b.T],[b.L,b.B]));return g;},
- 'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*0.45,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
+ 'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
  'f':()=>{const g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,top=ASC-P.weight/2,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,b.B],[x,top-r],...arc(x+r,top-r,r,r,180,90),[b.R,top]]);g.p(line([b.L,P.xheight-P.weight/2],[b.R,P.xheight-P.weight/2]));return g;},
