@@ -333,11 +333,14 @@ const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='
 /* a mark's height in the figures: the share s of the figure box, from the baseline's stroke centre to the cap height's */
 const figY=s=>yAt(box(0,0,1),s);
 const colonYs=()=>{const b=box(0,0,1),m=figY(mid('colon'));return [(b.B+m)/2,(m+b.T)/2];};
+/* a centre y for a mark of ink half-height h, kept between the descender and the ascender (a tall + at a high waist) */
+const inFace=(y,h)=>Math.min(ASC-h,Math.max(DESC+h,y));
 const pw=()=>Math.max(0.2,P.weight*2.2);   /* the width of a one-dot or one-stroke mark: . : ; · ! ' */
 /* the stroke end of ! and ? above their dot: as far from the dot as the stem of i is from its dot */
 const dotStem=()=>dotR()+P.weight*2.1+0.03;
-/* the comma: the period's dot with a tail curling down to the left, under the baseline */
-function comma(g,x){const r=dotR();g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,-0.06],[x-r*0.9,-0.16]));return g;}
+/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink no lower than the
+   descender's */
+function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
@@ -371,12 +374,12 @@ const GLYPHS={
  '-':()=>{const g=G(FW()*0.75),b=box(g.w,0,1),y=figY(mid('hyphen'));g.p(line([b.L,y],[b.R,y]));return g;},
  /* the en dash: one figure width, ink from edge to edge, a third longer than the hyphen */
  '–':()=>{const g=G(FW()),b=box(g.w,0,1),y=figY(mid('endash'));g.p(line([b.L,y],[b.R,y]));return g;},
- '+':()=>{const g=G(FW()),b=box(g.w,0,1),y=figY(mid('plus'));g.p(line([b.L,y],[b.R,y]));g.p(line([b.cx,y-b.rx],[b.cx,y+b.rx]));return g;},
+ '+':()=>{const g=G(FW()),b=box(g.w,0,1),y=inFace(figY(mid('plus')),b.rx+P.weight/2);g.p(line([b.L,y],[b.R,y]));g.p(line([b.cx,y-b.rx],[b.cx,y+b.rx]));return g;},
  /* the multiplication sign: the plus turned, its arms as long; smaller than x and centred on the waist, not on the x-height */
- '×':()=>{const g=G(FW()),b=box(g.w,0,1),y=figY(mid('times')),a=b.rx*0.75;g.p(line([b.cx-a,y-a],[b.cx+a,y+a]));g.p(line([b.cx-a,y+a],[b.cx+a,y-a]));return g;},
+ '×':()=>{const g=G(FW()),b=box(g.w,0,1),a=b.rx*0.75,y=inFace(figY(mid('times')),a+P.weight/2);g.p(line([b.cx-a,y-a],[b.cx+a,y+a]));g.p(line([b.cx-a,y+a],[b.cx+a,y-a]));return g;},
  '/':()=>{const g=G(FW()*0.8),b=box(g.w,0,1);g.p(line([b.L,b.B-0.04],[b.R,b.T+0.04]));return g;},
  '%':()=>{const g=G(FW()*1.3),b=box(g.w,0,1),r=g.w*0.17;g.closed(arc(b.L+r,b.T-r*1.25,r,r*1.25,0,360));g.closed(arc(b.R-r,b.B+r*1.25,r,r*1.25,0,360));g.p(line([b.R-r*0.4,b.T],[b.L+r*0.4,b.B]));return g;},
- '°':()=>{const g=G(0.42),r=0.13;g.closed(arc(g.w/2,figY(mid('degree'))-r,r,r,0,360));return g;},
+ '°':()=>{const g=G(Math.max(0.42,0.26+P.weight)),r=0.13;g.closed(arc(g.w/2,figY(mid('degree'))-r,r,r,0,360));return g;},
  '·':()=>{const g=G(pw());g.dot(g.w/2,figY(mid('middot')),dotR());return g;},
  /* punctuation on the baseline: the dots sit on it */
  '.':()=>{const g=G(pw());g.dot(g.w/2,dotR(),dotR());return g;},
@@ -394,8 +397,9 @@ const GLYPHS={
  "'":()=>{const g=G(pw()),t=figY(mid('quote'));g.p(line([g.w/2,t],[g.w/2,t-0.26]));return g;},
  '"':()=>{const d=P.weight*1.6+0.08,g=G(pw()+d),t=figY(mid('dquote'));g.p(line([g.w/2-d/2,t],[g.w/2-d/2,t-0.26]));g.p(line([g.w/2+d/2,t],[g.w/2+d/2,t-0.26]));return g;},
  '′':()=>{const s=0.13,g=G(pw()+s),t=figY(mid('prime'));g.p(line([g.w/2+s/2,t],[g.w/2-s/2,t-0.28]));return g;},
- /* parentheses: a squarish arc as the rounds are, from the ascender to under the baseline */
- '(':()=>{const g=G(FW()*0.5),b=box(g.w,0,1),n=P.squareness,yt=ASC-P.weight/2,yb=-0.16+P.weight/2,
+ /* parentheses: a squarish arc as the rounds are, from the ascender to under the baseline. Their skeleton is at
+    least 0.1 and 0.6 of a weight deep, so the curve keeps its side at every weight and width */
+ '(':()=>{const g=G(Math.max(FW()*0.5,P.weight+Math.max(0.1,P.weight*0.6))),b=box(g.w,0,1),n=P.squareness,yt=ASC-P.weight/2,yb=-0.16+P.weight/2,
    kx=0.5**(2/n),rx=(b.R-b.L)/(1-kx),ry=(yt-yb)/2/(Math.sin(Math.PI/3)**(2/n));g.p(arc(b.L+rx,(yt+yb)/2,rx,ry,120,240));return g;},
  ')':()=>{const g=GLYPHS['(']();return mapG(g,([x,y])=>[g.w-x,y]);},
  ' ':()=>G(FW()*0.55),
@@ -421,8 +425,8 @@ const GLYPHS={
  'N':()=>{const g=G(CW(1.04)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.R,b.B],[b.R,b.T]));return g;},
  'O':()=>{const g=G(CW(1.14)),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
  'P':()=>pG(mid('P')),
- /* Q: the O with a tail crossing its lower right and leaving it under the baseline */
- 'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R+P.weight*0.2,b.B-0.1]));return g;},
+ /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
+ 'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
  'R':()=>{const s=mid('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
@@ -640,7 +644,7 @@ function drawGlyphCell(cv,ch,fr){
   const ink=getComputedStyle(document.body).color;
   ctx.save();ctx.translate(x0,base);ctx.scale(cap,-cap);ctx.translate(P.spacing,0);strokeG(ctx,g,ink,skel);ctx.restore();
   /* the space has no ink: its cell marks its width, a bracket on the baseline */
-  if(!g.d.length&&!g.c.length&&!g.dots.length&&!g.waves.length){const a=Math.round(x0+P.spacing*cap),b=Math.round(x0+(P.spacing+g.w)*cap),y=Math.round(base),h=Math.round(cap*0.12);
+  if(ch===' '){const a=Math.round(x0+P.spacing*cap),b=Math.round(x0+(P.spacing+g.w)*cap),y=Math.round(base),h=Math.round(cap*0.12);
     ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y-h);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y-h);ctx.stroke();}
 }
 function buildSheet(){
