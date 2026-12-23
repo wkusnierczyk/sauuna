@@ -79,27 +79,31 @@ Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, 
 distributions install them themselves), then:
 
 - `make check`: for now the lab check (#17) and the site check (#8). The lab check,
-  `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page error, console error or failed request; every cell
-  of its glyph sheet (the figures among them) and of its alternates has ink; and so does every cell of
-  the sheet again after the Take A preset is loaded (the settings the font is exported from), once the
-  sheet has changed and settled and the sliders show `design/takes/take-a.json`. It needs
-  no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
+  `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
+  error, console error or failed request; every cell of its glyph sheet (the figures among them) and of
+  its alternates has ink; and so does every cell of the sheet again after the Take A preset is loaded
+  (the settings the font is exported from), once the sheet has changed and settled and the sliders
+  show `design/takes/take-a.json`. It needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab. The site check,
   `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
-  `build/site-check/`, and the SVGs and `site/index.html` must equal the committed ones byte for byte
-  (the PNG favicons and the JPEG preview are not compared: their encoders may differ by platform). So a
-  change to the lab's shapes fails `make check` until `make site` is run and its output committed
-  (expected when #2 lands).
+  `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
+  ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
+  decode at 1200×630, its bytes not compared (Chromium's JPEG encoder differs between platforms). No
+  SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
+  hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
+  `make check` until `make site` is run and its output committed (expected when #2 lands).
 - `make site`: the product page's pictures, `tools/specimen.mjs` (#8): the lab, in Take A, draws the
   specimen SVGs (`site/specimen/`, under the OFL), the logo with its colours following the page's scheme,
   the favicons and the 1200×630 link preview (`site/img/`, the logo's: all rights reserved), and gives
   each specimen's `<img>` in `site/index.html` the SVG's size and title as alt text. A glyph the lab
   lacks is left out of its row and listed, also in its caption; the site's logo must equal
   `logo/sauuna-logo.svg` (and its dark colours `logo/sauuna-logo-on-dark.svg`). Rerun it after any
-  change to the shapes and commit what it writes. `node tools/specimen.mjs --out <dir> [<lab>]` draws
-  from another lab, or into another folder; another lab always needs `--out`.
+  change to the shapes and commit what it writes, except `site/img/og-preview.jpg` when only its bytes
+  changed and not its drawing (a run on another platform re-encodes it).
+  `node tools/specimen.mjs --out <dir> [<lab>]` draws from another lab, or into another folder; another
+  lab always needs `--out`. The watch sample and the link preview must be drawn whole.
 - The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`
   and on demand, once Pages is enabled with the source GitHub Actions. Enable it after the switch to
   public and before the owner's fast-forward of `main`, so that push deploys the page:
