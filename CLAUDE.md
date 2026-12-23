@@ -77,10 +77,13 @@ Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, 
 distributions install them themselves), then:
 
 - `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
-  opens from disk in headless Chromium with no page error, console error or failed request; every cell
-  of its glyph sheet (the figures among them) and of its alternates has ink; and so does every cell of
+  opens from disk in headless Chromium with no page error, console error or failed request; its glyph
+  sheet holds the 0.1.0 character set of `design.md` §12.1, in that order; every cell of the sheet and
+  of its alternates has ink (the space's cell, a bracket for its width); and so does every cell of
   the sheet again after the Take A preset is loaded (the settings the font is exported from), once the
-  sheet has changed and settled and the sliders show `design/takes/take-a.json`. It needs
+  sheet has changed and settled and the sliders show `design/takes/take-a.json`. Under every preset, the
+  punctuation off the baseline sits where §12.1 says, to 1e-9 of the cap height, reckoned from the
+  skeletons the lab exposes read-only (`window.sauunaGeometry`). It needs
   no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

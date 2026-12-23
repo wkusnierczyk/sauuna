@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Checks that the glyph lab loads and draws: opens it from disk in headless Chromium, fails on any page
-// error, console error or failed request, and checks that every cell of the glyph sheet and of the
-// alternates has ink in it. Then it loads the Take A preset, the settings the font is exported from, and
-// checks the glyph sheet again, so a glyph that only Take A draws (the curved 7, say) cannot break unseen.
+// error, console error or failed request, checks that the glyph sheet holds the 0.1.0 character set in
+// the order of design.md §12.1, and that every cell of the sheet and of the alternates has ink in it. Then
+// it loads the Take A preset, the settings the font is exported from, and checks the glyph sheet again, so
+// a glyph that only Take A draws (the curved 7, say) cannot break unseen. Last, under every preset, it
+// checks the rules of §12.1 for the punctuation off the baseline, numerically, from the lab's skeletons.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
@@ -29,13 +31,19 @@ if (!existsSync(labPath)) {
   process.exit(2);
 }
 
-// Glyphs the sheet must hold. The figures are what the sauna app needs first, so their absence is a
-// failure even if the sheet is otherwise drawn. The full set grows with the lab (#2), so it is not pinned.
-const REQUIRED = [...'0123456789'];
+// The glyphs the sheet must hold, in this order: the 0.1.0 character set of design.md §12.1 (capitals,
+// lowercase, the umlauts, the figures, then the space and the marks the sauna app shows). A cell is named
+// by its canvas's label, the character itself, except the space's, "space".
+const REQUIRED = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzäöü0123456789', 'space',
+  ...':·-+/%°.,;!?\'"()′×…–'];
 // A cell holds the three guide lines whatever happens, so "drawn" means ink-coloured pixels, and this
-// many of them: the smallest glyph (the middle dot, in a 172 px cell) has about 250, and about 150 in
-// Take A.
+// many of them: the smallest glyphs (the period and the middle dot, in a 172 px cell) have about 250,
+// and about 150 in Take A. The space has no ink: its cell draws a bracket for its width, so it counts as
+// drawn but is left out of the least-ink report, which names the smallest real glyph.
 const MIN_INK_PIXELS = 30;
+// The punctuation rules hold to this, in cap-height units: they are exact in the skeletons, so this only
+// allows for floating point.
+const EPS = 1e-9;
 // The preset of the second pass: the owner's take, the one the font is generated from, and its saved
 // settings, which the lab's preset reproduces (CLAUDE.md, saved takes).
 const TAKE = 'Take A';
@@ -128,24 +136,30 @@ try {
   });
   const cellsOf = (selector) => page.evaluate((s) => window.__sauunaCheck.cells(s), selector);
 
-  // Checks one set of cells and reports it; `figures` also asks for 0 to 9 among them.
-  const check = (name, cells, { figures = false } = {}) => {
+  // Checks one set of cells and reports it; `set` also asks for the character set, in its order.
+  const check = (name, cells, { set = false } = {}) => {
     if (cells.length === 0) problems.push(`${name} has no cells`);
-    if (figures) {
-      const have = new Set(cells.map((c) => c.glyph));
-      const missing = REQUIRED.filter((g) => !have.has(g));
+    if (set) {
+      const have = cells.map((c) => c.glyph);
+      const missing = REQUIRED.filter((g) => !have.includes(g));
+      const extra = have.filter((g) => !REQUIRED.includes(g));
       if (missing.length) problems.push(`${name} lacks ${missing.join(' ')}`);
+      if (extra.length) problems.push(`${name} has cells outside the set: ${extra.join(' ')}`);
+      if (!missing.length && !extra.length && have.join('\u0000') !== REQUIRED.join('\u0000')) {
+        const i = have.findIndex((g, k) => g !== REQUIRED[k]);
+        problems.push(`${name} is out of the order of design.md §12.1: cell ${i + 1} is "${have[i]}", not "${REQUIRED[i]}"`);
+      }
     }
     for (const c of cells.filter((c) => c.bad)) problems.push(`${name}: cell "${c.glyph}" ${c.bad}`);
     const blank = cells.filter((c) => !c.bad && c.ink < MIN_INK_PIXELS);
     for (const c of blank) problems.push(`${name}: cell "${c.glyph}" is blank (${c.ink} ink pixels)`);
     const drawn = cells.filter((c) => !c.bad && c.ink >= MIN_INK_PIXELS);
-    const least = cells.filter((c) => !c.bad).reduce((a, c) => (!a || c.ink < a.ink ? c : a), null);
+    const least = cells.filter((c) => !c.bad && c.glyph !== 'space').reduce((a, c) => (!a || c.ink < a.ink ? c : a), null);
     report.push(`${name}: ${drawn.length}/${cells.length} cells drawn` +
       (least ? ` (least ink: "${least.glyph}", ${least.ink} px)` : ''));
   };
 
-  check('glyph sheet', await cellsOf('#sheet canvas'), { figures: true });
+  check('glyph sheet', await cellsOf('#sheet canvas'), { set: true });
   // Every alternate, whatever the row holds: its labels change with the lab (#19).
   check('alternates', await cellsOf('#alts canvas'));
 
@@ -176,7 +190,7 @@ try {
     } catch {
       return problems.push(`the glyph sheet did not settle after loading ${TAKE} (waited ${REDRAW_MS / 1000} s)`);
     }
-    check(`glyph sheet in ${TAKE}`, await cellsOf('#sheet canvas'), { figures: true });
+    check(`glyph sheet in ${TAKE}`, await cellsOf('#sheet canvas'), { set: true });
 
     // Each slider whose id is a setting of the saved take shows that setting, within half its step.
     const saved = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
@@ -188,6 +202,58 @@ try {
     if (sliders.length === 0) problems.push(`no slider of the lab matches a setting of ${TAKE}`);
     for (const { k, v } of off) problems.push(`the controls do not show ${TAKE}: ${k} is ${v}, ${TAKE} has ${saved[k]}`);
     report.push(`controls in ${TAKE}: ${sliders.length - off.length}/${sliders.length} sliders match design/takes/take-a.json`);
+  })();
+  // The punctuation off the baseline (design.md §12.1), under every preset, from the skeletons the lab exposes
+  // (window.sauunaGeometry): the colon's dots and the semicolon's upper dot at the centres of the 8's bowls;
+  // - – + × · centred on the 8's waist; and the ink of ° ′ ' " ending at the cap height, 1. The ink's top is
+  // reckoned from the pen, as the generator strokes it (§8): a round cap reaches half a weight past a stroke's
+  // end, a flat butt nothing but its corners' rise on a slanted stroke, and taper caps round at (1 - taper) of
+  // the weight on a tapered end; a closed ring reaches half a weight past its skeleton.
+  await (async () => {
+    const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
+    if (!presets.length) return problems.push('found no presets for the punctuation rules');
+    if (!(await page.evaluate(() => typeof window.sauunaGeometry?.glyph === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry');
+    let rules = 0;
+    for (const name of presets) {
+      try {
+        await page.locator(`#presets button[data-preset="${name}"]`).click({ timeout: CLICK_MS });
+      } catch (e) {
+        problems.push(`could not click the "${name}" preset: ${firstLine(e)}`);
+        continue;
+      }
+      const out = await page.evaluate(() => {
+        const G = window.sauunaGeometry, pen = G.pen(), w = pen.weight, res = [];
+        const ys = (l) => l.map((p) => p[1]), mean = (a, b) => (a + b) / 2;
+        const eight = G.glyph('8'), [top, bot] = eight.c, waist = Math.min(...ys(top));
+        const bowls = [mean(Math.min(...ys(bot)), Math.max(...ys(bot))), mean(Math.min(...ys(top)), Math.max(...ys(top)))];
+        const at = (rule, got, want) => res.push({ rule, got, want });
+        // the ink's top at an open stroke's upper end
+        const capTop = (l) => {
+          const [a, b] = l[0][1] >= l[l.length - 1][1] ? [l[0], l[1]] : [l[l.length - 1], l[l.length - 2]];
+          if (pen.taper > 0) return a[1] + (pen.taperAt === 'bottom' ? 1 : 1 - pen.taper) * w / 2;
+          if (pen.terminals === 'round') return a[1] + w / 2;
+          return a[1] + w / 2 * Math.abs(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+        };
+        const colon = G.glyph(':').dots.map((d) => d[1]).sort((a, b) => a - b);
+        at(': lower dot at the 8\'s lower bowl centre', colon[0], bowls[0]);
+        at(': upper dot at the 8\'s upper bowl centre', colon[1], bowls[1]);
+        at('; upper dot at the 8\'s upper bowl centre', Math.max(...G.glyph(';').dots.map((d) => d[1])), bowls[1]);
+        for (const ch of '-–') for (const p of G.glyph(ch).d[0]) at(`${ch} on the 8's waist`, p[1], waist);
+        const plus = G.glyph('+').d;
+        at('+ bar on the 8\'s waist', mean(...ys(plus[0])), waist);
+        at('+ stem centred on the 8\'s waist', mean(...ys(plus[1])), waist);
+        for (const l of G.glyph('×').d) at('× centred on the 8\'s waist', mean(...ys(l)), waist);
+        at('· on the 8\'s waist', G.glyph('·').dots[0][1], waist);
+        at('° ink top at the cap height', Math.max(...ys(G.glyph('°').c[0])) + w / 2, 1);
+        for (const ch of '\'"′') for (const l of G.glyph(ch).d) at(`${ch} ink top at the cap height`, capTop(l), 1);
+        return res;
+      });
+      for (const { rule, got, want } of out) {
+        rules++;
+        if (!(Math.abs(got - want) <= EPS)) problems.push(`in ${name}, ${rule}: ${got} against ${want}`);
+      }
+    }
+    report.push(`punctuation off the baseline: ${rules} rules checked in ${presets.length} presets (${presets.join(', ')})`);
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {
