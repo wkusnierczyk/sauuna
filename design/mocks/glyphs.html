@@ -429,10 +429,12 @@ const GLYPHS={
 function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*0.42;g.p([[b.L,b.B],[b.L,b.T],[xc,b.T],...arc(xc,(m+b.T)/2,b.R-xc,(b.T-m)/2,90,-90),[b.L,m]]);return g;}
 /* ä ö ü: two heat waves in place of the diaeresis (design.md §5), on the dots' centres, drawn with the steam
    parameters, at every size. Lengths are of the wave's path; its ink adds the pen (0.6 of the weight).
-   - The ascender: the wave's ink ends at the ascenders' ink at most (of d h k l: ASC with round terminals, half a
-     weight lower with flat ones, whose stems end in a butt). Its path ends half the wave's pen below that, which
-     covers its own end, round or a butt cut across a slanted path. Past it, the height is clamped and the cycles
-     are squeezed into what is left.
+   - The ascender: the wave's ink ends at the ascenders' ink at most, tapered or not (of b d h k l, whose stems end
+     at ASC less half a weight). With Taper on their upper ends (Both or Upper), taperLine thins them to
+     (1 - taper) of the weight with a round cap: ink at ASC less taper × half a weight. Otherwise a round cap (round
+     terminals, or any taper, which always caps round) reaches ASC, and a flat butt ends half a weight lower.
+     The wave's path ends half its pen below that ink, which covers its own end, round or a butt cut across a
+     slanted path. Past it, the height is clamped and the cycles are squeezed into what is left.
    - The minimum: the wave's path is never shorter than a dot's diameter, whatever the height control says (so its
      ink is taller than a dot); where the gap leaves less room than that under the ascender, it starts lower.
    - The letter: the wave's ink never starts below the letter's top (x-height), so it never overlaps the letter.
@@ -440,11 +442,12 @@ function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*
    x-height; the Heavy preset), the ascender and the letter win over the minimum: the wave fills the room, from the
    letter's top to the ascender. Its ink is then still at least a dot tall, unless the x-height leaves less than a
    dot's diameter under the ascender (near the largest weight and x-height together). Where not even the wave's pen
-   fits between the letter and the ascender (flat terminals with the largest weights and x-heights), the letter still
-   wins: the wave lies flat on the letter's top, a sideways squiggle as tall as its pen, passing the ascender by the
-   shortfall only. Waves None: the dots. */
+   fits between the letter and the ascender (flat terminals, or a strong upper taper, with the largest weights and
+   x-heights), the letter still wins: the wave lies flat on the letter's top, a sideways squiggle as tall as its
+   pen, passing the ascender by the shortfall only. Waves None: the dots. */
 function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
-  const lim=ASC-(P.terminals==='round'?0:P.weight/2)-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
+  const ascInk=P.taper>0&&P.taperAt!=='bottom'?ASC-P.taper*P.weight/2:P.terminals==='round'||P.taper>0?ASC:ASC-P.weight/2;
+  const lim=ascInk-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
   const h=Math.max(0,Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start)))),y0=Math.max(floor,Math.min(start,lim-h));
   if(P.steam>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
   g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
