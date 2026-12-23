@@ -19,14 +19,13 @@ The logo above is artwork, drawn once: its steaming u's are the logo's, not the 
 
 ## Status
 
-**Release 0.1.0 is in progress. There are no font files yet.** Most shapes are drawn in the glyph lab;
-`J`, `Q` and most of the punctuation come with [#2](https://github.com/wkusnierczyk/sauuna/issues/2).
-The export and the generator that turn the shapes into font files are still to come.
+**Release 0.1.0 is in progress. There are no font files yet.** The glyph lab draws the whole character
+set of the release. The export and the generator that turn the shapes into font files are still to come.
 
 Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
-`ä ö ü` with heat waves, `0`–`9`, and the punctuation the sauna app shows (`: · - + / % °` and fourteen
-more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
+`ä ö ü` with heat waves, `0`–`9`, the space, and the punctuation the sauna app shows (`: · - + / % °` and
+thirteen more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
 the capital umlauts `Ä Ö Ü`, a Bold, kerning.
 
 - **Download:** once it is out, from the repository's
@@ -58,8 +57,9 @@ involved, so the waves survive conversion to the bitmap fonts a watch draws.
 [`design/mocks/glyphs.html`](design/mocks/glyphs.html) is the glyph lab, a single HTML file: download
 it or clone the repository, open it in a browser and move the controls (weight, width, x-height,
 squareness, apertures, figure details, the heat waves on `ä ö ü`, fog and pixel previews at watch
-sizes). It is also the source of the shapes the font is built from. [`design/takes/`](design/takes/)
-holds saved settings, also presets in the lab; Take A is the one 0.1.0 is built from.
+sizes). Its glyph sheet shows the whole 0.1.0 character set. It is also the source of the shapes the font
+is built from. [`design/takes/`](design/takes/) holds saved settings, also presets in the lab; Take A is
+the one 0.1.0 is built from.
 
 ## Build
 

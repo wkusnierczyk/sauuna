@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 </style>
 <section>
   <h2>Fog ladder</h2>
-  <p>The look-alike pairs at 20 px cap height, blurred more in each column, beside two faces made for hard reading conditions. A good face fails later, further to the right. The last row sets each umlaut beside its plain letter: the heat waves should keep them apart as long as the dots do.</p>
+  <p>The look-alike pairs at 20 px cap height, blurred more in each column, beside two faces made for hard reading conditions. A good face fails later, further to the right. The third row sets the marks the sauna app shows beside their look-alikes: ′ and ', × and x, – and -, . and ·, J with j and I. The last row sets each umlaut beside its plain letter: the heat waves should keep them apart as long as the dots do.</p>
   <div class="ladder"><table id="ladder"></table></div>
 </section>
 
@@ -170,6 +170,8 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
     <li>Squareness against the 280 px MIP screen: squarish rounds sit better on few pixels.</li>
     <li>The heat waves on ä ö ü: small, they should read as a diaeresis; large, as steam. Look at löyly in the pixel rows, and on the dials' step and packed pages.</li>
     <li>Weight against counters at 14 px: heavier gains contrast until the 8 and 0 fill in.</li>
+    <li>The marks between figures, in the pixel row 8:8 8-8 8–8 8+8 8×8 8·8: the colon's dots in the 8's bowls, the rest on its waist (Waists, below the letters). The hyphen inside lowercase words sits high there; a mark's Own height lowers it.</li>
+    <li>The new marks against their look-alikes, in the fog ladder's third row: ′ against ', × against x, – against -, . against ·, and J against j and I.</li>
     <li>The capitals and lowercase are drafts for labels; the figures are the part the sauna app needs first.</li>
   </ul>
 </section>
@@ -184,6 +186,7 @@ const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,w
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logoWaves:1,logoSteamHeight:0.391,logoSteamAmp:0.052,logoSteamCycles:1,
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
+  waist_hyphen:0.43,waistFrom_hyphen:'match',waist_endash:0.43,waistFrom_endash:'match',waist_plus:0.455,waistFrom_plus:'match',waist_times:0.455,waistFrom_times:'match',waist_middot:0.455,waistFrom_middot:'match',waist_colon:0.475,waistFrom_colon:'match',waist_degree:1,waistFrom_degree:'match',waist_prime:1,waistFrom_prime:'match',waist_quote:1,waistFrom_quote:'match',waist_dquote:1,waistFrom_dquote:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
 const PRESETS = {
   'Proposal':{},
@@ -191,8 +194,9 @@ const PRESETS = {
   'Squarer':{squareness:4.6,terminals:'flat',weight:0.15,aperture:0.5},
   'Light':{weight:0.11,spacing:0.08},
   'Heavy':{weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
-  /* the owner's take of 2026-12-19, also in design/takes/take-a.json */
-  'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"follow","waist_a":0.66,"waistFrom_a":"match","waist_e":0.445,"waistFrom_e":"follow","waist_s":0.545,"waistFrom_s":"follow","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
+  /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
+     added at their defaults on 2026-12-23 (#2, design/takes/README.md) */
+  'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"follow","waist_a":0.66,"waistFrom_a":"match","waist_e":0.445,"waistFrom_e":"follow","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
 /* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
@@ -244,7 +248,19 @@ const GROUPS=[
     ['waist_Y','Y fork','waist'],
     ['waist_a','a bowl','waist'],
     ['waist_e','e bar','waist'],
-    ['waist_s','s waist','waist']]],
+    ['waist_s','s waist','waist'],
+    /* the marks between figures (design.md §12.1): Match puts each where the figures say; [3] and [4] are the slider's range */
+    ['marksNote','The marks below match the figures: - – + × · centre on the 8\'s waist, the dots of : and the upper dot of ; sit at the centres of its bowls, and the ink of ° ′ \' " hangs from the cap height, whatever the terminals and taper. Own gives a mark its own height; Follow moves that with the waist.','note'],
+    ['waist_hyphen','- hyphen','waist'],
+    ['waist_endash','– en dash','waist'],
+    ['waist_plus','+ plus','waist'],
+    ['waist_times','× times','waist'],
+    ['waist_middot','· middle dot','waist'],
+    ['waist_colon',': ; dots, their waist','waist'],
+    ['waist_degree','° top','waist',0.5,1],
+    ['waist_prime','′ top','waist',0.5,1],
+    ['waist_quote','\' top','waist',0.5,1],
+    ['waist_dquote','" top','waist',0.5,1]]],
   ['Figures',[
     ['oneFlag','1 flag',0,0.5,0.01,'Length of the flag on 1'],
     ['oneFoot','1 foot',[['on','On'],['off','Off']]],
@@ -307,9 +323,48 @@ const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
-   top (6 9 and a only): the height of the 8's top bowl */
-const WAIST0=0.54;
-const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],r=m==='match'?P.waist:m==='top'?1-P.waist:m==='follow'?v+(P.waist-WAIST0):v;return Math.min(0.9,Math.max(0.1,r));};
+   top (6 9 and a only): the height of the 8's top bowl.
+   The marks between figures (design.md §12.1) take a share of the figures' height, as the 8's waist does: the centre of
+   - – + × ·, and the waist between the dots of : (each dot at the centre of its half, so at Match the 8's bowls; the
+   upper dot of ; is the colon's). ° ′ ' " give the height of their ink's top instead (figY of the share, plus half a
+   weight: 1 is the cap height), and Match hangs them from the cap height, where the figures' ink ends, not from the
+   waist; Follow still moves their own height with the waist. */
+const WAIST0=0.54,HUNG=new Set(['degree','prime','quote','dquote']);
+const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='match'?(hung?1:P.waist):m==='top'?1-P.waist:m==='follow'?v+(P.waist-WAIST0):v;return hung?Math.min(1,Math.max(0.5,r)):Math.min(0.9,Math.max(0.1,r));};
+/* a mark's height in the figures: the share s of the figure box, from the baseline's stroke centre to the cap height's */
+const figY=s=>yAt(box(0,0,1),s);
+const colonYs=()=>{const b=box(0,0,1),m=figY(mid('colon'));return [(b.B+m)/2,(m+b.T)/2];};
+const pw=()=>Math.max(0.2,P.weight*2.2);   /* the width of a one-dot or one-stroke mark: . : ; · ! ' */
+/* the ink's top of a mark hanging at share s: figY(s) plus half a weight, so share 1 is the cap height */
+const hungTop=k=>figY(mid(k))+P.weight/2;
+/* an open stroke l moved up or down so its ink's top (as strokeG draws it: caps, butt corners, taper) is at y */
+const hangAt=(l,y)=>{const d=y-strokeYs(l)[1];return l.map(([x,v])=>[x,v+d]);};
+/* the lower end e of a stroke make(e) whose ink must end at y: found by moving e by what is still missing (a taper's
+   reach changes with the stroke's length, so a few rounds; one without taper) */
+function endAt(make,y,e){for(let i=0;i<60;i++){const lo=strokeYs(make(e))[0];if(Math.abs(lo-y)<1e-13)break;e+=y-lo;}return e;}
+/* the clear space between the stems of ! and ? and their dot's ink: one weight */
+const dotGap=()=>2*dotR()+P.weight;
+/* the arm of + or × (diag), from the centre to an end along each axis, for a mark centred at y. Its plain size, unless
+   that leaves its ink, as drawn in the current pen (both strokes: taper may thin one end of each), less than twice the
+   dot's across: then the arm whose ink is just that. For ×, then at most the arm whose ink is 0.95 of x's narrower ink,
+   so × stays smaller than x. And at most the arm whose ink stays between the descender and the ascender, so the mark
+   never leaves its height. The ink grows with the arm, so each limit is found by halving */
+function markArm(plain,y,diag){const w=P.weight,need=4*dotR();
+  const ink=a=>{const bs=(diag?[line([-a,-a],[a,a]),line([-a,a],[a,-a])]:[line([-a,0],[a,0]),line([0,-a],[0,a])]).map(strokeBox);
+    return [Math.min(...bs.map(b=>b[0])),Math.min(...bs.map(b=>b[1])),Math.max(...bs.map(b=>b[2])),Math.max(...bs.map(b=>b[3]))];};
+  const across=a=>{const b=ink(a);return Math.min(b[2]-b[0],b[3]-b[1]);},most=a=>{const b=ink(a);return Math.max(b[2]-b[0],b[3]-b[1]);};
+  /* the edge between arms that pass a test (below) and arms that fail it (above), between 0 and hi: the last passing */
+  const edge=(ok,hi)=>{let lo=0;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}return [lo,hi];};
+  let a=plain;
+  if(across(a)<need)a=edge(m=>across(m)<need,need/2)[1];
+  if(diag){const x=GLYPHS.x().d.map(strokeBox),xw=Math.max(...x.map(b=>b[2]))-Math.min(...x.map(b=>b[0])),xh=Math.max(...x.map(b=>b[3]))-Math.min(...x.map(b=>b[1])),lim=0.95*Math.min(xw,xh);
+    if(most(a)>lim)a=edge(m=>most(m)<=lim,a)[0];}
+  const inFace=m=>{const b=ink(m);return y+b[3]<=ASC&&y+b[1]>=DESC;};
+  if(!inFace(a))a=edge(inFace,a)[0];
+  return a;}
+/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink no lower than the
+   descender's */
+function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
@@ -339,13 +394,47 @@ const GLYPHS={
  '8':()=>{const g=G(FW()),b=box(g.w,0,1),m=yAt(b,P.waist);
    g.closed(arc(b.cx,(m+b.T)/2,b.rx*0.88,(b.T-m)/2,0,360));g.closed(arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,0,360));return g;},
  '9':()=>{const g=GLYPHS['6']();return mapG(g,([x,y])=>[g.w-x,1-y]);},
- ':':()=>{const g=G(Math.max(0.2,P.weight*2.2));g.dot(g.w/2,0.24,dotR()).dot(g.w/2,0.72,dotR());return g;},
- '-':()=>{const g=G(FW()*0.75),b=box(g.w,0,1);g.p(line([b.L,0.44],[b.R,0.44]));return g;},
- '+':()=>{const g=G(FW()),b=box(g.w,0,1);g.p(line([b.L,0.46],[b.R,0.46]));g.p(line([b.cx,0.46-b.rx],[b.cx,0.46+b.rx]));return g;},
+ ':':()=>{const g=G(pw());for(const y of colonYs())g.dot(g.w/2,y,dotR());return g;},
+ '-':()=>{const g=G(FW()*0.75),b=box(g.w,0,1),y=figY(mid('hyphen'));g.p(line([b.L,y],[b.R,y]));return g;},
+ /* the en dash: one figure width, ink from edge to edge, a third longer than the hyphen */
+ '–':()=>{const g=G(FW()),b=box(g.w,0,1),y=figY(mid('endash'));g.p(line([b.L,y],[b.R,y]));return g;},
+ /* + and × at their plain size (+ a figure wide, × three quarters of it), unless that leaves their ink less than twice
+    the dot's (§4.5: neither may read as ·): then their arms grow to that, and + widens to hold them. × stays smaller
+    than x either way, and both stay inside the face, centred on their height */
+ '+':()=>{const y=figY(mid('plus')),b0=box(FW(),0,1),a=markArm(b0.rx,y,false),g=G(a>b0.rx?2*a+P.weight:FW()),b=box(g.w,0,1),
+   [x0,x1]=a===b0.rx?[b.L,b.R]:[b.cx-a,b.cx+a];g.p(line([x0,y],[x1,y]));g.p(line([b.cx,y-a],[b.cx,y+a]));return g;},
+ /* the multiplication sign: the plus turned, its arms as long; smaller than x and centred on the waist, not on the x-height */
+ '×':()=>{const y=figY(mid('times')),a=markArm(box(FW(),0,1).rx*0.75,y,true),g=G(2*a+P.weight>FW()?2*a+P.weight:FW()),b=box(g.w,0,1);g.p(line([b.cx-a,y-a],[b.cx+a,y+a]));g.p(line([b.cx-a,y+a],[b.cx+a,y-a]));return g;},
  '/':()=>{const g=G(FW()*0.8),b=box(g.w,0,1);g.p(line([b.L,b.B-0.04],[b.R,b.T+0.04]));return g;},
  '%':()=>{const g=G(FW()*1.3),b=box(g.w,0,1),r=g.w*0.17;g.closed(arc(b.L+r,b.T-r*1.25,r,r*1.25,0,360));g.closed(arc(b.R-r,b.B+r*1.25,r,r*1.25,0,360));g.p(line([b.R-r*0.4,b.T],[b.L+r*0.4,b.B]));return g;},
- '°':()=>{const g=G(0.42),r=0.13;g.closed(arc(g.w/2,1-r-P.weight/2,r,r,0,360));return g;},
- '·':()=>{const g=G(Math.max(0.2,P.weight*2.2));g.dot(g.w/2,0.46,dotR());return g;},
+ /* ° is a closed ring, never capped: its ink's top is its skeleton's plus half a weight */
+ '°':()=>{const g=G(Math.max(0.42,0.26+P.weight)),r=0.13;g.closed(arc(g.w/2,hungTop('degree')-P.weight/2-r,r,r,0,360));return g;},
+ '·':()=>{const g=G(pw());g.dot(g.w/2,figY(mid('middot')),dotR());return g;},
+ /* punctuation on the baseline: the dots sit on it */
+ '.':()=>{const g=G(pw());g.dot(g.w/2,dotR(),dotR());return g;},
+ ',':()=>{const g=G(pw());return comma(g,g.w/2+dotR()*0.2);},
+ /* the semicolon's upper dot is the colon's */
+ ';':()=>{const g=G(pw());g.dot(g.w/2+dotR()*0.2,colonYs()[1],dotR());return comma(g,g.w/2+dotR()*0.2);},
+ /* the ellipsis: three dots a dot apart, so blur keeps them three */
+ '…':()=>{const r=dotR(),p=4*r,g=G(2*p+2*r);for(let i=0;i<3;i++)g.dot(r+i*p,r,r);return g;},
+ '!':()=>{const g=G(pw()),b=box(g.w,0,1),x=g.w/2,stem=e=>line([x,b.T],[x,e]),e=endAt(stem,dotGap(),dotGap()+P.weight/2);
+   g.p(stem(e));g.dot(x,dotR(),dotR());return g;},
+ /* the question mark: the 2's open hook over the upper half, then a stem ending as ! does, at least half a weight long:
+    at heavy weights the hook rises to leave room for it, but stays at least a weight tall (beyond that, past every
+    preset, the stem goes and the hook ends above the dot) */
+ '?':()=>{const g=G(FW()*0.85),b=box(g.w,0,1),mOf=e=>Math.min(b.T-P.weight,Math.max(yAt(b,0.5),e+P.weight/2)),
+   path=e=>{const m=mOf(e);return [...arc(b.cx,(m+b.T)/2,b.rx,(b.T-m)/2,apOpen()-20,-90),...(e<m?[[b.cx,e]]:[])];},
+   e=endAt(path,dotGap(),dotGap()+P.weight/2);g.p(path(e));g.dot(b.cx,dotR(),dotR());return g;},
+ /* marks hanging from the cap height: ' upright, ′ slanted (so the prime of 12′ is not an apostrophe), " two of ' */
+ "'":()=>{const g=G(pw());g.p(hangAt(line([g.w/2,0],[g.w/2,-0.26]),hungTop('quote')));return g;},
+ '"':()=>{const d=P.weight*1.6+0.08,g=G(pw()+d),y=hungTop('dquote');for(const x of [g.w/2-d/2,g.w/2+d/2])g.p(hangAt(line([x,0],[x,-0.26]),y));return g;},
+ /* ′: with a flat butt the end is cut square to the slant, so its upper corner rises above the end (strokeYs) */
+ '′':()=>{const s=0.13,g=G(pw()+s);g.p(hangAt(line([g.w/2+s/2,0],[g.w/2-s/2,-0.28]),hungTop('prime')));return g;},
+ /* parentheses: a squarish arc as the rounds are, from the ascender to under the baseline. Their skeleton is at
+    least 0.1 and 0.6 of a weight deep, so the curve keeps its side at every weight and width */
+ '(':()=>{const g=G(Math.max(FW()*0.5,P.weight+Math.max(0.1,P.weight*0.6))),b=box(g.w,0,1),n=P.squareness,yt=ASC-P.weight/2,yb=-0.16+P.weight/2,
+   kx=0.5**(2/n),rx=(b.R-b.L)/(1-kx),ry=(yt-yb)/2/(Math.sin(Math.PI/3)**(2/n));g.p(arc(b.L+rx,(yt+yb)/2,rx,ry,120,240));return g;},
+ ')':()=>{const g=GLYPHS['(']();return mapG(g,([x,y])=>[g.w-x,y]);},
  ' ':()=>G(FW()*0.55),
  /* capitals */
  'A':()=>{const g=G(CW(1.05)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.cx,b.T],[b.R,b.B]));const y=yAt(b,mid('A')),k=(y-b.B)/(b.T-b.B)*b.rx;g.p(line([b.L+k,y],[b.R-k,y]));return g;},
@@ -359,6 +448,8 @@ const GLYPHS={
  'G':()=>{const g=G(CW(1.05)),b=box(g.w,0,1),a=apC(),y=yAt(b,mid('G'));g.p([...arc(b.cx,b.cy,b.rx,b.ry,a,352),[b.R,y]]);g.p(line([b.cx+b.rx*0.15,y],[b.R,y]));return g;},
  'H':()=>{const g=G(CW(1)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T]));g.p(line([b.R,b.B],[b.R,b.T]));{const y=yAt(b,mid('H'));g.p(line([b.L,y],[b.R,y]));}return g;},
  'I':()=>{const on=P.iSerif==='on',g=G(on?CW(0.5):P.weight),b=box(g.w,0,1);g.p(line([b.cx,b.B],[b.cx,b.T]));if(on){g.p(line([b.L,b.T],[b.R,b.T]));g.p(line([b.L,b.B],[b.R,b.B]));}return g;},
+ /* J: a stem with the U's bowl turned up on the left; on the baseline, no dot, no bar, so neither j nor I */
+ 'J':()=>{const g=G(CW(0.8)),b=box(g.w,0,1),r=b.rx*1.05;g.p([[b.R,b.T],...arc(b.cx,b.B+r,b.rx,r,360,180)]);return g;},
  'K':()=>{const g=G(CW(0.96)),b=box(g.w,0,1),j=b.L+(b.R-b.L)*0.08;g.p(line([b.L,b.B],[b.L,b.T]));const y=yAt(b,mid('K')),t=0.3;g.p(line([b.R,b.T],[j,y]));
    /* the leg branches from the arm, a share t of the way out, so it never crosses it */
    g.p(line([j+(b.R-j)*t,y+(b.T-y)*t],[b.R,b.B]));return g;},
@@ -367,6 +458,8 @@ const GLYPHS={
  'N':()=>{const g=G(CW(1.04)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.R,b.B],[b.R,b.T]));return g;},
  'O':()=>{const g=G(CW(1.14)),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
  'P':()=>pG(mid('P')),
+ /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
+ 'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
  'R':()=>{const s=mid('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
@@ -445,8 +538,13 @@ function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*
    fits between the letter and the ascender (flat terminals, or a strong upper taper, with the largest weights and
    x-heights), the letter still wins: the wave lies flat on the letter's top, a sideways squiggle as tall as its
    pen, passing the ascender by the shortfall only. Waves None: the dots. */
+/* the ascenders' ink top, which the umlauts' waves never pass: without taper, a round cap's reach (ASC) or a flat butt's
+   (half a weight lower); with taper, the lowest of b d h k l as drawn (the reach of a tapered end depends on the stroke's
+   length, so the ascenders differ) */
+function ascenderInk(){if(!(P.taper>0))return P.terminals==='round'?ASC:ASC-P.weight/2;
+  return Math.min(...[...'bdhkl'].map(ch=>Math.max(...GLYPHS[ch]().d.map(l=>strokeYs(l)[1]))));}
 function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
-  const ascInk=P.taper>0&&P.taperAt!=='bottom'?ASC-P.taper*P.weight/2:P.terminals==='round'||P.taper>0?ASC:ASC-P.weight/2;
+  const ascInk=ascenderInk();
   const lim=ascInk-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
   const h=Math.max(0,Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start)))),y0=Math.max(floor,Math.min(start,lim-h));
   if(P.steam>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
@@ -458,17 +556,37 @@ function steamPaths(cx,y0,count,h,amp,cyc,spread){
     for(let k=0;k<=24;k++){const t=k/24;pts.push([x0+amp*Math.sin(t*cyc*2*Math.PI),y0+t*h]);}out.push(pts);}return out;}
 
 /* ---------- drawing ---------- */
-/* an open stroke whose width falls toward its free ends: resampled, then drawn piece by piece */
-function taperLine(ctx,l){
+/* an open stroke whose width falls toward its free ends, as pieces: resampled every 0.012 at most, with a break where
+   each taper ends (Lt from its end: the taper length, at most half the stroke), each piece as wide as the stroke at its
+   end nearer a tip, and drawn with round caps. So a tip is exactly (1 - taper) of the weight, and no piece's cap passes
+   the taper's line: a tapered end's ink reaches max((1 - taper) × w/2, w/2 - Lt cos θ) past it on a straight stroke
+   (θ its slant), the body rising above the tip where the taper is short and strong */
+function taperPieces(l){
   const pts=[l[0]];for(let i=1;i<l.length;i++){const [x0,y0]=l[i-1],[x1,y1]=l[i],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/0.012));
     for(let k=1;k<=n;k++)pts.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n]);}
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const L=cum[cum.length-1],Lt=Math.min(P.taperLength,L*0.5),startIsTop=pts[0][1]>=pts[pts.length-1][1];
   const atStart=P.taperAt==='both'||(P.taperAt==='top')===startIsTop,atEnd=P.taperAt==='both'||(P.taperAt==='top')!==startIsTop;
+  for(const d of [atStart?Lt:-1,atEnd?L-Lt:-1]){const i=cum.findIndex(c=>c>=d);
+    if(d<=0||d>=L||i<1||Math.abs(cum[i]-d)<1e-12||Math.abs(cum[i-1]-d)<1e-12)continue;
+    const t=(d-cum[i-1])/(cum[i]-cum[i-1]),[x0,y0]=pts[i-1],[x1,y1]=pts[i];pts.splice(i,0,[x0+(x1-x0)*t,y0+(y1-y0)*t]);cum.splice(i,0,d);}
   const wAt=d=>{let f=0;if(atStart)f=Math.max(f,1-d/Lt);if(atEnd)f=Math.max(f,1-(L-d)/Lt);return P.weight*(1-P.taper*Math.max(0,f));};
-  const cap=ctx.lineCap;ctx.lineCap='round';
-  for(let i=1;i<pts.length;i++){ctx.lineWidth=wAt((cum[i-1]+cum[i])/2);ctx.beginPath();ctx.moveTo(...pts[i-1]);ctx.lineTo(...pts[i]);ctx.stroke();}
+  const out=[];for(let i=1;i<pts.length;i++)out.push({a:pts[i-1],b:pts[i],w:Math.min(wAt(cum[i-1]),wAt(cum[i]))});return out;}
+function taperLine(ctx,l){const cap=ctx.lineCap;ctx.lineCap='round';
+  for(const {a,b,w} of taperPieces(l)){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}
   ctx.lineCap=cap;}
+/* the box [x0, y0, x1, y1] of an open stroke's ink as strokeG draws it: tapered, its round-capped pieces; round, half a
+   weight past every point; flat, butt ends cut square to the stroke (their corners pass the end on a slant) and, inside,
+   half a weight times the stroke's share across each axis */
+function strokeBox(l){const w=P.weight,b=[Infinity,Infinity,-Infinity,-Infinity];
+  const add=([x,y],rx,ry)=>{b[0]=Math.min(b[0],x-rx);b[1]=Math.min(b[1],y-ry);b[2]=Math.max(b[2],x+rx);b[3]=Math.max(b[3],y+ry);};
+  if(P.taper>0){for(const {a,b:q,w:pw} of taperPieces(l)){add(a,pw/2,pw/2);add(q,pw/2,pw/2);}return b;}
+  if(P.terminals==='round'){for(const p of l)add(p,w/2,w/2);return b;}
+  const u=(p,q)=>{const n=Math.hypot(q[0]-p[0],q[1]-p[1]);return [Math.abs(q[0]-p[0])/n,Math.abs(q[1]-p[1])/n];};
+  for(let i=1;i<l.length-1;i++){const [ax,ay]=u(l[i-1],l[i]),[bx,by]=u(l[i],l[i+1]);add(l[i],w/2*Math.max(ay,by),w/2*Math.max(ax,bx));}
+  for(const [p,q] of [[l[0],l[1]],[l[l.length-1],l[l.length-2]]]){const [ux,uy]=u(p,q);add(p,w/2*uy,w/2*ux);}return b;}
+/* the lowest and highest y of an open stroke's ink */
+const strokeYs=l=>{const b=strokeBox(l);return [b[1],b[3]];};
 function strokeG(ctx,g,col,skel){
   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=P.weight;
   ctx.lineCap=P.terminals==='round'?'round':'butt';ctx.lineJoin=P.terminals==='round'?'round':'miter';ctx.miterLimit=3;
@@ -557,7 +675,8 @@ function fogDials(){const f=P.fog;for(const [cid,hid,sc] of [['dialA','hazeA',1]
 const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
 const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
 /* ---------- sections ---------- */
-const sheetChars=[...'0123456789:%°-+/·','ABCDEFGHIKLMNOPRSTUVWXYZ',...'abcdefghijklmnopqrstuvwxyzäöü'].flatMap(s=>[...s]);
+/* the whole 0.1.0 set, in the order of design.md §12.1: capitals, lowercase, umlauts, figures, then the app's marks */
+const sheetChars=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz','äöü','0123456789',' :·-+/%°','.,;!?\'"()′×…–'].flatMap(s=>[...s]);
 let skel=false,pixMode='aa';
 function cellCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 /* a glyph's ink in its own units: the pen's half width around strokes (more at flat mitred corners), dots, waves */
@@ -582,9 +701,12 @@ function drawGlyphCell(cv,ch,fr){
   for(const y of [base,base-cap*P.xheight,base-cap]){ctx.beginPath();ctx.moveTo(4,Math.round(y)+.5);ctx.lineTo(W-4,Math.round(y)+.5);ctx.stroke();}
   const ink=getComputedStyle(document.body).color;
   ctx.save();ctx.translate(x0,base);ctx.scale(cap,-cap);ctx.translate(P.spacing,0);strokeG(ctx,g,ink,skel);ctx.restore();
+  /* the space has no ink: its cell marks its width, a bracket on the baseline */
+  if(ch===' '){const a=Math.round(x0+P.spacing*cap),b=Math.round(x0+(P.spacing+g.w)*cap),y=Math.round(base),h=Math.round(cap*0.12);
+    ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y-h);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y-h);ctx.stroke();}
 }
 function buildSheet(){
-  const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c}"></canvas></div>`).join('');}
+  const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c===' '?'space':esc(c)}"></canvas>${c===' '?'<span>space</span>':''}</div>`).join('');}
   const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['ä','steam'],['ö','steam'],['ü','steam']];
   const ae=document.getElementById('alts');
   /* ä ö ü (no value): drawn in the current settings, so the waves the Steam controls set are shown */
@@ -598,15 +720,15 @@ const BLURS=[['none',0],['light',0.5],['medium',1],['heavy',1.5],['very heavy',2
 const FACES=[['Sauuna',null],['Atkinson Hyperlegible','"Atkinson Hyperlegible", sans-serif'],['B612 Mono','"B612 Mono", monospace']];
 function buildLadder(){
   const t=document.getElementById('ladder');
-  if(!t.rows.length){t.innerHTML=`<tr><th></th>${BLURS.map(([n])=>`<th>${n}</th>`).join('')}</tr>`+FACES.map((f,r)=>`<tr><th scope="row">${f[0]}</th>${BLURS.map(([,b],c)=>`<td><canvas id="l${r}_${c}" width="460" height="178" style="filter:blur(${b}px)"></canvas></td>`).join('')}</tr>`).join('');}
-  const capPx=40,l1='Il1 O0 5S 6b',l2='8B 3 rn m cl d',l3='uü oö aä';
+  if(!t.rows.length){t.innerHTML=`<tr><th></th>${BLURS.map(([n])=>`<th>${n}</th>`).join('')}</tr>`+FACES.map((f,r)=>`<tr><th scope="row">${f[0]}</th>${BLURS.map(([,b],c)=>`<td><canvas id="l${r}_${c}" width="460" height="232" style="filter:blur(${b}px)"></canvas></td>`).join('')}</tr>`).join('');}
+  const capPx=40,l1='Il1 O0 5S 6b',l2='8B 3 rn m cl d',l3="′' ×x –- .· JjI",l4='uü oö aä';
   FACES.forEach(([name,css],r)=>BLURS.forEach((b,c)=>{const cv=document.getElementById(`l${r}_${c}`),ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
-    if(!css){drawText(ctx,l1,10,56,capPx,'#F3F5F7');drawText(ctx,l2,10,110,capPx,'#F3F5F7');drawText(ctx,l3,10,164,capPx,'#F3F5F7');return;}
+    if(!css){drawText(ctx,l1,10,56,capPx,'#F3F5F7');drawText(ctx,l2,10,110,capPx,'#F3F5F7');drawText(ctx,l3,10,164,capPx,'#F3F5F7');drawText(ctx,l4,10,218,capPx,'#F3F5F7');return;}
     ctx.fillStyle='#F3F5F7';ctx.font=`100px ${css}`;const capr=(ctx.measureText('H').actualBoundingBoxAscent||70)/100;ctx.font=`${capPx/capr}px ${css}`;
-    ctx.fillText(l1,10,56);ctx.fillText(l2,10,110);ctx.fillText(l3,10,164);}));
+    ctx.fillText(l1,10,56);ctx.fillText(l2,10,110);ctx.fillText(l3,10,164);ctx.fillText(l4,10,218);}));
 }
 function buildPix(){
-  const rows=[['12:47',60],['148  86°',36],['sauuna',36],['12:47 · 148',22],['Aufgüsse · kylmä · löyly',22],['sauuna löyly',16],['SAUNA  COLD  REST',12]];
+  const rows=[['12:47',60],['148  86°',36],['8:8 8-8 8–8 8+8 8×8 8·8',36],['sauuna',36],['12:47 · 148',22],['2× 3:00 · 12′ · -5°',22],['Aufgüsse · kylmä · löyly',22],['sauuna löyly',16],['Aufguss? "Löyly"; (kiuas!) it\'s hot…',16],['SAUNA  COLD  REST',12]];
   const Wpx=300,Hpx=rows.reduce((a,[,c])=>a+c*1.55+8,8),S=3,off=cellCanvas(Wpx,Math.ceil(Hpx)),o=off.getContext('2d');
   o.fillStyle='#000';o.fillRect(0,0,Wpx,off.height);let y=8;
   for(const [s,c] of rows){y+=c*1.25;drawText(o,s,8,y,fitCap(s,Wpx-16,c),'#F3F5F7');y+=c*0.3+8;}
@@ -687,8 +809,9 @@ function buildControls(){
   document.getElementById('groups').innerHTML=GROUPS.map(([name,items])=>`<div class="group"><h3>${esc(name)}</h3><div class="grid">${items.map(it=>{
     const [id,label]=it;
     if(it[2]==='waistAll')return `<div class="ctl"><div class="top"><span>${esc(label)}</span></div><div class="seg">${[['own','Own'],['follow','Follow'],['match','Match']].map(([v,l])=>`<button type="button" data-waistall="${v}">${l}</button>`).join('')}</div><span class="hint">Follow keeps each glyph's own offset from the waist; Match puts it at the waist</span></div>`;
+    if(it[2]==='note')return `<p class="hint" style="grid-column:1/-1;margin:0">${esc(label)}</p>`;
     if(it[2]==='waist'){const k=id.slice(6),opts=[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[])];
-      return `<div class="ctl wrow"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><div class="seg" role="radiogroup" aria-label="${esc(label)} height">${opts.map(([v,l])=>`<input type="radio" name="waistFrom_${k}" id="waistFrom_${k}_${v}" value="${v}"><label for="waistFrom_${k}_${v}">${l}</label>`).join('')}</div><input type="range" id="${id}" min="0.15" max="0.85" step="0.005" aria-label="${esc(label)}, own height"></div>`;}
+      return `<div class="ctl wrow"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><div class="seg" role="radiogroup" aria-label="${esc(label)} height">${opts.map(([v,l])=>`<input type="radio" name="waistFrom_${k}" id="waistFrom_${k}_${v}" value="${v}"><label for="waistFrom_${k}_${v}">${l}</label>`).join('')}</div><input type="range" id="${id}" min="${it[3]??0.15}" max="${it[4]??0.85}" step="0.005" aria-label="${esc(label)}, own height"></div>`;}
     if(Array.isArray(it[2]))return `<div class="ctl"><div class="top"><span id="lb_${id}">${esc(label)}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb_${id}">${it[2].map(([v,l])=>`<input type="radio" name="${id}" id="${id}_${v}" value="${v}"><label for="${id}_${v}">${esc(l)}</label>`).join('')}</div></div>`;
     const [,,min,max,step,hint]=it;return `<div class="ctl"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" title="${esc(hint)}" aria-describedby="h_${id}"><span class="hint" id="h_${id}">${esc(hint)}</span></div>`;}).join('')}</div></div>`).join('');
   document.getElementById('presets').innerHTML=Object.keys(PRESETS).map((n,i)=>`<button type="button" data-preset="${esc(n)}"${i===0?' class="primary"':''}>${esc(n)}</button>`).join('');
@@ -701,7 +824,7 @@ function syncFollow(){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist'
 function setAllWaists(m){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist')P['waistFrom_'+it[0].slice(6)]=m;syncControls();save();schedule();}
 function syncControls(){syncFollow();
   for(const [,items] of GROUPS)for(const it of items){const id=it[0];
-    if(it[2]==='waistAll')continue;
+    if(it[2]==='waistAll'||it[2]==='note')continue;
     if(it[2]==='waist'){const k=id.slice(6),r=document.getElementById(`waistFrom_${k}_${P['waistFrom_'+k]}`);if(r)r.checked=true;document.getElementById(id).value=P[id];}
     else if(Array.isArray(it[2])){const r=document.getElementById(`${id}_${P[id]}`);if(r)r.checked=true;}
     else{const el=document.getElementById(id);el.value=P[id];document.getElementById('o_'+id).textContent=fmt(P[id],it[4]);}}
@@ -798,6 +921,17 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=Math.min(188,Math.max(96,hr+(secs%7===0?-3:1)));
   drawDial(document.getElementById('dialA'),null);drawDial(document.getElementById('dialM'),P.dialPixels==='mono'?'mono':'mip');}
   requestAnimationFrame(tick);}
+/* read-only geometry for the checks (tools/check-lab.mjs): a glyph's skeleton in the current settings, as a copy, and
+   the pen. Not the export: that is window.sauunaModel (design.md §8, #3) */
+window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
+  pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
+  /* a glyph's ink as drawn: stroked into a canvas of its own at 2000 px a cap height, its bounds [x0, y0, x1, y1] read
+     from the pixels, in cap heights (to a pixel, 1/2000) */
+  ink:ch=>{const g=GLYPHS[ch](),b=inkBounds(g),S=2000,X0=Math.floor((b[0]-0.05)*S),Y1=Math.ceil((b[3]+0.05)*S),
+    W=Math.ceil((b[2]+0.05)*S)-X0,H=Y1-Math.floor((b[1]-0.05)*S),cv=cellCanvas(W,H),cx=cv.getContext('2d',{willReadFrequently:true});
+    cx.setTransform(S,0,0,-S,-X0,Y1);strokeG(cx,g,'#000');const d=cx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>127){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    return x1<0?null:[(X0+x0)/S,(Y1-y1-1)/S,(X0+x1+1)/S,(Y1-y0)/S];}});
 redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});
