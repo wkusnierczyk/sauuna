@@ -334,17 +334,34 @@ const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='
 /* a mark's height in the figures: the share s of the figure box, from the baseline's stroke centre to the cap height's */
 const figY=s=>yAt(box(0,0,1),s);
 const colonYs=()=>{const b=box(0,0,1),m=figY(mid('colon'));return [(b.B+m)/2,(m+b.T)/2];};
-/* a centre y for a mark of ink half-height h, kept between the descender and the ascender (a tall + at a high waist) */
-const inFace=(y,h)=>Math.min(ASC-h,Math.max(DESC+h,y));
 const pw=()=>Math.max(0.2,P.weight*2.2);   /* the width of a one-dot or one-stroke mark: . : ; · ! ' */
-/* how far the ink of a free stroke end passes its skeleton, along the stroke, at the stroke's 'top' or 'bottom' end:
-   a round cap half a weight, a flat butt nothing; taper caps every end round and thins its tapered ends to (1 - taper)
-   of the weight (as umlaut() reckons the ascender's ink) */
-const capOut=end=>P.taper>0?(P.taperAt==='both'||P.taperAt===end?1-P.taper:1)*P.weight/2:P.terminals==='round'?P.weight/2:0;
 /* the ink's top of a mark hanging at share s: figY(s) plus half a weight, so share 1 is the cap height */
 const hungTop=k=>figY(mid(k))+P.weight/2;
-/* the lower end of the stems of ! and ?: one weight of clear space above their dot's ink, whatever the cap */
-const dotStem=()=>2*dotR()+P.weight+capOut('bottom');
+/* an open stroke l moved up or down so its ink's top (as strokeG draws it: caps, butt corners, taper) is at y */
+const hangAt=(l,y)=>{const d=y-strokeYs(l)[1];return l.map(([x,v])=>[x,v+d]);};
+/* the lower end e of a stroke make(e) whose ink must end at y: found by moving e by what is still missing (a taper's
+   reach changes with the stroke's length, so a few rounds; one without taper) */
+function endAt(make,y,e){for(let i=0;i<60;i++){const lo=strokeYs(make(e))[0];if(Math.abs(lo-y)<1e-13)break;e+=y-lo;}return e;}
+/* the clear space between the stems of ! and ? and their dot's ink: one weight */
+const dotGap=()=>2*dotR()+P.weight;
+/* the arm of + or × (diag), from the centre to an end along each axis, for a mark centred at y. Its plain size, unless
+   that leaves its ink, as drawn in the current pen (both strokes: taper may thin one end of each), less than twice the
+   dot's across: then the arm whose ink is just that. For ×, then at most the arm whose ink is 0.95 of x's narrower ink,
+   so × stays smaller than x. And at most the arm whose ink stays between the descender and the ascender, so the mark
+   never leaves its height. The ink grows with the arm, so each limit is found by halving */
+function markArm(plain,y,diag){const w=P.weight,need=4*dotR();
+  const ink=a=>{const bs=(diag?[line([-a,-a],[a,a]),line([-a,a],[a,-a])]:[line([-a,0],[a,0]),line([0,-a],[0,a])]).map(strokeBox);
+    return [Math.min(...bs.map(b=>b[0])),Math.min(...bs.map(b=>b[1])),Math.max(...bs.map(b=>b[2])),Math.max(...bs.map(b=>b[3]))];};
+  const across=a=>{const b=ink(a);return Math.min(b[2]-b[0],b[3]-b[1]);},most=a=>{const b=ink(a);return Math.max(b[2]-b[0],b[3]-b[1]);};
+  /* the edge between arms that pass a test (below) and arms that fail it (above), between 0 and hi: the last passing */
+  const edge=(ok,hi)=>{let lo=0;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}return [lo,hi];};
+  let a=plain;
+  if(across(a)<need)a=edge(m=>across(m)<need,need/2)[1];
+  if(diag){const x=GLYPHS.x().d.map(strokeBox),xw=Math.max(...x.map(b=>b[2]))-Math.min(...x.map(b=>b[0])),xh=Math.max(...x.map(b=>b[3]))-Math.min(...x.map(b=>b[1])),lim=0.95*Math.min(xw,xh);
+    if(most(a)>lim)a=edge(m=>most(m)<=lim,a)[0];}
+  const inFace=m=>{const b=ink(m);return y+b[3]<=ASC&&y+b[1]>=DESC;};
+  if(!inFace(a))a=edge(inFace,a)[0];
+  return a;}
 /* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink no lower than the
    descender's */
 function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]));return g;}
@@ -381,11 +398,13 @@ const GLYPHS={
  '-':()=>{const g=G(FW()*0.75),b=box(g.w,0,1),y=figY(mid('hyphen'));g.p(line([b.L,y],[b.R,y]));return g;},
  /* the en dash: one figure width, ink from edge to edge, a third longer than the hyphen */
  '–':()=>{const g=G(FW()),b=box(g.w,0,1),y=figY(mid('endash'));g.p(line([b.L,y],[b.R,y]));return g;},
- /* + and ×: arms at least 1.25 weights long, the glyph widened to hold them, so their ink stays at least twice the
-    dot's whatever the terminals and taper, and neither shrinks to a blob like · */
- '+':()=>{const g=G(Math.max(FW(),P.weight*3.5)),b=box(g.w,0,1),y=inFace(figY(mid('plus')),b.rx+P.weight/2);g.p(line([b.L,y],[b.R,y]));g.p(line([b.cx,y-b.rx],[b.cx,y+b.rx]));return g;},
+ /* + and × at their plain size (+ a figure wide, × three quarters of it), unless that leaves their ink less than twice
+    the dot's (§4.5: neither may read as ·): then their arms grow to that, and + widens to hold them. × stays smaller
+    than x either way, and both stay inside the face, centred on their height */
+ '+':()=>{const y=figY(mid('plus')),b0=box(FW(),0,1),a=markArm(b0.rx,y,false),g=G(a>b0.rx?2*a+P.weight:FW()),b=box(g.w,0,1),
+   [x0,x1]=a===b0.rx?[b.L,b.R]:[b.cx-a,b.cx+a];g.p(line([x0,y],[x1,y]));g.p(line([b.cx,y-a],[b.cx,y+a]));return g;},
  /* the multiplication sign: the plus turned, its arms as long; smaller than x and centred on the waist, not on the x-height */
- '×':()=>{const g=G(Math.max(FW(),P.weight*3.5)),b=box(g.w,0,1),a=Math.max(b.rx*0.75,P.weight*1.25),y=inFace(figY(mid('times')),a+P.weight/2);g.p(line([b.cx-a,y-a],[b.cx+a,y+a]));g.p(line([b.cx-a,y+a],[b.cx+a,y-a]));return g;},
+ '×':()=>{const y=figY(mid('times')),a=markArm(box(FW(),0,1).rx*0.75,y,true),g=G(2*a+P.weight>FW()?2*a+P.weight:FW()),b=box(g.w,0,1);g.p(line([b.cx-a,y-a],[b.cx+a,y+a]));g.p(line([b.cx-a,y+a],[b.cx+a,y-a]));return g;},
  '/':()=>{const g=G(FW()*0.8),b=box(g.w,0,1);g.p(line([b.L,b.B-0.04],[b.R,b.T+0.04]));return g;},
  '%':()=>{const g=G(FW()*1.3),b=box(g.w,0,1),r=g.w*0.17;g.closed(arc(b.L+r,b.T-r*1.25,r,r*1.25,0,360));g.closed(arc(b.R-r,b.B+r*1.25,r,r*1.25,0,360));g.p(line([b.R-r*0.4,b.T],[b.L+r*0.4,b.B]));return g;},
  /* ° is a closed ring, never capped: its ink's top is its skeleton's plus half a weight */
@@ -398,17 +417,19 @@ const GLYPHS={
  ';':()=>{const g=G(pw());g.dot(g.w/2+dotR()*0.2,colonYs()[1],dotR());return comma(g,g.w/2+dotR()*0.2);},
  /* the ellipsis: three dots a dot apart, so blur keeps them three */
  '…':()=>{const r=dotR(),p=4*r,g=G(2*p+2*r);for(let i=0;i<3;i++)g.dot(r+i*p,r,r);return g;},
- '!':()=>{const g=G(pw()),b=box(g.w,0,1);g.p(line([g.w/2,b.T],[g.w/2,dotStem()]));g.dot(g.w/2,dotR(),dotR());return g;},
+ '!':()=>{const g=G(pw()),b=box(g.w,0,1),x=g.w/2,stem=e=>line([x,b.T],[x,e]),e=endAt(stem,dotGap(),dotGap()+P.weight/2);
+   g.p(stem(e));g.dot(x,dotR(),dotR());return g;},
  /* the question mark: the 2's open hook over the upper half, then a stem ending as ! does, at least half a weight long:
     at heavy weights the hook rises to leave room for it, but stays at least a weight tall (beyond that, past every
     preset, the stem goes and the hook ends above the dot) */
- '?':()=>{const g=G(FW()*0.85),b=box(g.w,0,1),e=dotStem(),m=Math.min(b.T-P.weight,Math.max(yAt(b,0.5),e+P.weight/2));
-   g.p([...arc(b.cx,(m+b.T)/2,b.rx,(b.T-m)/2,apOpen()-20,-90),...(e<m?[[b.cx,e]]:[])]);g.dot(b.cx,dotR(),dotR());return g;},
+ '?':()=>{const g=G(FW()*0.85),b=box(g.w,0,1),mOf=e=>Math.min(b.T-P.weight,Math.max(yAt(b,0.5),e+P.weight/2)),
+   path=e=>{const m=mOf(e);return [...arc(b.cx,(m+b.T)/2,b.rx,(b.T-m)/2,apOpen()-20,-90),...(e<m?[[b.cx,e]]:[])];},
+   e=endAt(path,dotGap(),dotGap()+P.weight/2);g.p(path(e));g.dot(b.cx,dotR(),dotR());return g;},
  /* marks hanging from the cap height: ' upright, ′ slanted (so the prime of 12′ is not an apostrophe), " two of ' */
- "'":()=>{const g=G(pw()),t=hungTop('quote')-capOut('top');g.p(line([g.w/2,t],[g.w/2,t-0.26]));return g;},
- '"':()=>{const d=P.weight*1.6+0.08,g=G(pw()+d),t=hungTop('dquote')-capOut('top');g.p(line([g.w/2-d/2,t],[g.w/2-d/2,t-0.26]));g.p(line([g.w/2+d/2,t],[g.w/2+d/2,t-0.26]));return g;},
- /* ′ with a flat butt: the end is cut square to the slant, so its upper corner rises w/2 × sin(slant) above the end */
- '′':()=>{const s=0.13,g=G(pw()+s),up=P.taper>0||P.terminals==='round'?capOut('top'):P.weight/2*s/Math.hypot(s,0.28),t=hungTop('prime')-up;g.p(line([g.w/2+s/2,t],[g.w/2-s/2,t-0.28]));return g;},
+ "'":()=>{const g=G(pw());g.p(hangAt(line([g.w/2,0],[g.w/2,-0.26]),hungTop('quote')));return g;},
+ '"':()=>{const d=P.weight*1.6+0.08,g=G(pw()+d),y=hungTop('dquote');for(const x of [g.w/2-d/2,g.w/2+d/2])g.p(hangAt(line([x,0],[x,-0.26]),y));return g;},
+ /* ′: with a flat butt the end is cut square to the slant, so its upper corner rises above the end (strokeYs) */
+ '′':()=>{const s=0.13,g=G(pw()+s);g.p(hangAt(line([g.w/2+s/2,0],[g.w/2-s/2,-0.28]),hungTop('prime')));return g;},
  /* parentheses: a squarish arc as the rounds are, from the ascender to under the baseline. Their skeleton is at
     least 0.1 and 0.6 of a weight deep, so the curve keeps its side at every weight and width */
  '(':()=>{const g=G(Math.max(FW()*0.5,P.weight+Math.max(0.1,P.weight*0.6))),b=box(g.w,0,1),n=P.squareness,yt=ASC-P.weight/2,yb=-0.16+P.weight/2,
@@ -517,8 +538,13 @@ function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*
    fits between the letter and the ascender (flat terminals, or a strong upper taper, with the largest weights and
    x-heights), the letter still wins: the wave lies flat on the letter's top, a sideways squiggle as tall as its
    pen, passing the ascender by the shortfall only. Waves None: the dots. */
+/* the ascenders' ink top, which the umlauts' waves never pass: without taper, a round cap's reach (ASC) or a flat butt's
+   (half a weight lower); with taper, the lowest of b d h k l as drawn (the reach of a tapered end depends on the stroke's
+   length, so the ascenders differ) */
+function ascenderInk(){if(!(P.taper>0))return P.terminals==='round'?ASC:ASC-P.weight/2;
+  return Math.min(...[...'bdhkl'].map(ch=>Math.max(...GLYPHS[ch]().d.map(l=>strokeYs(l)[1]))));}
 function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
-  const ascInk=P.taper>0&&P.taperAt!=='bottom'?ASC-P.taper*P.weight/2:P.terminals==='round'||P.taper>0?ASC:ASC-P.weight/2;
+  const ascInk=ascenderInk();
   const lim=ascInk-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
   const h=Math.max(0,Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start)))),y0=Math.max(floor,Math.min(start,lim-h));
   if(P.steam>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
@@ -530,17 +556,37 @@ function steamPaths(cx,y0,count,h,amp,cyc,spread){
     for(let k=0;k<=24;k++){const t=k/24;pts.push([x0+amp*Math.sin(t*cyc*2*Math.PI),y0+t*h]);}out.push(pts);}return out;}
 
 /* ---------- drawing ---------- */
-/* an open stroke whose width falls toward its free ends: resampled, then drawn piece by piece */
-function taperLine(ctx,l){
+/* an open stroke whose width falls toward its free ends, as pieces: resampled every 0.012 at most, with a break where
+   each taper ends (Lt from its end: the taper length, at most half the stroke), each piece as wide as the stroke at its
+   end nearer a tip, and drawn with round caps. So a tip is exactly (1 - taper) of the weight, and no piece's cap passes
+   the taper's line: a tapered end's ink reaches max((1 - taper) × w/2, w/2 - Lt cos θ) past it on a straight stroke
+   (θ its slant), the body rising above the tip where the taper is short and strong */
+function taperPieces(l){
   const pts=[l[0]];for(let i=1;i<l.length;i++){const [x0,y0]=l[i-1],[x1,y1]=l[i],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/0.012));
     for(let k=1;k<=n;k++)pts.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n]);}
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   const L=cum[cum.length-1],Lt=Math.min(P.taperLength,L*0.5),startIsTop=pts[0][1]>=pts[pts.length-1][1];
   const atStart=P.taperAt==='both'||(P.taperAt==='top')===startIsTop,atEnd=P.taperAt==='both'||(P.taperAt==='top')!==startIsTop;
+  for(const d of [atStart?Lt:-1,atEnd?L-Lt:-1]){const i=cum.findIndex(c=>c>=d);
+    if(d<=0||d>=L||i<1||Math.abs(cum[i]-d)<1e-12||Math.abs(cum[i-1]-d)<1e-12)continue;
+    const t=(d-cum[i-1])/(cum[i]-cum[i-1]),[x0,y0]=pts[i-1],[x1,y1]=pts[i];pts.splice(i,0,[x0+(x1-x0)*t,y0+(y1-y0)*t]);cum.splice(i,0,d);}
   const wAt=d=>{let f=0;if(atStart)f=Math.max(f,1-d/Lt);if(atEnd)f=Math.max(f,1-(L-d)/Lt);return P.weight*(1-P.taper*Math.max(0,f));};
-  const cap=ctx.lineCap;ctx.lineCap='round';
-  for(let i=1;i<pts.length;i++){ctx.lineWidth=wAt((cum[i-1]+cum[i])/2);ctx.beginPath();ctx.moveTo(...pts[i-1]);ctx.lineTo(...pts[i]);ctx.stroke();}
+  const out=[];for(let i=1;i<pts.length;i++)out.push({a:pts[i-1],b:pts[i],w:Math.min(wAt(cum[i-1]),wAt(cum[i]))});return out;}
+function taperLine(ctx,l){const cap=ctx.lineCap;ctx.lineCap='round';
+  for(const {a,b,w} of taperPieces(l)){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}
   ctx.lineCap=cap;}
+/* the box [x0, y0, x1, y1] of an open stroke's ink as strokeG draws it: tapered, its round-capped pieces; round, half a
+   weight past every point; flat, butt ends cut square to the stroke (their corners pass the end on a slant) and, inside,
+   half a weight times the stroke's share across each axis */
+function strokeBox(l){const w=P.weight,b=[Infinity,Infinity,-Infinity,-Infinity];
+  const add=([x,y],rx,ry)=>{b[0]=Math.min(b[0],x-rx);b[1]=Math.min(b[1],y-ry);b[2]=Math.max(b[2],x+rx);b[3]=Math.max(b[3],y+ry);};
+  if(P.taper>0){for(const {a,b:q,w:pw} of taperPieces(l)){add(a,pw/2,pw/2);add(q,pw/2,pw/2);}return b;}
+  if(P.terminals==='round'){for(const p of l)add(p,w/2,w/2);return b;}
+  const u=(p,q)=>{const n=Math.hypot(q[0]-p[0],q[1]-p[1]);return [Math.abs(q[0]-p[0])/n,Math.abs(q[1]-p[1])/n];};
+  for(let i=1;i<l.length-1;i++){const [ax,ay]=u(l[i-1],l[i]),[bx,by]=u(l[i],l[i+1]);add(l[i],w/2*Math.max(ay,by),w/2*Math.max(ax,bx));}
+  for(const [p,q] of [[l[0],l[1]],[l[l.length-1],l[l.length-2]]]){const [ux,uy]=u(p,q);add(p,w/2*uy,w/2*ux);}return b;}
+/* the lowest and highest y of an open stroke's ink */
+const strokeYs=l=>{const b=strokeBox(l);return [b[1],b[3]];};
 function strokeG(ctx,g,col,skel){
   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=P.weight;
   ctx.lineCap=P.terminals==='round'?'round':'butt';ctx.lineJoin=P.terminals==='round'?'round':'miter';ctx.miterLimit=3;
@@ -878,7 +924,14 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
 /* read-only geometry for the checks (tools/check-lab.mjs): a glyph's skeleton in the current settings, as a copy, and
    the pen. Not the export: that is window.sauunaModel (design.md §8, #3) */
 window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
-  pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt})});
+  pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
+  /* a glyph's ink as drawn: stroked into a canvas of its own at 2000 px a cap height, its bounds [x0, y0, x1, y1] read
+     from the pixels, in cap heights (to a pixel, 1/2000) */
+  ink:ch=>{const g=GLYPHS[ch](),b=inkBounds(g),S=2000,X0=Math.floor((b[0]-0.05)*S),Y1=Math.ceil((b[3]+0.05)*S),
+    W=Math.ceil((b[2]+0.05)*S)-X0,H=Y1-Math.floor((b[1]-0.05)*S),cv=cellCanvas(W,H),cx=cv.getContext('2d',{willReadFrequently:true});
+    cx.setTransform(S,0,0,-S,-X0,Y1);strokeG(cx,g,'#000');const d=cx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>127){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    return x1<0?null:[(X0+x0)/S,(Y1-y1-1)/S,(X0+x1+1)/S,(Y1-y0)/S];}});
 redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});

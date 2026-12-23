@@ -31,8 +31,8 @@ From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `
 
 From 2026-12-23 (#2), the marks between figures sit in the figures' geometry (`design.md` §12.1): `-` `–` `+` `×` `·`
 centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and the ink of `°` `′`
-`'` `"` ending at the cap height, for round and flat terminals and any taper (a flat `′` allows for its butt's upper
-corner). Each mark has a row in the lab's Waists (Own, Follow, Match), defaulting to Match. Take A
+`'` `"` ending at the cap height as drawn: with round or flat terminals (a flat `′` counts its butt's upper corner) and
+with any taper (counting the stroke's body, which rises above its thinned tip where the taper is short and strong). Each mark has a row in the lab's Waists (Own, Follow, Match), defaulting to Match. Take A
 gained these rows at their defaults, in its preset and in `take-a.json` (`waist_hyphen` to `waistFrom_dquote`). That
 moves four of its marks; heights as shares of the cap height, at Take A's waist (0.6) and weight:
 
@@ -47,3 +47,8 @@ moves four of its marks; heights as shares of the cap height, at Take A's waist 
 too. Own puts a mark back near where it was (each row's own height defaults to it: `-` 0.43, `+` and `·` 0.455,
 the waist between the colon's dots 0.475, shares of the figures' height between the strokes' centres), but not
 exactly, since the old marks sat at fixed heights whatever the weight.
+
+Also from 2026-12-23, a tapered stroke's tip is exactly (1 − taper) of the weight: the lab drew each short piece of a
+tapered stroke at the width of its middle, so the tips came out a little wider and a short strong taper's ends a little
+higher than reckoned; now each piece takes the width at its end nearer the tip. This changes only takes with `taper`
+above 0: Take A has none.
