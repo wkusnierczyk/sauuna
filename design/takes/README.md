@@ -18,7 +18,7 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). |
+| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). |
 
 From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged, and now has logo parameters of its own, which a take saved without them takes from its steam as saved, so its logo draws as before (Take A's keeps its three shared waves):
 
@@ -52,3 +52,37 @@ Also from 2026-12-23, a tapered stroke's tip is exactly (1 − taper) of the wei
 tapered stroke at the width of its middle, so the tips came out a little wider and a short strong taper's ends a little
 higher than reckoned; now each piece takes the width at its end nearer the tip. This changes only takes with `taper`
 above 0: Take A has none.
+
+From 2026-12-24 (#26, design 0.4), the features a reader compares line up exactly, by rule (`design.md` §4.11). Two
+kinds of change:
+
+- **Glyph fixes, in every take:** the bowl of the double-storey `a` sits on the baseline (it dipped a quarter of a
+  weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
+  box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
+  ended half a weight deeper); the dots of `i` and `j` are centred between the x-height and the ascender (they sat at
+  the x-height plus 1.6 weights plus 0.03). And every round's skeleton now has its top, bottom and sides as points (the
+  curves are the same; their polylines gain those points).
+- **New Waists options, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
+  centre line of the `s`'s middle stroke), and "B lower bowl" for `P`, whose bowl then is exactly as tall as `B`'s
+  lower bowl. `R` now always takes `P`'s height (the row is "P R bowl"): `waist_R` and `waistFrom_R` are retired, kept
+  so saved takes load, and Take A's equalled `P`'s. A take saved before keeps its own options. Take A also moves `Y`
+  from Follow to Match, and the presets' other middles (`2 5 6 9`, `E F G H K M X Y`) match the 8's waist, as Take A's
+  already did.
+
+Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_P` `B`, `waistFrom_Y` `match`) and
+in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named:
+
+| Feature | Before | From 2026-12-24 |
+|:--|:--|:--|
+| `a`: the bar closing its bowl | 0.440 | 0.472, on the `s`'s middle |
+| `a`: its bowl's ink bottom | −0.029 | 0, on the baseline |
+| `e`: its bar | 0.403 | 0.472, on the `s`'s middle |
+| `Y`: its fork | 0.593 | 0.589, on the 8's waist |
+| `P` `R`: where the bowl closes | 0.327 | 0.412: the bowl 0.531 tall, as `B`'s lower bowl |
+| `m`: where the arches spring | 0.414 | 0.400, as `n` |
+| `y`: where the bowl springs | 0.366 | 0.400, as `n` |
+| `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
+| `i` `j`: the dot's centre (ink top) | 1.014 (1.085) | 0.920 (0.991) |
+
+The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
+(`logo/`) is redrawn: its `a` changed.
