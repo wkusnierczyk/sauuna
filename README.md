@@ -41,19 +41,19 @@ Every choice answers to small, blurred text read in a hurry ([`design.md`](desig
 
 ## Heat waves on ä ö ü
 
-The umlauts carry two short heat waves where the dots would be ([`design.md`](design/design.md) §5).
-Small, they read as a diaeresis, which is what they stand for; large, they read as steam, so "löyly"
-carries its steam. The plain `u` never has waves, and neither do the figures. An app asks for a steamy
-letter by writing the umlaut: no OpenType feature is involved, so the waves survive conversion to the
-bitmap fonts a watch draws.
+The umlauts always carry two short heat waves where the dots would be, rising no higher than the
+ascenders ([`design.md`](design/design.md) §5). Small, they read as a diaeresis, which is what they
+stand for; large, they read as steam, so "löyly" carries its steam. The plain `u` never has waves, and
+neither do the figures. An app asks for a steamy letter by writing the umlaut: no OpenType feature is
+involved, so the waves survive conversion to the bitmap fonts a watch draws.
 
 ## Try the shapes
 
 [`design/mocks/glyphs.html`](design/mocks/glyphs.html) is the glyph lab, a single HTML file: download
 it or clone the repository, open it in a browser and move the controls (weight, width, x-height,
-squareness, apertures, the heat waves, fog and pixel previews at watch sizes). It is also the source of
-the shapes the font is built from. [`design/takes/`](design/takes/) holds saved settings, also presets
-in the lab; Take A is the one 0.1.0 is built from.
+squareness, apertures, figure details, the heat waves on `ä ö ü`, fog and pixel previews at watch
+sizes). It is also the source of the shapes the font is built from. [`design/takes/`](design/takes/)
+holds saved settings, also presets in the lab; Take A is the one 0.1.0 is built from.
 
 ## Build
 

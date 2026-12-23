@@ -75,13 +75,14 @@ Roughly in order of effect on reading small, blurred text:
 The heat waves live on the umlauts, not on the `u` (owner, 2026-12-19).
 
 - **`u` is always plain.** Text that needs a `u` gets the ordinary letter, at every size.
-- **`ä ö ü` carry heat waves in place of the diaeresis**: two short waves where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
+- **`ä ö ü` carry heat waves in place of the diaeresis**: always two short waves, where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
+- **The waves end at the ascender at most** (owner, 2026-12-19): at the ascenders' ink, tapered or not, for round and flat terminals alike, whatever the steam height and gap say; below it, the height control shapes them. A wave is never shorter than the dots it replaces (owner, 2026-12-20), and never reaches into the letter. Where the room between the letter and the ascender is too small for a wave a dot long (a dot's diameter plus the wave's pen), the ascender and the letter win and the wave fills the room. Where not even the wave's pen fits (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), the letter still wins: the wave lies flat on the letter's top, as tall as its pen, and passes the ascender by the shortfall only.
 - **An app asks for a steamy letter by writing the umlaut.** The sauna app writes `ü` where it wants the waves, and `u` everywhere else. No OpenType feature is involved, so the waves survive Garmin's bitmap pipeline, which keeps no features.
 - **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps cannot ask.
 - **The waves never switch off by size.** They are the letter's mark, as the dots are. The steam threshold of the mock (`steamMinPx`) no longer applies to them.
 - **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).
 - **No waves on the figures.** They stay plain for legibility.
-- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text.
+- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text. Its waves have parameters of their own (number, height, amplitude, cycles), so tuning the umlauts' waves never changes the logo.
 
 ## 6. The logo
 
@@ -90,7 +91,7 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 - **Rise and drop:** the first u raised, the second lowered.
 - **Overlap:** the second u slid into the first, from touching, through sharing a stem, to starting inside the first u's opening.
 - **Flip:** the second u mirrored, so its stem is on the left and the pair is symmetric.
-- **Steam:** one wave per u, or one group shared over both; aligned at one height above the higher u, or each wave at a constant distance above its own u.
+- **Steam:** none, one or two waves per u, each u with its own, or one group shared over both (one wave more than per u, at least two: Take A's three); aligned at one height above the higher u, or each wave at a constant distance above its own u; the waves' height, amplitude and cycles, independent of the umlauts' waves.
 - **Vessel:** the u's width, a plain stem or a round cup, and a handle.
 - **Steam weight, gap and end:** how heavy the waves are, how far above the rim they start, and whether they taper.
 
@@ -118,8 +119,8 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10) |
-| Steam | the heat waves on `ä ö ü` (§5): how many (0 to 2), amplitude, wavelength, height and gap; the logo's steam has parameters of its own |
-| Logo | rise and drop, overlap, flip, own or shared steam, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
+| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (Logo) |
+| Logo | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.
 
@@ -129,8 +130,8 @@ Once the parameters settle, the generator writes the font with `fontTools`, and 
 
 The glyph lab is the source of the shapes. The generator reads them from it, so the lab and the font cannot drift.
 
-1. **Export** the skeletons: the lab, opened headless with a take loaded (Take A for 0.1.0), writes every glyph's skeleton as JSON: its advance, open and closed polylines, dots, and the pen (weight, terminals). One function on the page does this (`window.sauunaModel`), and its output format is versioned with the font.
-2. **Generate** the outlines (Python): each stroke is expanded by the pen into an outline, round or flat at the ends and the joins as the terminals say, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the take.
+1. **Export** the skeletons: the lab, opened headless with a take loaded (Take A for 0.1.0), writes every glyph's skeleton as JSON: its advance, open and closed polylines, dots, the heat waves of `ä ö ü` (§5) as polylines of their own, and the pens: the stroke's (weight, terminals) and the waves' (0.6 of the weight, never tapered, capped and joined as the terminals say). One function on the page does this (`window.sauunaModel`), and its output format is versioned with the font.
+2. **Generate** the outlines (Python): each stroke is expanded by its pen into an outline (the waves by theirs, at 0.6 of the weight and never tapered), round or flat at the ends and the joins as the terminals say, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the take.
 3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
 4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
 5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
