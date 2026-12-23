@@ -17,8 +17,9 @@ The logo above is artwork, drawn once: its steaming u's are the logo's, not the 
 
 ## Status
 
-**Release 0.1.0 is in progress. There are no font files yet.** The shapes are drawn in the glyph lab;
-the export and the generator that turn them into font files are still to come.
+**Release 0.1.0 is in progress. There are no font files yet.** Most shapes are drawn in the glyph lab;
+`J`, `Q` and most of the punctuation come with [#2](https://github.com/wkusnierczyk/sauuna/issues/2).
+The export and the generator that turn the shapes into font files are still to come.
 
 Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
@@ -35,12 +36,12 @@ the capital umlauts `Ä Ö Ü`, a Bold, kerning.
 
 Every choice answers to small, blurred text read in a hurry ([`design.md`](design/design.md) §4):
 
-- a tall x-height, wide apertures (`c e s a`, `2 3 5 6 9`) and roomy counters, which blur and fog
+- a tall x-height; wide apertures (`c e s a`, `2 3 5 6 9`) and roomy counters, which blur and fog
   close last;
 - even strokes, with nothing thin enough to vanish on a small screen;
 - look-alikes kept apart: `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`;
 - all ten figures one width, so a ticking timer never shifts;
-- squarish rounds and soft corners, which sit well on a pixel grid.
+- squarish rounds, which sit well on a pixel grid, and soft corners.
 
 ## Heat waves on ä ö ü
 
@@ -61,11 +62,11 @@ holds saved settings, also presets in the lab; Take A is the one 0.1.0 is built 
 ## Build
 
 Needs Node 22 or newer, on macOS or Linux. On Debian and Ubuntu, `make setup` also installs the
-system libraries Chromium needs (with sudo); other Linux distributions install them themselves.
+system libraries Chromium needs (with sudo); on other distributions, install them yourself.
 
 ```sh
 make setup   # once: npm ci and Playwright's headless Chromium
-make check   # the checks; for now, that the glyph lab loads and draws every glyph
+make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far
 ```
 
 Planned for 0.1.0, not there yet:
@@ -86,7 +87,9 @@ Planned for 0.1.0, not there yet:
 | [`tools/`](tools/) | scripts the build runs: the lab check now, the generator later |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
 | `.github/workflows/` | CI: `make check` on every pull request |
+| `Makefile`, `package.json` | the build: `make setup`, `make check` |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |
+| `CLAUDE.md` | instructions for the AI assistant that works on this repository |
 
 ## Licence
 

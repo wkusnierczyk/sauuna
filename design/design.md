@@ -32,7 +32,7 @@ It is made for the sauna app first, and it is a project of its own, so other app
 
 ## 2. The name
 
-**Sauuna**: the two u's are cups, with steam rising from them.
+**Sauuna**: in the logo, the two u's are cups, with steam rising from them (§6).
 
 "Sauna" is taken as a typeface name twice:
 
