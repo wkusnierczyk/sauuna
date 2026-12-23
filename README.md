@@ -3,10 +3,12 @@
 [![Fonts: OFL 1.1](https://img.shields.io/badge/fonts-OFL%201.1-blue)](OFL.txt)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="logo/sauuna-logo-on-dark.svg">
-  <img src="logo/sauuna-logo.svg" alt="The Sauuna logo" width="360">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/sauuna-logo-on-dark.svg">
+    <img src="logo/sauuna-logo.svg" alt="The Sauuna logo" width="360">
+  </picture>
+</p>
 
 A typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance.
 Made first for the sauna watch app, [garmin-sauna-app](https://github.com/wkusnierczyk/garmin-sauna-app),
@@ -23,7 +25,7 @@ The export and the generator that turn the shapes into font files are still to c
 
 Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
-`ä ö ü` with heat waves, `0`–`9`, and the punctuation the sauna app shows (`: · - + / % °` and a few
+`ä ö ü` with heat waves, `0`–`9`, and the punctuation the sauna app shows (`: · - + / % °` and fourteen
 more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
 the capital umlauts `Ä Ö Ü`, a Bold, kerning.
 
