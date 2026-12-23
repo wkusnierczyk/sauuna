@@ -42,7 +42,9 @@ Every choice answers to small, blurred text read in a hurry ([`design.md`](desig
 - even strokes, with nothing thin enough to vanish on a small screen;
 - look-alikes kept apart: `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`;
 - all ten figures one width, so a ticking timer never shifts;
-- squarish rounds, which sit well on a pixel grid, and soft corners.
+- squarish rounds, which sit well on a pixel grid, and soft corners;
+- shared heights that line up exactly, by rule: the middles of `a e s`, of the capitals and of the
+  figures, every round on the baseline and the x-height without overshoot.
 
 ## Heat waves on ä ö ü
 
@@ -69,6 +71,7 @@ system libraries Chromium needs (with sudo); on other distributions, install the
 ```sh
 make setup   # once: npm ci and Playwright's headless Chromium
 make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
+             # that its marks and shared heights sit where design.md says, to 1e-9,
              # and that the product page's pictures in site/ are what the lab draws now
 make site    # redraw the product page's pictures from the lab, after a change to the shapes
 ```
