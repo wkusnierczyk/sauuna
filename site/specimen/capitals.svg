@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 556 159" width="556" height="159" role="img" aria-label="The capitals in Sauuna: A B C D E F G H I K L M, N O P R S T U V W X Y Z">
-<!-- Drawn by the Sauuna glyph lab (design/mocks/glyphs.html) in Take A, by tools/specimen.mjs. Copyright 2026 Wacław Kuśnierczyk. SIL Open Font License 1.1, Reserved Font Name "Sauuna" (OFL.txt). -->
-<title>The capitals in Sauuna: A B C D E F G H I K L M, N O P R S T U V W X Y Z</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 556 159" width="556" height="159" role="img" aria-label="The capitals in Sauuna: A B C D E F G H I K L M, then N O P R S T U V W X Y Z">
+<!-- Drawn by the Sauuna glyph lab (https://github.com/wkusnierczyk/sauuna/blob/main/design/mocks/glyphs.html) in Take A, by tools/specimen.mjs. Copyright 2026 Wacław Kuśnierczyk. SIL Open Font License 1.1, Reserved Font Name "Sauuna": https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt -->
+<title>The capitals in Sauuna: A B C D E F G H I K L M, then N O P R S T U V W X Y Z</title>
 <style>.si{stroke:#1e1a16}.fi{fill:#1e1a16}.sh{stroke:#d2541a}.fh{fill:#d2541a}@media (prefers-color-scheme:dark){.si{stroke:#efe9e2}.fi{fill:#efe9e2}.sh{stroke:#f2803f}.fh{fill:#f2803f}}</style>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="3">
 <path d="M6.3 55.6L23.4 6L40.5 55.6" class="si" stroke-width="6.44"/>
