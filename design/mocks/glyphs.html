@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sauuna glyph lab</title>
-<meta name="claude:search" content="A parametric type design lab for Sauuna, a typeface for reading a watch in the sauna. Sliders shape every glyph at once (weight, width, x-height, squareness, apertures, figure details, steam waves above the u) and the results show live on two round watch screens or a glyph sheet beside the controls, a fog legibility ladder and pixel previews. Also called a font playground or glyph editor.">
+<meta name="claude:search" content="A parametric type design lab for Sauuna, a typeface for reading a watch in the sauna. Sliders shape every glyph at once (weight, width, x-height, squareness, apertures, figure details, heat waves on ä ö ü in place of the dots) and the results show live on two round watch screens or a glyph sheet beside the controls, a fog legibility ladder and pixel previews. Also called a font playground or glyph editor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 </style>
 <section>
   <h2>Fog ladder</h2>
-  <p>The look-alike pairs at 20 px cap height, blurred more in each column, beside two faces made for hard reading conditions. A good face fails later, further to the right.</p>
+  <p>The look-alike pairs at 20 px cap height, blurred more in each column, beside two faces made for hard reading conditions. A good face fails later, further to the right. The last row sets each umlaut beside its plain letter: the heat waves should keep them apart as long as the dots do.</p>
   <div class="ladder"><table id="ladder"></table></div>
 </section>
 
@@ -138,7 +138,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 </style>
 <section>
   <h2>Pixels at watch sizes</h2>
-  <p>Drawn at the watch's real pixel size, then magnified three times. The steam on u disappears below the size set under Steam.</p>
+  <p>Drawn at the watch's real pixel size, then magnified three times. The heat waves on ä ö ü stay at every size, as the dots of a diaeresis would.</p>
   <div class="bar" style="margin-bottom:12px"><span class="seg" id="pixSeg"></span></div>
   <div class="px"><canvas id="pix"></canvas></div>
 </section>
@@ -152,7 +152,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 .icons{display:flex;gap:10px;align-items:end}
 .icons canvas{width:auto;image-rendering:pixelated;background:#000;border-radius:50%}
 </style>
-<style>.ctl.follow input[type=range],.ctl.follow output{opacity:.4}</style>
+<style>.ctl.follow input[type=range],.ctl.follow output,.ctl.retired input[type=range],.ctl.retired output{opacity:.4}</style>
 <section>
   <h2>Logo</h2>
   <p>The current settings with a few logo parameters changed, and the launcher icon at 40 and 24 px beside each. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
     <li>Where blur first merges 3 with 8, 5 with S and 6 with b, and how far aperture pushes that.</li>
     <li>Whether the timer's digits keep one width at every setting: watch the seconds tick on the dials.</li>
     <li>Squareness against the 280 px MIP screen: squarish rounds sit better on few pixels.</li>
-    <li>The smallest size at which the steam still reads as steam and not as an accent on u.</li>
+    <li>The heat waves on ä ö ü: small, they should read as a diaeresis; large, as steam. Look at löyly in the pixel rows, and on the dials' step and packed pages.</li>
     <li>Weight against counters at 14 px: heavier gains contrast until the 8 and 0 fill in.</li>
     <li>The capitals and lowercase are drafts for labels; the figures are the part the sauna app needs first.</li>
   </ul>
@@ -182,7 +182,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 /* ---------- parameters ---------- */
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,waist:0.54,terminals:'round',spacing:0.09,
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
-  steam:1,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
+  steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logoWaves:1,logoSteamHeight:0.391,logoSteamAmp:0.052,logoSteamCycles:1,
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
 const PRESETS = {
@@ -195,8 +195,18 @@ const PRESETS = {
   'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"follow","waist_a":0.66,"waistFrom_a":"match","waist_e":0.445,"waistFrom_e":"follow","waist_s":0.545,"waistFrom_s":"follow","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
+/* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
+   The logo's waves are its own (logoWaves, logoSteamHeight, logoSteamAmp, logoSteamCycles): where a setting predates
+   them, they keep what its steam drew in the logo before (its height ×1.15, its amplitude ×1.3, its cycles).
+   Applied to the incoming settings alone, before they are merged over the proposal. */
+const loaded=o=>{o={...o};
+  if(o.logoWaves==null&&o.steam!=null)o.logoWaves=o.steam;
+  if(o.logoSteamHeight==null&&o.steamHeight!=null)o.logoSteamHeight=o.steamHeight*1.15;
+  if(o.logoSteamAmp==null&&o.steamAmp!=null)o.logoSteamAmp=o.steamAmp*1.3;
+  if(o.logoSteamCycles==null&&o.steamCycles!=null)o.logoSteamCycles=o.steamCycles;
+  if(o.steam===1)o.steam=2;return o;};
 let P = {...PROPOSAL};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...P,...s};}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...P,...loaded(s)};}}catch(e){}
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
 hot?.snapshot(()=>P);
@@ -252,13 +262,13 @@ const GROUPS=[
     ['taper','Taper',0,0.85,0.01,'How much the free ends of strokes thin, share of the weight'],
     ['taperLength','Taper length',0.05,0.8,0.01,'Over how long a stretch, share of cap height'],
     ['taperAt','Tapered ends',[['both','Both'],['top','Upper'],['bottom','Lower']]]]],
-  ['Steam on u',[
-    ['steam','Waves',[[0,'None'],[1,'One'],[2,'Two']]],
-    ['steamHeight','Height',0.12,0.4,0.01,'Share of cap height'],
+  ['Steam on ä ö ü',[
+    ['steam','Waves',[[0,'None: dots'],[2,'Two']]],
+    ['steamHeight','Height',0.12,0.4,0.01,'Share of cap height; to the ascender at most'],
     ['steamAmp','Amplitude',0.01,0.1,0.002,'Sideways swing'],
     ['steamCycles','Cycles',0.5,2.5,0.05,'Wiggles from bottom to top'],
-    ['steamGap','Gap',0,0.2,0.005,'Space above the u'],
-    ['steamMinPx','Smallest size',8,48,1,'Cap height in px below which the steam is off']]],
+    ['steamGap','Gap',0,0.2,0.005,'Space above the x-height'],
+    ['steamMinPx','Smallest size (retired)',8,48,1,'Retired: the waves on ä ö ü never switch off by size. Kept so saved takes load; it changes nothing']]],
   ['Logo',[
     ['logoRise','Rise and drop',0,0.3,0.005,'First u up, second u down, share of x-height'],
     ['logoOverlap','Overlap',0,1,0.01,'Slide the second u into the first; past about 0.55 it starts inside it'],
@@ -270,7 +280,11 @@ const GROUPS=[
     ['logoHandle','Handle',[['off','Off'],['on','On']]],
     ['logoSteamWeight','Steam weight',0.25,1,0.01,'Share of the stroke weight'],
     ['logoSteamGap','Steam gap',0,0.3,0.005,'Space between the rim and the steam'],
-    ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]]]],
+    ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]],
+    ['logoWaves','Steam waves',[[0,'None'],[1,'One per u'],[2,'Two per u']]],
+    ['logoSteamHeight','Steam height',0.1,0.6,0.005,'Length of the logo\'s waves, share of cap height'],
+    ['logoSteamAmp','Steam amplitude',0.01,0.15,0.002,'Sideways swing of the logo\'s waves'],
+    ['logoSteamCycles','Steam cycles',0.5,2.5,0.05,'Wiggles from bottom to top in the logo\'s waves']]],
   ['Viewing',[
     ['fog','Fog on the dials',0,1,0.01,'Blur and haze over the watch glass'],
     ['dialPixels','MIP dial',[['aa','Antialiased'],['mono','1-bit']]],
@@ -285,9 +299,9 @@ function se(cx,cy,rx,ry,a,jq){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),
 function arc(cx,cy,rx,ry,a0,a1,jq){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)/(jq?1:3))),o=[];for(let i=0;i<=n;i++)o.push(se(cx,cy,rx,ry,a0+(a1-a0)*i/n,jq));return o;}
 function quad(p0,p1,p2){const o=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;o.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]]);}return o;}
 function box(W,b,t){const s=P.weight,L=s/2,R=W-s/2,B=b+s/2,T=t-s/2;return {L,R,B,T,cx:(L+R)/2,cy:(B+T)/2,rx:(R-L)/2,ry:(T-B)/2};}
-function G(W){return {w:W,d:[],c:[],dots:[],p(...pts){this.d.push(pts.flat().length&&Array.isArray(pts[0][0])?pts.flat():pts);return this;},closed(pts){this.c.push(pts);return this;},dot(x,y,r){this.dots.push([x,y,r]);return this;}};}
+function G(W){return {w:W,d:[],c:[],dots:[],waves:[],p(...pts){this.d.push(pts.flat().length&&Array.isArray(pts[0][0])?pts.flat():pts);return this;},closed(pts){this.c.push(pts);return this;},dot(x,y,r){this.dots.push([x,y,r]);return this;},wave(pts){this.waves.push(pts);return this;}};}
 const line=(...pts)=>pts;
-function mapG(g,f){g.d=g.d.map(l=>l.map(f));g.c=g.c.map(l=>l.map(f));g.dots=g.dots.map(([x,y,r])=>[...f([x,y]),r]);return g;}
+function mapG(g,f){g.d=g.d.map(l=>l.map(f));g.c=g.c.map(l=>l.map(f));g.waves=g.waves.map(l=>l.map(f));g.dots=g.dots.map(([x,y,r])=>[...f([x,y]),r]);return g;}
 const apOpen=()=>200-P.aperture*60;     /* terminal angle of 2 3 5 S, lower = more open */
 const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
@@ -393,7 +407,7 @@ const GLYPHS={
    g.p([...arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270),...arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,90,-a)]);return g;},
  't':()=>{const X=P.xheight,g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,0.92],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);g.p(line([b.L,X-P.weight/2],[b.R,X-P.weight/2]));return g;},
- 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));g.steamable=true;return g;},
+ 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));return g;},
  'x':()=>{const X=P.xheight,g=G(LW(0.88)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.B]));g.p(line([b.R,b.T],[b.L,b.B]));return g;},
  'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*0.45,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
@@ -409,11 +423,34 @@ const GLYPHS={
  'w':()=>{const X=P.xheight,g=G(LW(1.3)),b=box(g.w,0,X),w=b.R-b.L;g.p(line([b.L,b.T],[b.L+w*0.24,b.B],[b.cx,b.T-X*0.32],[b.R-w*0.24,b.B],[b.R,b.T]));return g;},
  'z':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.T],[b.L,b.B],[b.R,b.B]));return g;},
  'ö':()=>{const g=GLYPHS['o']();umlaut(g);return g;},
- 'ü':()=>{const g=GLYPHS['u']();g.steamable=false;umlaut(g);return g;},
+ 'ü':()=>{const g=GLYPHS['u']();umlaut(g);return g;},
  'ä':()=>{const g=GLYPHS['a']();umlaut(g);return g;}
 };
 function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*0.42;g.p([[b.L,b.B],[b.L,b.T],[xc,b.T],...arc(xc,(m+b.T)/2,b.R-xc,(b.T-m)/2,90,-90),[b.L,m]]);return g;}
-function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
+/* ä ö ü: two heat waves in place of the diaeresis (design.md §5), on the dots' centres, drawn with the steam
+   parameters, at every size. Lengths are of the wave's path; its ink adds the pen (0.6 of the weight).
+   - The ascender: the wave's ink ends at the ascenders' ink at most, tapered or not (of b d h k l, whose stems end
+     at ASC less half a weight). With Taper on their upper ends (Both or Upper), taperLine thins them to
+     (1 - taper) of the weight with a round cap: ink at ASC less taper × half a weight. Otherwise a round cap (round
+     terminals, or any taper, which always caps round) reaches ASC, and a flat butt ends half a weight lower.
+     The wave's path ends half its pen below that ink, which covers its own end, round or a butt cut across a
+     slanted path. Past it, the height is clamped and the cycles are squeezed into what is left.
+   - The minimum: the wave's path is never shorter than a dot's diameter, whatever the height control says (so its
+     ink is taller than a dot); where the gap leaves less room than that under the ascender, it starts lower.
+   - The letter: the wave's ink never starts below the letter's top (x-height), so it never overlaps the letter.
+   Where the room between the letter and the ascender is less than the minimum (a heavy weight with a tall
+   x-height; the Heavy preset), the ascender and the letter win over the minimum: the wave fills the room, from the
+   letter's top to the ascender. Its ink is then still at least a dot tall, unless the x-height leaves less than a
+   dot's diameter under the ascender (near the largest weight and x-height together). Where not even the wave's pen
+   fits between the letter and the ascender (flat terminals, or a strong upper taper, with the largest weights and
+   x-heights), the letter still wins: the wave lies flat on the letter's top, a sideways squiggle as tall as its
+   pen, passing the ascender by the shortfall only. Waves None: the dots. */
+function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
+  const ascInk=P.taper>0&&P.taperAt!=='bottom'?ASC-P.taper*P.weight/2:P.terminals==='round'||P.taper>0?ASC:ASC-P.weight/2;
+  const lim=ascInk-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
+  const h=Math.max(0,Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start)))),y0=Math.max(floor,Math.min(start,lim-h));
+  if(P.steam>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
+  g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
 const has=ch=>!!GLYPHS[ch];
 
 function steamPaths(cx,y0,count,h,amp,cyc,spread){
@@ -439,8 +476,10 @@ function strokeG(ctx,g,col,skel){
   ctx.lineWidth=P.weight;
   for(const l of g.c){ctx.beginPath();l.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();}
   for(const [x,y,r] of g.dots){ctx.beginPath();if(P.terminals==='round')ctx.arc(x,y,r,0,7);else ctx.rect(x-r,y-r,2*r,2*r);ctx.fill();}
+  /* heat waves: lighter than the stroke, never tapered */
+  if(g.waves.length){ctx.lineWidth=P.weight*0.6;for(const l of g.waves){ctx.beginPath();l.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}}
   if(skel){ctx.strokeStyle='rgba(60,160,255,.9)';ctx.lineWidth=0.012;ctx.lineCap='butt';
-    for(const l of [...g.d,...g.c]){ctx.beginPath();l.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}}
+    for(const l of [...g.d,...g.c,...g.waves]){ctx.beginPath();l.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}}
 }
 function adv(g){return g.w+2*P.spacing;}
 function layout(str){return [...str].map(ch=>GLYPHS[ch]?GLYPHS[ch]():GLYPHS[' ']());}
@@ -448,12 +487,8 @@ function textWidth(str){return layout(str).reduce((a,g)=>a+adv(g),0);}
 /* draw str with cap height `cap` px, baseline at y; align 'left'|'center'|'right' */
 function drawText(ctx,str,x,y,cap,col,opt={}){
   const gs=layout(str),w=gs.reduce((a,g)=>a+adv(g),0)*cap;let ox=x-(opt.align==='center'?w/2:opt.align==='right'?w:0);
-  const steamOn=opt.steam!==false&&P.steam>0&&cap>=P.steamMinPx;
   ctx.save();ctx.translate(ox,y);ctx.scale(cap,-cap);let cx=0;
-  for(const g of gs){ctx.save();ctx.translate(cx+P.spacing,0);strokeG(ctx,g,col,opt.skel);
-    if(g.steamable&&steamOn){const s=steamPaths(g.w/2,P.xheight+P.steamGap+P.weight,P.steam,P.steamHeight,P.steamAmp,P.steamCycles,g.w*0.42);
-      ctx.lineWidth=P.weight*0.6;for(const l of s){ctx.beginPath();l.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();}}
-    ctx.restore();cx+=adv(g);}
+  for(const g of gs){ctx.save();ctx.translate(cx+P.spacing,0);strokeG(ctx,g,col,opt.skel);ctx.restore();cx+=adv(g);}
   ctx.restore();return w;}
 function fitCap(str,maxW,cap){const w=textWidth(str)*cap;return w>maxW?cap*maxW/w:cap;}
 
@@ -476,7 +511,7 @@ function drawDial(cv,mode){
   const cap=v=>v*k;
   if(P.dialPage==='large1'||P.dialPage==='large2'){drawLargePage(ctx,cap,C,P.dialPage);quantise(ctx,W,mode);return;}
   drawWordmark(ctx,C,cap(98),cap(34),cap(200),'#FF8A3D','#FFB07A');
-  drawText(ctx,'Finnish · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
+  drawText(ctx,'Löyly · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
   drawText(ctx,t,C,cap(238),fitCap(t,cap(330),cap(92)),'#F3F5F7',{align:'center'});
   drawText(ctx,'Round 2 of 3',C,cap(276),cap(18),'#8E98A2',{align:'center'});
@@ -508,7 +543,7 @@ function drawLargePage(ctx,cap,C,page){
     drawText(ctx,'Z4',C,cap(358),cap(20),'#000',{align:'center'});
   }else{
     drawWordmark(ctx,C,cap(132),cap(40),cap(260),'#FF8A3D','#FFB07A');
-    drawText(ctx,'Finnish · 86°',C,cap(186),cap(26),white,{align:'center'});
+    drawText(ctx,'Löyly · 86°',C,cap(186),cap(26),white,{align:'center'});
     drawText(ctx,'Round 2 of 3',C,cap(245),cap(26),white,{align:'center'});
     drawText(ctx,'Next: cold 2:00',C,cap(304),cap(26),grey,{align:'center'});
     drawText(ctx,t,C,cap(358),cap(23),grey,{align:'center'});
@@ -525,36 +560,53 @@ const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color
 const sheetChars=[...'0123456789:%°-+/·','ABCDEFGHIKLMNOPRSTUVWXYZ',...'abcdefghijklmnopqrstuvwxyzäöü'].flatMap(s=>[...s]);
 let skel=false,pixMode='aa';
 function cellCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function drawGlyphCell(cv,ch,label,over){
+/* a glyph's ink in its own units: the pen's half width around strokes (more at flat mitred corners), dots, waves */
+function inkBounds(g){const hw=P.weight*(P.terminals==='round'?0.5:0.75),b=[Infinity,Infinity,-Infinity,-Infinity];
+  const add=(x,y,r)=>{b[0]=Math.min(b[0],x-r);b[1]=Math.min(b[1],y-r);b[2]=Math.max(b[2],x+r);b[3]=Math.max(b[3],y+r);};
+  for(const l of [...g.d,...g.c])for(const [x,y] of l)add(x,y,hw);
+  for(const [x,y,r] of g.dots)add(x,y,r);
+  for(const l of g.waves)for(const [x,y] of l)add(x,y,P.weight*0.3);
+  return b;}
+/* one scale and baseline for every cell: the usual ones, unless some glyph's ink would leave the cell,
+   then the largest that keeps all of it inside */
+function cellFrame(gs,W,H){const pad=4;let top=1,bot=0,wid=0;
+  for(const g of gs){const b=inkBounds(g);top=Math.max(top,b[3]);bot=Math.min(bot,b[1]);wid=Math.max(wid,b[2]-b[0]);}
+  const cap=H*0.58,base=H*0.78;
+  if(base-top*cap>=pad&&base-bot*cap<=H-pad&&wid*cap<=W-2*pad)return {cap,base};
+  const c=Math.min(cap,(H-2*pad)/(top-bot),(W-2*pad)/wid);
+  return {cap:c,base:H/2+(top+bot)/2*c};}
+function drawGlyphCell(cv,ch,fr){
   const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const cap=H*0.58,base=H*0.78,g=(over?over():GLYPHS[ch]()),gw=adv(g)*cap,x0=(W-gw)/2;
+  const {cap,base}=fr,g=GLYPHS[ch](),gw=adv(g)*cap,x0=(W-gw)/2;
   ctx.strokeStyle=tok('--line');ctx.lineWidth=1;
   for(const y of [base,base-cap*P.xheight,base-cap]){ctx.beginPath();ctx.moveTo(4,Math.round(y)+.5);ctx.lineTo(W-4,Math.round(y)+.5);ctx.stroke();}
   const ink=getComputedStyle(document.body).color;
-  if(ch==='u'&&over){/* alternate with steam */ drawText(ctx,'u',W/2,base,cap,ink,{align:'center',skel});}
-  else{ctx.save();ctx.translate(x0,base);ctx.scale(cap,-cap);ctx.translate(P.spacing,0);strokeG(ctx,g,ink,skel);ctx.restore();}
+  ctx.save();ctx.translate(x0,base);ctx.scale(cap,-cap);ctx.translate(P.spacing,0);strokeG(ctx,g,ink,skel);ctx.restore();
 }
 function buildSheet(){
   const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c}"></canvas></div>`).join('');}
-  sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c));
-  const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['u','steam',0],['u','steam',1],['u','steam',2]];
+  const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['ä','steam'],['ö','steam'],['ü','steam']];
   const ae=document.getElementById('alts');
-  if(!ae.childElementCount)ae.innerHTML=alts.map(([c,k,v],i)=>`<div class="cell"><canvas id="a${i}" width="172" height="172" aria-label="${c} ${k} ${v}"></canvas><span>${c} · ${String(v)}</span></div>`).join('');
-  alts.forEach(([c,k,v],i)=>{const keep=P[k],keepMin=P.steamMinPx;P[k]=v;P.steamMinPx=0;drawGlyphCell(document.getElementById('a'+i),c,null,c==='u'?()=>GLYPHS.u():null);P[k]=keep;P.steamMinPx=keepMin;});
+  /* ä ö ü (no value): drawn in the current settings, so the waves the Steam controls set are shown */
+  if(!ae.childElementCount)ae.innerHTML=alts.map(([c,k,v],i)=>`<div class="cell"><canvas id="a${i}" width="172" height="172" aria-label="${c} ${k} ${v??''}"></canvas><span>${c}${v==null?'':' · '+String(v)}</span></div>`).join('');
+  const alt=([,k,v],fn)=>v==null?fn():withP({[k]:v},fn);
+  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);
+  sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c,fr));
+  alts.forEach((a,i)=>alt(a,()=>drawGlyphCell(document.getElementById('a'+i),a[0],fr)));
 }
 const BLURS=[['none',0],['light',0.5],['medium',1],['heavy',1.5],['very heavy',2]];
 const FACES=[['Sauuna',null],['Atkinson Hyperlegible','"Atkinson Hyperlegible", sans-serif'],['B612 Mono','"B612 Mono", monospace']];
 function buildLadder(){
   const t=document.getElementById('ladder');
-  if(!t.rows.length){t.innerHTML=`<tr><th></th>${BLURS.map(([n])=>`<th>${n}</th>`).join('')}</tr>`+FACES.map((f,r)=>`<tr><th scope="row">${f[0]}</th>${BLURS.map(([,b],c)=>`<td><canvas id="l${r}_${c}" width="460" height="124" style="filter:blur(${b}px)"></canvas></td>`).join('')}</tr>`).join('');}
-  const capPx=40,l1='Il1 O0 5S 6b',l2='8B 3 rn m cl d';
+  if(!t.rows.length){t.innerHTML=`<tr><th></th>${BLURS.map(([n])=>`<th>${n}</th>`).join('')}</tr>`+FACES.map((f,r)=>`<tr><th scope="row">${f[0]}</th>${BLURS.map(([,b],c)=>`<td><canvas id="l${r}_${c}" width="460" height="178" style="filter:blur(${b}px)"></canvas></td>`).join('')}</tr>`).join('');}
+  const capPx=40,l1='Il1 O0 5S 6b',l2='8B 3 rn m cl d',l3='uü oö aä';
   FACES.forEach(([name,css],r)=>BLURS.forEach((b,c)=>{const cv=document.getElementById(`l${r}_${c}`),ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
-    if(!css){drawText(ctx,l1,10,56,capPx,'#F3F5F7',{steam:false});drawText(ctx,l2,10,110,capPx,'#F3F5F7',{steam:false});return;}
+    if(!css){drawText(ctx,l1,10,56,capPx,'#F3F5F7');drawText(ctx,l2,10,110,capPx,'#F3F5F7');drawText(ctx,l3,10,164,capPx,'#F3F5F7');return;}
     ctx.fillStyle='#F3F5F7';ctx.font=`100px ${css}`;const capr=(ctx.measureText('H').actualBoundingBoxAscent||70)/100;ctx.font=`${capPx/capr}px ${css}`;
-    ctx.fillText(l1,10,56);ctx.fillText(l2,10,110);}));
+    ctx.fillText(l1,10,56);ctx.fillText(l2,10,110);ctx.fillText(l3,10,164);}));
 }
 function buildPix(){
-  const rows=[['12:47',60],['148  86°',36],['sauuna',36],['12:47 · 148',22],['sauuna löyly',16],['SAUNA  COLD  REST',12]];
+  const rows=[['12:47',60],['148  86°',36],['sauuna',36],['12:47 · 148',22],['Aufgüsse · kylmä · löyly',22],['sauuna löyly',16],['SAUNA  COLD  REST',12]];
   const Wpx=300,Hpx=rows.reduce((a,[,c])=>a+c*1.55+8,8),S=3,off=cellCanvas(Wpx,Math.ceil(Hpx)),o=off.getContext('2d');
   o.fillStyle='#000';o.fillRect(0,0,Wpx,off.height);let y=8;
   for(const [s,c] of rows){y+=c*1.25;drawText(o,s,8,y,fitCap(s,Wpx-16,c),'#F3F5F7');y+=c*0.3+8;}
@@ -584,7 +636,7 @@ function strokeSteam(ctx,lines,w){
     for(let k=0;k<l.length-1;k++){ctx.lineWidth=w*(1-0.65*k/(l.length-1));ctx.beginPath();ctx.moveTo(...l[k]);ctx.lineTo(...l[k+1]);ctx.stroke();}}}
 function drawLogo(ctx,W,H,col,steamCol,word='sauuna'){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const tall=P.xheight*(1+P.logoRise)+P.logoSteamGap+P.weight+P.steamHeight*1.15+0.1;
+  const tall=P.xheight*(1+P.logoRise)+P.logoSteamGap+P.weight+P.logoSteamHeight+0.1;
   drawWordmark(ctx,W/2,H*0.9-P.logoRise*P.xheight*H*0.7/tall,H*0.78/tall,W*0.92,col,steamCol,word);
 }
 /* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW */
@@ -595,15 +647,16 @@ function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
   const pull=i0>=0?P.logoOverlap*(gs[i0].cupW+2*P.spacing):0;
   const total=gs.reduce((a,g)=>a+adv(g),0)-pull,sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
   const dyOf=i=>i===i0?P.logoRise*P.xheight:i===i0+1?-P.logoRise*P.xheight:0;
-  const y0=P.xheight+P.logoSteamGap+P.weight,h=P.steamHeight*1.15,amp=P.steamAmp*1.3,sw=P.weight*P.logoSteamWeight;
+  const y0=P.xheight+P.logoSteamGap+P.weight,h=P.logoSteamHeight,amp=P.logoSteamAmp,sw=P.weight*P.logoSteamWeight;
   ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
   const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.spacing);x+=adv(g);});
   gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));strokeG(ctx,g,col);ctx.restore();});
-  if(i0>=0&&P.steam>0){ctx.strokeStyle=steamCol;ctx.lineCap='round';
+  /* the logo's own waves (logoWaves), not the umlauts': shared over both u's, one more than per u, at least two */
+  if(i0>=0&&P.logoWaves>0){ctx.strokeStyle=steamCol;ctx.lineCap='round';
     const ca=xs[i0]+gs[i0].cx,cb=xs[i0+1]+gs[i0+1].cx,top=Math.max(dyOf(i0),dyOf(i0+1));
     const waves=P.logoSteam==='shared'
-      ?steamPaths((ca+cb)/2,0,Math.max(2,P.steam+1),h,amp,P.steamCycles,Math.max(gs[i0].cupW*0.5,Math.abs(cb-ca)/2))
-      :[i0,i0+1].flatMap(i=>steamPaths(xs[i]+gs[i].cx,0,P.steam,h,amp,P.steamCycles,gs[i].cupW*0.42));
+      ?steamPaths((ca+cb)/2,0,Math.max(2,P.logoWaves+1),h,amp,P.logoSteamCycles,Math.max(gs[i0].cupW*0.5,Math.abs(cb-ca)/2))
+      :[i0,i0+1].flatMap(i=>steamPaths(xs[i]+gs[i].cx,0,P.logoWaves,h,amp,P.logoSteamCycles,gs[i].cupW*0.42));
     /* aligned: every wave at the height of the higher u; attached: each at its own u's height */
     for(const w of waves){const x0=w[0][0],dy=P.logoSteamLevel==='aligned'?top:Math.abs(x0-ca)<=Math.abs(x0-cb)?dyOf(i0):dyOf(i0+1);
       strokeSteam(ctx,[w.map(([x,y])=>[x,y+y0+dy])],sw);}}
@@ -611,7 +664,7 @@ function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
 }
 function drawIcon(cv,look){const ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,W);
   const tmp=cellCanvas(W*4,W*4),t=tmp.getContext('2d');
-  withP({...look,steam:1},()=>drawLogo(t,W*4,W*4,'#FF8A3D','#FF8A3D','uu'));
+  withP({...look,logoWaves:1},()=>drawLogo(t,W*4,W*4,'#FF8A3D','#FF8A3D','uu'));
   ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);}
 function buildLogos(){
   const el=document.getElementById('logos');
@@ -698,7 +751,7 @@ async function offer(name,data,mime){
   const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 document.getElementById('dlSvg').addEventListener('click',()=>offer('sauuna-logo.svg',logoSVG(),'image/svg+xml'));
 document.getElementById('dlPng').addEventListener('click',async()=>{const u=await logoPNG(),b=await (await fetch(u)).blob();offer('sauuna-logo.png',b,'image/png');});
-window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...o,...viewOf(P)};syncControls();schedule();}};
+window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...loaded(o),...viewOf(P)};syncControls();schedule();}};
 
 /* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
 let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet'||v==='logo')lview=v;}catch(e){}
@@ -719,6 +772,8 @@ function redraw(){raf=0;
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(redraw);};
 
 buildControls();syncControls();
+/* steamMinPx is retired (design.md §5): kept so saved takes load, shown dimmed, changes nothing */
+{const r=document.getElementById('steamMinPx');r.disabled=true;r.closest('.ctl').classList.add('retired');}
 
 document.getElementById('groups').addEventListener('input',e=>{
   const t=e.target;if(!t.id&&!t.name)return;
@@ -727,7 +782,7 @@ document.getElementById('groups').addEventListener('input',e=>{
   save();schedule();});
 document.getElementById('groups').addEventListener('click',e=>{const b=e.target.closest('[data-waistall]');if(b)setAllWaists(b.dataset.waistall);});
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
-  P={...PROPOSAL,...PRESETS[b.dataset.preset],...viewOf(P)};
+  P={...PROPOSAL,...loaded(PRESETS[b.dataset.preset]),...viewOf(P)};
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
 document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
 document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
@@ -746,7 +801,7 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
 redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});
-hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...d};syncControls();schedule();}});
+hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...loaded(d)};syncControls();schedule();}});
 }
 </script>
 </body>
