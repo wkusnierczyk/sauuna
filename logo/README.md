@@ -11,6 +11,7 @@ under neither the SIL Open Font License nor the MIT licence.
 | `sauuna-logo.png` | the same, 2048 px wide, rasterised from the SVG |
 | `sauuna-logo-on-dark.svg` | the wordmark for dark backgrounds, ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme `--ink` and `--heat`), transparent background |
 | `sauuna-logo-on-dark.png` | the same, 2048 px wide, rasterised from the SVG |
+| `../site/img/sauuna-logo.svg` | the product page's: the same paths, its colours following the page's light or dark scheme (`sauuna-logo.svg`'s and `sauuna-logo-on-dark.svg`'s), drawn by `tools/specimen.mjs` (`make site`), which fails if the lab's export no longer equals the two files here |
 
 Drawn by the glyph lab (`design/mocks/glyphs.html`) from Take A (`design/takes/take-a.json`): load the take,
 switch the left panel to Logo, and use Download SVG or PNG. To redraw it after a change to the lab, do the
