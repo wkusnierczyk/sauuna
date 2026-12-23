@@ -87,7 +87,14 @@ distributions install them themselves), then:
   show `design/takes/take-a.json`. Under every preset, and three settings made through the controls (a
   short strong taper, flat terminals, marks at Own and Follow), the punctuation off the baseline sits
   where §12.1 says: positions in the skeletons to 1e-9 of the cap height, the hanging marks' ink as
-  drawn to a pixel at 2000 px a cap height (both read through `window.sauunaGeometry`, read-only). It
+  drawn to a pixel at 2000 px a cap height (both read through `window.sauunaGeometry`, read-only). Under
+  every preset and one more setting (Take A at another weight, x-height, squareness and waist), the
+  families of shared heights hold to 1e-9 in the skeletons (#26, `design.md` §4 and §7): `a`'s bowl top
+  and `e`'s bar on the `s`'s middle; the ink of the rounds and arches exactly on the baseline and the
+  x-height (no overshoot); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
+  8's waist; `P`'s and `R`'s bowls as tall as `B`'s lower bowl; the comma's ink at the parentheses'
+  depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dots of `i j`
+  centred between the x-height and the ascender. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

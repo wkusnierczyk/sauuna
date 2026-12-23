@@ -5,7 +5,9 @@
 // it loads the Take A preset, the settings the font is exported from, and checks the glyph sheet again, so
 // a glyph that only Take A draws (the curved 7, say) cannot break unseen. Last, under every preset and three
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
-// numerically, from the lab's skeletons and its drawn ink.
+// numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
+// families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
+// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the i j dots.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
@@ -278,6 +280,128 @@ try {
       }
     }
     report.push(`punctuation off the baseline: ${rules} rules checked in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')})`);
+  })();
+  // The families of shared heights (#26, design.md §4 and §7, Waists), from the skeletons (window.sauunaGeometry),
+  // to EPS, under every preset and one setting made through the controls far from them all. Each rule compares
+  // stroke centre lines (all strokes are one weight, so their ink lines up too), except the lines, which compare ink:
+  // - lowercase middles: the bar closing a's bowl (its top) and e's bar on the centre line of the s's middle (where
+  //   its two bowls meet, on its vertical centre line);
+  // - rounds on the baseline and the x-height, no overshoot: the ink of o c e s a d b p q g, of the bowls of u y and
+  //   of the arches of n m h r ends exactly at 0 and at the x-height (a closed or round stroke's ink is half a
+  //   weight past its skeleton);
+  // - capital middles: B's waist, the bars of E F G H, K's junction, M's vertex, S's waist, X's crossing and Y's fork
+  //   on the 8's waist;
+  // - figures: the 2's hook (its ellipse's lowest point: the hook's right side is at its centre), the 3's middle,
+  //   the tops of the bowls of 5 and 6, and - – + · on the 8's waist;
+  // - P's and R's bowls exactly as tall as B's lower bowl;
+  // - the comma's ink ends at the parentheses' depth (round or flat ends: the presets have no taper);
+  // - the arches of n h m r and the bowls of u y spring from their stems at one height;
+  // - the dots of i and j centred between the x-height and the ascender.
+  await (async () => {
+    const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
+    if (!(await page.evaluate(() => typeof window.sauunaGeometry?.metrics === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.metrics');
+    const slider = (id, v) => page.evaluate(([id, v]) => {
+      const el = document.getElementById(id);
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, [id, v]);
+    const preset = (name) => page.locator(`#presets button[data-preset="${name}"]`).click({ timeout: CLICK_MS });
+    const settings = [
+      ...presets.map((name) => [name, () => preset(name)]),
+      [`${TAKE} at weight 0.2, x-height 0.6, squareness 2.5, waist 0.5`, async () => {
+        await preset(TAKE);
+        for (const [id, v] of [['weight', 0.2], ['xheight', 0.6], ['squareness', 2.5], ['waist', 0.5]]) await slider(id, v);
+      }],
+    ];
+    let rules = 0;
+    for (const [name, apply] of settings) {
+      try {
+        await apply();
+      } catch (e) {
+        problems.push(`could not set "${name}": ${firstLine(e)}`);
+        continue;
+      }
+      const out = await page.evaluate(() => {
+        const G = window.sauunaGeometry, pen = G.pen(), w = pen.weight, { xheight: X, ascender: ASC } = G.metrics();
+        const g = (ch) => G.glyph(ch), ys = (l) => l.map((p) => p[1]), lo = (l) => Math.min(...ys(l)), hi = (l) => Math.max(...ys(l));
+        const last = (l) => l[l.length - 1];
+        const res = [], at = (family, rule, got, want) => res.push({ family, rule, got, want });
+        // where a path crosses its glyph's vertical centre line, between its top and bottom: the middle of s and S
+        const middle = (ch) => {
+          const gl = g(ch), l = gl.d[0], c = gl.w / 2, top = hi(l), bot = lo(l);
+          const m = l.filter((p) => Math.abs(p[0] - c) < 1e-9 && p[1] < top - 1e-9 && p[1] > bot + 1e-9).map((p) => p[1]);
+          return m.length ? m.reduce((a, b) => a + b) / m.length : NaN;
+        };
+        // the ink below a stroke's lower end, as strokeG draws it: a round cap half a weight, a butt its corner
+        const inkBelow = (l) => {
+          const [a, b] = l[0][1] <= last(l)[1] ? [l[0], l[1]] : [last(l), l[l.length - 2]];
+          if (pen.terminals === 'round' || pen.taper > 0) return a[1] - (pen.taper > 0 && pen.taperAt !== 'top' ? 1 - pen.taper : 1) * w / 2;
+          return a[1] - w / 2 * Math.abs(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+        };
+
+        // lowercase middles
+        const ms = middle('s'), e = g('e').d[0];
+        at('lowercase middles', "a's bowl top on the s's middle", hi(g('a').c[0]), ms);
+        at('lowercase middles', "e's bar (left end) on the s's middle", e[0][1], ms);
+        at('lowercase middles', "e's bar (right end) on the s's middle", e[1][1], ms);
+        // the baseline and the x-height, no overshoot
+        const rounds = { o: [g('o').c[0]], c: [g('c').d[0]], e: [e], s: [g('s').d[0]], d: [g('d').c[0]], b: [g('b').c[0]], p: [g('p').c[0]], q: [g('q').c[0]], g: [g('g').c[0]] };
+        for (const [ch, [l]] of Object.entries(rounds)) {
+          at('rounds on the baseline', `${ch}'s ink bottom`, lo(l) - w / 2, 0);
+          at('rounds at the x-height', `${ch}'s ink top`, hi(l) + w / 2, X);
+        }
+        const a = g('a');
+        at('rounds on the baseline', "a's bowl ink bottom", lo(a.c[0]) - w / 2, 0);
+        at('rounds at the x-height', "a's shoulder ink top", hi(a.d[0]) + w / 2, X);
+        for (const ch of 'uy') at('rounds on the baseline', `${ch}'s bowl ink bottom`, lo(g(ch).d[0]) - w / 2, 0);
+        for (const [ch, ls] of [['n', g('n').d.slice(1)], ['h', g('h').d.slice(1, 2)], ['m', g('m').d.slice(1)], ['r', g('r').d.slice(1)]])
+          for (const l of ls) at('rounds at the x-height', `${ch}'s arch ink top`, hi(l) + w / 2, X);
+        // capital middles, on the 8's waist
+        const waist = lo(g('8').c[0]);
+        at('figures on the waist', "8's lower bowl top (the waist)", hi(g('8').c[1]), waist);
+        const B = g('B');
+        const caps = [['B', 'waist', B.d[1][0][1]], ['E', 'middle bar', g('E').d[1][0][1]], ['F', 'bar', g('F').d[1][0][1]], ['G', 'bar', g('G').d[1][0][1]],
+          ['H', 'crossbar', g('H').d[2][0][1]], ['K', 'junction', last(g('K').d[1])[1]], ['M', 'vertex', g('M').d[0][2][1]], ['S', 'waist', middle('S')],
+          ['X', 'crossing', g('X').d[0][1][1]], ['Y', 'fork', g('Y').d[0][1][1]]];
+        for (const [ch, what, y] of caps) at('capital middles', `${ch}'s ${what} on the 8's waist`, y, waist);
+        for (const [ch, l] of [['E', g('E').d[1]], ['H', g('H').d[2]]]) at('capital middles', `${ch}'s bar level`, l[1][1], l[0][1]);
+        // figures, on the 8's waist
+        const two = g('2').d[0].slice(0, -2), right = two.reduce((p, q) => (q[0] > p[0] ? q : p));
+        at('figures on the waist', "2's hook bottom (its ellipse's)", 2 * right[1] - hi(two), waist);
+        at('figures on the waist', "3's middle", g('3').d[1][0][1], waist);
+        at('figures on the waist', "5's bowl top", hi(g('5').d[0].slice(2)), waist);
+        at('figures on the waist', "6's bowl top", hi(g('6').c[0]), waist);
+        for (const ch of '-–') at('figures on the waist', `${ch} on the waist`, g(ch).d[0][0][1], waist);
+        at('figures on the waist', '+ bar on the waist', g('+').d[0][0][1], waist);
+        at('figures on the waist', '· on the waist', g('·').dots[0][1], waist);
+        // P and R: their bowls as tall as B's lower bowl
+        const lower = hi(B.d[1]) - lo(B.d[1]);
+        for (const ch of 'PR') { const l = g(ch).d[0]; at('P R bowls', `${ch}'s bowl as tall as B's lower bowl`, hi(l) - last(l)[1], lower); }
+        // the comma at the parentheses' depth
+        const paren = inkBelow(g('(').d[0]);
+        at('comma depth', "the comma's ink bottom at the parentheses'", inkBelow(g(',').d[0]), paren);
+        at('comma depth', "the semicolon's ink bottom at the parentheses'", inkBelow(g(';').d[0]), paren);
+        if (pen.terminals === 'round' && pen.taper === 0) at('comma depth', "the parentheses' ink bottom at -0.16", paren, -0.16);
+        // arches and bowls spring at one height
+        const spring = g('n').d[1][0][1];
+        for (const [ch, y] of [['h', g('h').d[1][0][1]], ['m', g('m').d[1][0][1]], ['m (second arch)', g('m').d[2][0][1]], ['r', g('r').d[1][0][1]], ['u', g('u').d[0][1][1]], ['y', g('y').d[0][1][1]]])
+          at('springs', `${ch} springs at n's height`, y, spring);
+        // and each arch or bowl springs at one height on both sides: its arc's ends at 180° and at 0° (or 360°)
+        for (const [ch, l, k] of [['n', g('n').d[1], -2], ['h', g('h').d[1], -2], ['m', g('m').d[1], -2], ['m (second arch)', g('m').d[2], -2], ['u', g('u').d[0], -1], ['y', g('y').d[0], -1]])
+          at('springs', `${ch} springs at one height on both sides`, l[l.length + k][1], l[k === -2 ? 0 : 1][1]);
+        // the dots of i and j
+        for (const ch of 'ij') at('i j dots', `${ch}'s dot centred between the x-height and the ascender`, g(ch).dots[0][1], (X + ASC) / 2);
+        return res;
+      });
+      const fams = new Set();
+      for (const { family, rule, got, want } of out) {
+        rules++;
+        fams.add(family);
+        if (!(Math.abs(got - want) <= EPS)) problems.push(`in ${name}, ${family}: ${rule}: ${got} against ${want}`);
+      }
+      if (name === TAKE) report.push(`family rules: ${fams.size} families (${[...fams].join(', ')})`);
+    }
+    report.push(`family rules: ${rules} rules checked in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')})`);
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {
