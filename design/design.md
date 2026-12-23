@@ -2,7 +2,7 @@
 
 Status: Draft  
 Version: 0.3  
-Date: 2026-12-20  
+Date: 2026-12-23  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
