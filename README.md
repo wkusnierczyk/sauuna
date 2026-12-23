@@ -68,7 +68,9 @@ system libraries Chromium needs (with sudo); on other distributions, install the
 
 ```sh
 make setup   # once: npm ci and Playwright's headless Chromium
-make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far
+make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
+             # and that the product page's pictures in site/ are what the lab draws now
+make site    # redraw the product page's pictures from the lab, after a change to the shapes
 ```
 
 Planned for 0.1.0, not there yet:
@@ -86,10 +88,11 @@ Planned for 0.1.0, not there yet:
 |:--|:--|
 | [`design/`](design/) | the design ([`design.md`](design/design.md), authoritative on the font), the glyph lab (`mocks/glyphs.html`) and its saved takes (`takes/`) |
 | [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its drawing code moves here from the lab ([#21](https://github.com/wkusnierczyk/sauuna/issues/21)) |
-| [`tools/`](tools/) | scripts the build runs: the lab check now, the generator later |
+| [`tools/`](tools/) | scripts the build runs: the lab check and the product page's pictures (`specimen.mjs`) now, the generator later |
+| [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab (`make site`) |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
-| `.github/workflows/` | CI: `make check` on every pull request |
-| `Makefile`, `package.json` | the build: `make setup`, `make check` |
+| `.github/workflows/` | CI: `make check` on every pull request; the product page's deployment |
+| `Makefile`, `package.json` | the build: `make setup`, `make check`, `make site` |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |
 | `CLAUDE.md` | instructions for the AI assistant that works on this repository |
 
@@ -104,8 +107,13 @@ Copyright 2026 Wacław Kuśnierczyk.
   paid ones included, change them and redistribute them, but not sell them by themselves; a changed
   version must take another name. [`FONTLOG.txt`](FONTLOG.txt) tells what the font is and what changed.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and
-  **everything else** (`site/`, this README, `CLAUDE.md`, ...) are under the MIT licence:
+  **everything else** (the rest of `site/`, this README, `CLAUDE.md`, ...) are under the MIT licence:
   [`LICENSE`](LICENSE).
 - **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and
   settings, which move from the lab into `logo/` in
   [#21](https://github.com/wkusnierczyk/sauuna/issues/21): all rights reserved, under neither licence.
+- **Under `site/`**, the product page: `site/specimen/`, drawn from `design/` by `tools/specimen.mjs`,
+  under the OFL; `site/fonts/`, Atkinson Hyperlegible, Copyright 2020 Braille Institute of America,
+  Inc., under its own OFL ([`site/fonts/AtkinsonHyperlegible-OFL.txt`](site/fonts/AtkinsonHyperlegible-OFL.txt));
+  the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the
+  rest of `site/` under MIT.
