@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sauuna</title>
+<meta name="description" content="Sauuna, an open typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance. Free under the SIL Open Font License.">
+<meta name="theme-color" content="#f5f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13110f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://wkusnierczyk.github.io/sauuna/">
+<!-- The favicon: the launcher icon the glyph lab draws (drawIcon), at 32 and 180 px, by tools/specimen.mjs -->
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/favicon-180.png">
+<!-- The link preview (chat apps, social sites): the logo and a line set in Sauuna, drawn by the glyph lab in Take A at 1200 x 630, by tools/specimen.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sauuna">
+<meta property="og:title" content="Sauuna">
+<meta property="og:description" content="Sauuna, an open typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance. Free under the SIL Open Font License.">
+<meta property="og:url" content="https://wkusnierczyk.github.io/sauuna/">
+<meta property="og:image" content="https://wkusnierczyk.github.io/sauuna/img/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Sauuna logo, the word sauuna with steam over its two u's, above two lines set in Sauuna: A typeface for reading a watch in the sauna; löyly · 86° · 12:47">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="The Sauuna logo, the word sauuna with steam over its two u's, above two lines set in Sauuna: A typeface for reading a watch in the sauna; löyly · 86° · 12:47">
+<style>
+/* Atkinson Hyperlegible, by the Braille Institute, for the running text: the whole fonts, converted from
+   google/fonts' TTFs to WOFF2 unchanged; SIL Open Font License 1.1, fonts/AtkinsonHyperlegible-OFL.txt. */
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
+
+/* The glyph lab's palette (design/mocks/glyphs.html): ink, heat and the warm grounds, light and dark.
+   --heat is the lab's, for marks and large text; --accent is the heat darkened for small text in light
+   mode, 4.96:1 on --bg, where the lab's heat gives 3.77:1. */
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3f0;
+  --surface: #ffffff;
+  --line: #e2dcd4;
+  --ink: #1e1a16;
+  --ink-muted: #6b6259;
+  --heat: #d2541a;
+  --accent: #b4460f;
+  --focus: #b4460f;
+  --screen: #000000;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --wrap: 1080px;
+  --gutter: 16px;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13110f;
+    --surface: #1d1a17;
+    --line: #35302a;
+    --ink: #efe9e2;
+    --ink-muted: #a79d92;
+    --heat: #f2803f;
+    --accent: #f2803f;
+    --focus: #f2803f;
+  }
+}
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--sans);
+  overflow-x: hidden;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--gutter); top: 8px; z-index: 10; background: var(--bg); padding: 6px 10px; }
+
+/* ---- Hero: the logo, still; nothing on the page moves ---- */
+.hero { border-bottom: 1px solid var(--line); }
+.hero-inner {
+  padding-block: 56px 72px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+}
+.eyebrow { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; width: min(100%, 520px); }
+h1 img { width: 100%; }
+.lede { max-width: 34em; font-size: 19px; margin: 0; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  min-height: 44px; padding: 10px 18px;
+  border-radius: 999px; border: 1px solid var(--line);
+  font: 700 16px/1.4 var(--sans); text-decoration: none; color: var(--ink);
+  background: var(--surface);
+}
+.btn small { font-weight: 400; font-size: 14px; color: var(--ink-muted); }
+.btn-ghost:hover { border-color: var(--heat); }
+/* Download: plain text, not a button, until the release has a bundle to fetch (#8's second part) */
+.soon { margin: 0; padding: 10px 4px; font-weight: 700; }
+.soon span { font-weight: 400; color: var(--ink-muted); }
+
+/* ---- Navigation ---- */
+nav.toc {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+nav.toc ul {
+  list-style: none; margin: 0 auto; padding: 0 var(--gutter);
+  max-width: var(--wrap);
+  display: flex; gap: 4px 20px; flex-wrap: wrap;
+  font: 700 15px/1 var(--sans);
+}
+nav.toc a { display: inline-block; padding: 14px 0; color: var(--ink); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---- Sections ---- */
+section { padding: 72px 0; }
+section + section { border-top: 1px solid var(--line); }
+h2 { font: 700 clamp(26px, 4.4vw, 38px)/1.15 var(--sans); margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.section-lede { color: var(--ink-muted); max-width: 40em; margin: 0 0 36px; }
+
+/* Specimen: each picture at its own size (one CSS px per px drawn), smaller only on a narrow screen */
+.specimen { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.spec {
+  margin: 0; padding: 24px 22px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.spec figcaption { font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+.spec figcaption b { color: var(--ink); }
+.spec.watch { display: grid; gap: 22px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .spec.watch { grid-template-columns: auto minmax(0, 1fr); } }
+.watch img { width: 416px; border-radius: 50%; box-shadow: 0 0 0 8px #2a2622, 0 0 0 10px #4a443d; margin: 10px; max-width: calc(100% - 20px); }
+
+/* Legibility: short points */
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; } }
+.points li { padding-left: 16px; border-left: 3px solid var(--heat); }
+.points b { display: block; font-size: 18px; }
+.points span { color: var(--ink-muted); }
+
+/* Download */
+.download p { max-width: 40em; }
+code { font-size: .92em; }
+.download .cta { margin: 26px 0 0; }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 0 40px;
+  font-size: 15px; line-height: 1.6;
+  color: var(--ink-muted);
+}
+footer .wrap { display: flex; flex-direction: column; gap: 6px; }
+footer p { margin: 0; }
+footer a { color: var(--ink-muted); }
+footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">An open typeface</p>
+    <h1><img src="img/sauuna-logo.svg" width="733" height="347" alt="Sauuna"></h1>
+    <p class="lede">A typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance. The two u's of its name are cups with steam rising from them.</p>
+    <div class="cta">
+      <p class="soon">Download <span>with release 0.1.0</span></p>
+      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="On this page">
+  <ul>
+    <li><a href="#specimen">Specimen</a></li>
+    <li><a href="#legible">Legibility</a></li>
+    <li><a href="#download">Download</a></li>
+    <li><a href="https://github.com/wkusnierczyk/sauuna">Source</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<section id="specimen" aria-labelledby="specimen-h">
+  <div class="wrap">
+    <p class="kicker">Specimen</p>
+    <h2 id="specimen-h">Set in Sauuna</h2>
+    <p class="section-lede">Drawn by the glyph lab, the parametric drawing the font is generated from, in the settings of the first release (Take A).</p>
+    <div class="specimen">
+      <figure class="spec">
+        <img src="specimen/capitals.svg" width="556" height="159" alt="The capitals in Sauuna: A B C D E F G H I K L M, then N O P R S T U V W X Y Z">
+        <figcaption><b>Capitals.</b> For labels: SAUNA, COLD, REST.<span class="missing" data-specimen="capitals"> Not drawn yet: J Q.</span></figcaption>
+      </figure>
+      <figure class="spec">
+        <img src="specimen/lowercase.svg" width="501" height="177" alt="The lowercase in Sauuna: a b c d e f g h i j k l m, then n o p q r s t u v w x y z">
+        <figcaption><b>Lowercase.</b> A tall x-height: bigger shapes in the same line.<span class="missing" data-specimen="lowercase"></span></figcaption>
+      </figure>
+      <figure class="spec">
+        <img src="specimen/figures.svg" width="426" height="161" alt="The figures and marks in Sauuna: 0 1 2 3 4 5 6 7 8 9, then colon, middle dot, hyphen, plus, slash, percent, degree">
+        <figcaption><b>Figures and marks.</b> Every figure one width, so a ticking timer never shifts. No decoration on the figures.<span class="missing" data-specimen="figures"> Not drawn yet: full stop, comma, semicolon, exclamation mark, question mark, apostrophe, quotation mark, opening parenthesis, closing parenthesis, prime, multiplication sign, ellipsis, en dash.</span></figcaption>
+      </figure>
+      <figure class="spec">
+        <img src="specimen/waves.svg" width="458" height="303" alt="The heat waves on ä ö ü in Sauuna: ä ö ü, then löyly">
+        <figcaption><b>Heat waves on ä ö ü.</b> Two short waves where the dots would be: small, they read as a diaeresis; large, as steam. The plain u stays plain.<span class="missing" data-specimen="waves"></span></figcaption>
+      </figure>
+      <figure class="spec watch">
+        <img src="specimen/watch.svg" width="416" height="416" alt="A running screen of the sauna app, as on a 416 px watch, set in Sauuna: SAUNA, then Löyly · 86°, then 12:47, then Round 2 of 3, then 148, then Next: cold 2:00">
+        <figcaption><b>At watch sizes, on black.</b> A running screen of the sauna app as on a 416&nbsp;px AMOLED watch, one CSS pixel to a watch pixel where the screen allows: the timer at a 92&nbsp;px cap height, the labels at 16 to 18&nbsp;px.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="legible" aria-labelledby="legible-h">
+  <div class="wrap">
+    <p class="kicker">Legibility</p>
+    <h2 id="legible-h">Made to be read through fog</h2>
+    <p class="section-lede">Blur, fog and small pixels close gaps and erase thin parts first. Every choice answers to that.</p>
+    <ul class="points">
+      <li><b>A tall x-height</b><span>The lowercase stands tall beside the capitals: the largest single gain at small sizes.</span></li>
+      <li><b>Open apertures</b><span>Wide openings in c e s a and 2 3 5 6 9. An open e stays an e when the screen fogs up.</span></li>
+      <li><b>Even strokes</b><span>One round pen, the same width everywhere: no thin parts for blur to take.</span></li>
+      <li><b>Distinct look-alikes</b><span>I l 1, O 0, 5 S, 6 b and 8 B kept apart; 1 has a flag, 4 is open, 0 is narrower than O.</span></li>
+      <li><b>Tabular figures</b><span>All figures one width, so the seconds tick without the time shifting.</span></li>
+      <li><b>Soft, squarish rounds</b><span>Superelliptic curves and round terminals sit on the pixel grid and stay crisp.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="download" class="download" aria-labelledby="download-h">
+  <div class="wrap">
+    <p class="kicker">Download</p>
+    <h2 id="download-h">Free, under the Open Font License</h2>
+    <p>Sauuna is free under the SIL Open Font License 1.1, with Sauuna as a Reserved Font Name: use it, embed it in apps, paid ones included, change it and share it; a changed version takes another name.</p>
+    <!-- Rewritten by #8's second part, at the release, with the Download link. -->
+    <p>The first release, 0.1.0, brings <code>Sauuna-Regular.ttf</code> for apps and watch pipelines and <code>Sauuna-Regular.woff2</code> for the web, in one zip with the licence and a specimen.</p>
+    <div class="cta">
+      <p class="soon">Download <span>with release 0.1.0</span></p>
+      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">Licence <small>OFL 1.1</small></a>
+      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/wkusnierczyk/sauuna">wkusnierczyk/sauuna</a> on GitHub. Made first for the sauna watch app, <a href="https://github.com/wkusnierczyk/garmin-sauna-app">garmin-sauna-app</a>.</p>
+    <p>Copyright 2026 Wacław Kuśnierczyk. The font and the specimen: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">SIL Open Font License 1.1</a>. This page: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/LICENSE">MIT License</a>. The logo: all rights reserved.</p>
+    <p>Text set in <a href="fonts/AtkinsonHyperlegible-OFL.txt">Atkinson Hyperlegible</a>, by the Braille Institute, under the SIL Open Font License 1.1.</p>
+  </div>
+</footer>
+</body>
+</html>

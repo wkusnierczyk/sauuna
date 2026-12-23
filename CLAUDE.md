@@ -26,10 +26,12 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 - Licences, in three parts (`design.md` §10): the fonts, the text files that ship with them (`OFL.txt`,
   `FONTLOG.txt`, `bundle/`), their sources (`design/`: the lab, the takes) and anything generated from
   them (such as `build/skeletons.json`) under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
-  code, wherever it lives (`tools/`, the generator, `Makefile`, workflows), and everything else (`site/`,
-  `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears (`logo/`, the
-  product page), and its drawing code and settings, which move from the lab into `logo/` in #21: all
-  rights reserved.
+  code, wherever it lives (`tools/`, the generator, `Makefile`, workflows), and everything else (the rest
+  of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
+  (`logo/`, the product page), and its drawing code and settings, which move from the lab into `logo/` in
+  #21: all rights reserved. Under `site/`: `site/specimen/`, drawn from `design/`, under the OFL;
+  `site/fonts/`, Atkinson Hyperlegible, © Braille Institute, under its own OFL (its licence file beside
+  it); the logo's files in `site/img/` all rights reserved; the rest MIT.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
   repository goes public at 0.1.0.
 - Design document headings stay valid anchors: no em or en dashes, slashes or colons. Keep the two
@@ -76,20 +78,42 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` o
 Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: for now only the lab check (#17), `tools/check-lab.mjs`: `design/mocks/glyphs.html`
-  opens from disk in headless Chromium with no page error, console error or failed request; its glyph
-  sheet holds the 0.1.0 character set of `design.md` §12.1, in that order; every cell of the sheet and
-  of its alternates has ink (the space's cell, a bracket for its width); and so does every cell of
-  the sheet again after the Take A preset is loaded (the settings the font is exported from), once the
-  sheet has changed and settled and the sliders show `design/takes/take-a.json`. Under every preset, and three
-  settings made through the controls (a short strong taper, flat terminals, marks at Own and Follow),
-  the punctuation off the baseline sits where §12.1 says: positions in the skeletons to 1e-9 of the
-  cap height, the hanging marks' ink as drawn to a pixel at 2000 px a cap height (both read through
-  `window.sauunaGeometry`, read-only). It needs
-  no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
+- `make check`: for now the lab check (#17) and the site check (#8). The lab check,
+  `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
+  error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
+  §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
+  bracket for its width); and so does every cell of the sheet again after the Take A preset is loaded
+  (the settings the font is exported from), once the sheet has changed and settled and the sliders
+  show `design/takes/take-a.json`. Under every preset, and three settings made through the controls (a
+  short strong taper, flat terminals, marks at Own and Follow), the punctuation off the baseline sits
+  where §12.1 says: positions in the skeletons to 1e-9 of the cap height, the hanging marks' ink as
+  drawn to a pixel at 2000 px a cap height (both read through `window.sauunaGeometry`, read-only). It
+  needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
-  `node tools/check-lab.mjs <file>` checks another copy of the lab.
+  `node tools/check-lab.mjs <file>` checks another copy of the lab. The site check,
+  `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
+  `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
+  ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
+  decode at 1200×630, its bytes not compared (Chromium's JPEG encoder differs between platforms). No
+  SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
+  hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
+  `make check` until `make site` is run and its output committed (expected when #2 lands).
+- `make site`: the product page's pictures, `tools/specimen.mjs` (#8): the lab, in Take A, draws the
+  specimen SVGs (`site/specimen/`, under the OFL), the logo with its colours following the page's scheme,
+  the favicons and the 1200×630 link preview (`site/img/`, the logo's: all rights reserved), and gives
+  each specimen's `<img>` in `site/index.html` the SVG's size and title as alt text. A glyph the lab
+  lacks is left out of its row and listed, also in its caption; the site's logo must equal
+  `logo/sauuna-logo.svg` (and its dark colours `logo/sauuna-logo-on-dark.svg`). Rerun it after any
+  change to the shapes and commit what it writes, except `site/img/og-preview.jpg` when only its bytes
+  changed and not its drawing (a run on another platform re-encodes it).
+  `node tools/specimen.mjs --out <dir> [<lab>]` draws from another lab, or into another folder; another
+  lab always needs `--out`. The watch sample and the link preview must be drawn whole.
+- The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`
+  and on demand, once Pages is enabled with the source GitHub Actions. Enable it after the switch to
+  public and before the owner's fast-forward of `main`, so that push deploys the page:
+  `gh api -X POST repos/wkusnierczyk/sauuna/pages -f build_type=workflow`. Enabled after the
+  fast-forward, follow it with `gh workflow run pages.yml` (#27).
 - CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
   with Playwright's Chromium cached. Actions are enabled, but while the repository is private GitHub
   refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`

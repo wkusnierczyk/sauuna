@@ -151,8 +151,10 @@ The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (ow
 The repository is licensed in three parts (owner, 2026-12-20):
 
 - **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes) and **anything generated from them** (such as `build/skeletons.json`) under the OFL, as above.
-- **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (`site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
+- **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
 - **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and settings, which move from the lab into `logo/` in [#21](https://github.com/wkusnierczyk/sauuna/issues/21): all rights reserved, under neither licence. Until #21 lands they are still in the lab and in the takes' `logo*` keys, and stay all rights reserved there.
+
+Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tools/specimen.mjs`, under the OFL; `site/fonts/`, Atkinson Hyperlegible, Copyright 2020 Braille Institute of America, Inc., under its own OFL (`site/fonts/AtkinsonHyperlegible-OFL.txt`); the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the rest of `site/` under MIT.
 
 ## 11. Open questions
 
