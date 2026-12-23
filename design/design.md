@@ -2,11 +2,11 @@
 
 Status: Draft  
 Version: 0.3  
-Date: 2026-12-20  
+Date: 2026-12-23  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
-Glyph mock: [mocks/glyphs.html](mocks/glyphs.html), also published for the owner at https://claude.ai/artifact/G7GPKQhjvM3BMLvQ395N4n
+Glyph mock: [mocks/glyphs.html](mocks/glyphs.html)
 
 ## Contents
 
@@ -32,7 +32,7 @@ It is made for the sauna app first, and it is a project of its own, so other app
 
 ## 2. The name
 
-**Sauuna**: the two u's are cups, with steam rising from them.
+**Sauuna**: in the logo, the two u's are cups, with steam rising from them (§6).
 
 "Sauna" is taken as a typeface name twice:
 
@@ -97,7 +97,7 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 
 The vessel and the steam decide what the pair reads as. Narrow u's with a stem, and heavy waves starting at the rim, read as two chimneys; wide round cups with a handle, and light tapered waves starting above the rim, read as two mugs. Both suit a sauna, since a wood-fired one has a chimney.
 
-**The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, for the typeface and the sauna app alike. Colour variants follow as they are needed.
+**The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, for the typeface and the sauna app alike, and so is its variant for dark backgrounds, the same drawing in ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme colours), also as SVG and PNG. Other colour variants follow as they are needed.
 
 The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The launcher icon (about 40 px) carries one wave at most; more turns to mush.
 
@@ -135,7 +135,7 @@ The glyph lab is the source of the shapes. The generator reads them from it, so 
 3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
 4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
 5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
-6. **On the watch**, the app rasterises the release's TTF with the playbook's pipeline (`reference/fonts.md` in wkusnierczyk/garmin-playbook): `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
+6. **On the watch**, the app rasterises the release's TTF with the Garmin playbook's font pipeline: `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
 
 ## 9. Testing
 
@@ -236,4 +236,4 @@ The name:
 Tools:
 
 - fontTools: https://github.com/fonttools/fonttools
-- The Garmin playbook, `reference/fonts.md`: wkusnierczyk/garmin-playbook
+- The Garmin playbook's font pipeline, the owner's notes on rasterising a TTF for the watch (not public).
