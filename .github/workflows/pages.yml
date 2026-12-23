@@ -1,6 +1,6 @@
 # The product page (#8): deploys site/ to GitHub Pages, at https://wkusnierczyk.github.io/sauuna/,
-# on every push to main (the owner's fast-forward at a release, or a fix after it) and on every
-# published release, and on demand.
+# on every push to main (the owner's fast-forward at a release, or a fix after it), and on demand.
+# A release needs no run of its own: its tag is main's head, which main's push has deployed.
 #
 # site/ is published as it is in the repository: the page, its fonts, and the pictures
 # tools/specimen.mjs draws from the glyph lab (`make site`), committed with the change that
@@ -8,13 +8,8 @@
 # on an uploaded artifact, so no _config.yml is needed.
 #
 # Pages is enabled with the source "GitHub Actions" when the repository goes public at the 0.1.0
-# release (design.md §12.4); until then this workflow does not run (GitHub refuses Actions on the
-# private repository for billing, see build.yml). A release's run deploys from its tag, and the
-# github-pages environment GitHub creates lets only main deploy, so enabling Pages also allows the
-# release tags (until then a release's run fails at deploy, while main's push has deployed the same
-# site/):
-#   gh api -X POST repos/wkusnierczyk/sauuna/environments/github-pages/deployment-branch-policies \
-#     -f name='v*' -f type=tag
+# release (design.md §12.4; CLAUDE.md, Build, has the call and its order); until then this workflow
+# does not run (GitHub refuses Actions on the private repository for billing, see build.yml).
 #
 # Actions pinned by commit SHA, the release trailing, as build.yml pins them.
 name: pages
@@ -22,15 +17,12 @@ name: pages
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One deployment at a time; a newer one waits rather than cancelling one in progress, so a release's
-# deployment is never cut short by the push that came with it.
+# One deployment at a time; a newer one waits rather than cancelling one in progress.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -44,8 +36,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false  # nothing after the checkout needs the token
-
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
