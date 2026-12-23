@@ -185,7 +185,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,waist:0.54,terminals:'round',spacing:0.09,
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logoWaves:1,logoSteamHeight:0.391,logoSteamAmp:0.052,logoSteamCycles:1,
-  waist_2:0.44,waistFrom_2:'match',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'match',waist_69:0.62,waistFrom_69:'match',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'match',waist_F:0.512,waistFrom_F:'match',waist_G:0.46,waistFrom_G:'match',waist_H:0.512,waistFrom_H:'match',waist_K:0.406,waistFrom_K:'match',waist_M:0.288,waistFrom_M:'match',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'match',waist_Y:0.453,waistFrom_Y:'match',waist_a:0.66,waistFrom_a:'s',waist_e:0.5,waistFrom_e:'s',waist_s:0.54,waistFrom_s:'match',
+  waist_2:0.44,waistFrom_2:'match',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'match',waist_69:0.62,waistFrom_69:'match',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'match',waist_F:0.512,waistFrom_F:'match',waist_G:0.46,waistFrom_G:'match',waist_H:0.512,waistFrom_H:'match',waist_K:0.406,waistFrom_K:'match',waist_M:0.288,waistFrom_M:'match',waist_P:0.44,waistFrom_P:'B',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'match',waist_Y:0.453,waistFrom_Y:'match',waist_a:0.66,waistFrom_a:'s',waist_e:0.5,waistFrom_e:'s',waist_s:0.54,waistFrom_s:'match',
   waist_hyphen:0.43,waistFrom_hyphen:'match',waist_endash:0.43,waistFrom_endash:'match',waist_plus:0.455,waistFrom_plus:'match',waist_times:0.455,waistFrom_times:'match',waist_middot:0.455,waistFrom_middot:'match',waist_colon:0.475,waistFrom_colon:'match',waist_degree:1,waistFrom_degree:'match',waist_prime:1,waistFrom_prime:'match',waist_quote:1,waistFrom_quote:'match',waist_dquote:1,waistFrom_dquote:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
 const PRESETS = {
@@ -195,8 +195,8 @@ const PRESETS = {
   'Light':{weight:0.11,spacing:0.08},
   'Heavy':{weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
   /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
-     added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26, design/takes/README.md) */
-  'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
+     added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist, P and R as tall as B's lower bowl (#26, design/takes/README.md) */
+  'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"B","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
 /* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
@@ -240,8 +240,7 @@ const GROUPS=[
     ['waist_H','H crossbar','waist'],
     ['waist_K','K junction','waist'],
     ['waist_M','M vertex','waist'],
-    ['waist_P','P bowl','waist'],
-    ['waist_R','R bowl','waist'],
+    ['waist_P','P R bowl','waist'],
     ['waist_S','S waist','waist'],
     ['waist_W','W middle vertex','waist'],
     ['waist_X','X crossing','waist'],
@@ -332,14 +331,16 @@ const dotR=()=>P.weight*0.62;
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
    top (6 9 and a only): the height of the 8's top bowl; s (a and e only): the share of the s's middle, so the bar that
-   closes a's bowl and the e's bar lie exactly on the centre line of the s's middle stroke (#26).
+   closes a's bowl and the e's bar lie exactly on the centre line of the s's middle stroke (#26); B (P only): one less
+   the B's waist share, so the bowl of P (and of R, which always takes P's height) is exactly as tall as B's lower
+   bowl, never like its upper one (#26). waist_R and waistFrom_R are retired: kept so saved takes load.
    The marks between figures (design.md §12.1) take a share of the figures' height, as the 8's waist does: the centre of
    - – + × ·, and the waist between the dots of : (each dot at the centre of its half, so at Match the 8's bowls; the
    upper dot of ; is the colon's). ° ′ ' " give the height of their ink's top instead (figY of the share, plus half a
    weight: 1 is the cap height), and Match hangs them from the cap height, where the figures' ink ends, not from the
    waist; Follow still moves their own height with the waist. */
 const WAIST0=0.54,HUNG=new Set(['degree','prime','quote','dquote']);
-const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='match'?(hung?1:P.waist):m==='top'?1-P.waist:m==='s'?mid('s'):m==='follow'?v+(P.waist-WAIST0):v;return hung?Math.min(1,Math.max(0.5,r)):Math.min(0.9,Math.max(0.1,r));};
+const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='match'?(hung?1:P.waist):m==='top'?1-P.waist:m==='s'?mid('s'):m==='B'?1-mid('B'):m==='follow'?v+(P.waist-WAIST0):v;return hung?Math.min(1,Math.max(0.5,r)):Math.min(0.9,Math.max(0.1,r));};
 /* a mark's height in the figures: the share s of the figure box, from the baseline's stroke centre to the cap height's */
 const figY=s=>yAt(box(0,0,1),s);
 const colonYs=()=>{const b=box(0,0,1),m=figY(mid('colon'));return [(b.B+m)/2,(m+b.T)/2];};
@@ -469,7 +470,7 @@ const GLYPHS={
  'P':()=>pG(mid('P')),
  /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
  'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
- 'R':()=>{const s=mid('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
+ 'R':()=>{const s=mid('P'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
    const top=arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270);
@@ -820,7 +821,7 @@ function buildControls(){
     const [id,label]=it;
     if(it[2]==='waistAll')return `<div class="ctl"><div class="top"><span>${esc(label)}</span></div><div class="seg">${[['own','Own'],['follow','Follow'],['match','Match']].map(([v,l])=>`<button type="button" data-waistall="${v}">${l}</button>`).join('')}</div><span class="hint">Follow keeps each glyph's own offset from the waist; Match puts it at the waist</span></div>`;
     if(it[2]==='note')return `<p class="hint" style="grid-column:1/-1;margin:0">${esc(label)}</p>`;
-    if(it[2]==='waist'){const k=id.slice(6),opts=[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[]),...(k==='a'||k==='e'?[['s','s middle']]:[])];
+    if(it[2]==='waist'){const k=id.slice(6),opts=[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[]),...(k==='a'||k==='e'?[['s','s middle']]:[]),...(k==='P'?[['B','B lower bowl']]:[])];
       return `<div class="ctl wrow"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><div class="seg" role="radiogroup" aria-label="${esc(label)} height">${opts.map(([v,l])=>`<input type="radio" name="waistFrom_${k}" id="waistFrom_${k}_${v}" value="${v}"><label for="waistFrom_${k}_${v}">${l}</label>`).join('')}</div><input type="range" id="${id}" min="${it[3]??0.15}" max="${it[4]??0.85}" step="0.005" aria-label="${esc(label)}, own height"></div>`;}
     if(Array.isArray(it[2]))return `<div class="ctl"><div class="top"><span id="lb_${id}">${esc(label)}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb_${id}">${it[2].map(([v,l])=>`<input type="radio" name="${id}" id="${id}_${v}" value="${v}"><label for="${id}_${v}">${esc(l)}</label>`).join('')}</div></div>`;
     const [,,min,max,step,hint]=it;return `<div class="ctl"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" title="${esc(hint)}" aria-describedby="h_${id}"><span class="hint" id="h_${id}">${esc(hint)}</span></div>`;}).join('')}</div></div>`).join('');
@@ -830,7 +831,7 @@ function buildControls(){
 }
 /* a waist slider holds the glyph's own height; dimmed when it matches the 8; the number shows where it is drawn */
 function syncFollow(){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist'){const k=it[0].slice(6),m=P['waistFrom_'+k],el=document.getElementById(it[0]);if(!el)continue;
-  el.disabled=m==='match'||m==='top'||m==='s';el.closest('.ctl').classList.toggle('follow',el.disabled);document.getElementById('o_'+it[0]).textContent=mid(k).toFixed(2);}}
+  el.disabled=m==='match'||m==='top'||m==='s'||m==='B';el.closest('.ctl').classList.toggle('follow',el.disabled);document.getElementById('o_'+it[0]).textContent=mid(k).toFixed(2);}}
 function setAllWaists(m){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist')P['waistFrom_'+it[0].slice(6)]=m;syncControls();save();schedule();}
 function syncControls(){syncFollow();
   for(const [,items] of GROUPS)for(const it of items){const id=it[0];
