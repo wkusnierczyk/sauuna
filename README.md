@@ -9,7 +9,8 @@ milestone 0.1.0.
 - [`design/design.md`](design/design.md): the design, its considerations and references.
 - [`design/mocks/glyphs.html`](design/mocks/glyphs.html): a parametric glyph mock. Open it in a
   browser and move the controls: weight, width, x-height, squareness, apertures, figure details, the
-  heat waves on `ä ö ü`, fog and pixel previews at watch sizes. It is also the source of the shapes the font is built from.
+  heat waves on `ä ö ü`, fog and pixel previews at watch sizes. Its glyph sheet shows the whole 0.1.0
+  character set (`design.md` §12.1). It is also the source of the shapes the font is built from.
 - [`design/takes/`](design/takes/): settings of the mock kept for reference, also presets in the mock.
 - [`logo/`](logo/): the default logo, as SVG and PNG.
 
