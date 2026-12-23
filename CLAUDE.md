@@ -7,9 +7,9 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 
 - `design/design.md` is authoritative. A change of direction goes there first.
 - `design/mocks/glyphs.html` is the parametric mock, the glyph lab. It also exists as an artifact published
-  for the owner (link in `design.md`'s header); change both in one step, republishing the same artifact so
-  its link stays. From a Claude Code session without the artifact tools, commit the file and say in the PR
-  that the artifact needs republishing.
+  for the owner, https://claude.ai/artifact/G7GPKQhjvM3BMLvQ395N4n; change both in one step, republishing
+  the same artifact so its link stays. From a Claude Code session without the artifact tools, commit the
+  file and say in the PR that the artifact needs republishing.
 - **The lab is the source of the shapes.** The generator reads the skeletons from the lab
   (`window.sauunaModel`, `design.md` §8), so a shape is changed in the lab, never in the generator. Keep
   the lab's parameter names and the generator's the same, so a setting copied from the lab is a valid
