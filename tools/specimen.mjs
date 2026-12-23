@@ -10,9 +10,18 @@
 //   site/img/favicon-180.png
 //   site/img/og-preview.jpg    the link preview, 1200 x 630: the logo and a line set in Sauuna
 //
-// and gives each specimen's <img> in site/index.html the SVG's width, height and title as its alt text.
+// and writes site/index.html with each specimen's <img> given the SVG's width, height and title as its
+// alt text, and each specimen's caption the characters the lab does not draw yet.
 //
-//   node tools/specimen.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html; `make site`)
+//   node tools/specimen.mjs                      `make site`: the repository's lab, into site/
+//   node tools/specimen.mjs --check              `make check`: into build/site-check/, then compared with
+//                                                site/ (SVG and HTML byte for byte); fails if they differ
+//   node tools/specimen.mjs --out DIR [LAB]      another lab (default design/mocks/glyphs.html), into DIR
+//
+// The page it writes is site/index.html as committed, with those attributes and captions brought up to
+// date, so the check fails when the lab gains or changes a glyph and `make site` was not run. The check
+// skips the PNG favicons and the JPEG preview: the canvas's image encoders are Chromium's and the
+// platform's, so their bytes may differ between macOS and Linux while the drawing is the same.
 //
 // The specimen is drawn with the lab's drawText through a recording context (as the lab's logo export
 // records it), so each SVG holds the lab's strokes as paths. It is generated from the lab, so it is under
@@ -27,17 +36,41 @@
 // empty one, any other request that is not a local file fails the run, and Chromium resolves no host
 // names. Any page error or console error fails it too.
 //
-// Exit status: 0 when every file is written, 1 when the lab cannot draw them, 2 when the tool cannot run.
+// Exit status: 0 when every file is written (and, with --check, site/ matches), 1 when the lab cannot draw
+// them or site/ differs, 2 when the tool cannot run.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const labPath = resolve(process.argv[2] ?? resolve(ROOT, 'design/mocks/glyphs.html'));
 const SITE = resolve(ROOT, 'site');
 const PAGE = resolve(SITE, 'index.html');
+const DEFAULT_LAB = resolve(ROOT, 'design/mocks/glyphs.html');
+const CHECK_DIR = resolve(ROOT, 'build/site-check');
 const LOGO_FILE = resolve(ROOT, 'logo/sauuna-logo.svg');
+const LOGO_DARK_FILE = resolve(ROOT, 'logo/sauuna-logo-on-dark.svg');
+
+const usage = () => {
+  console.error('usage: node tools/specimen.mjs [--check | --out DIR] [path/to/glyphs.html]');
+  process.exit(2);
+};
+const args = process.argv.slice(2);
+let outArg = null, check = false, labArg = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--check') check = true;
+  else if (args[i] === '--out') { if (!args[i + 1]) usage(); outArg = args[++i]; }
+  else if (args[i].startsWith('-') || labArg) usage();
+  else labArg = args[i];
+}
+if (check && outArg) usage();
+const labPath = resolve(labArg ?? DEFAULT_LAB);
+// Another lab never writes over the repository's site/: it needs --out.
+if (labPath !== DEFAULT_LAB && !outArg && !check) {
+  console.error('specimen: another lab writes elsewhere: give --out DIR');
+  process.exit(2);
+}
+const OUT = check ? CHECK_DIR : resolve(outArg ?? SITE);
 const TAKE = 'Take A';
 const TAKE_FILE = resolve(ROOT, 'design/takes/take-a.json');
 const SETTLE_MS = 1500;
@@ -220,8 +253,9 @@ try {
     const files = {};
     for (const [name, spec] of Object.entries(ROWS)) files[`specimen/${name}.svg`] = specimen(name, spec);
 
-    // The watch sample: the lab's 416 px running screen (drawDial) at its pixel sizes, without the logo,
-    // the ring and the heart, which are not type. Every character must be drawn.
+    // The watch sample, after the lab's 416 px running screen (drawDial): its kinds of text, at sizes and
+    // places like its own, without the logo, the ring and the heart, which are not type. Every character
+    // must be drawn.
     {
       const c = new Spec(), white = '#F3F5F7', grey = '#8E98A2', orange = '#FF8A3D', zone = '#FF9F2E';
       c.fillStyle = '#000'; c.beginPath(); c.arc(208, 208, 208, 0, 2 * Math.PI); c.closePath(); c.fill();
@@ -238,6 +272,7 @@ try {
 
     // The logo: the lab's export as logo/ holds it, with its two colours turned into the scheme's classes.
     const logo = window.sauunaLogo.svg(SCHEME.light.ink, SCHEME.light.heat);
+    const logoDark = window.sauunaLogo.svg(SCHEME.dark.ink, SCHEME.dark.heat);
 
     // The favicons: the launcher icon the lab draws (drawIcon), at 32 and 180 px.
     const png = (n) => { const cv = cellCanvas(n, n); drawIcon(cv, {}); return cv.toDataURL('image/png'); };
@@ -255,7 +290,7 @@ try {
       return cv.toDataURL('image/jpeg', 0.88);
     })();
 
-    return { files, logo, png32: png(32), png180: png(180), og, missing, LICENCE_LOGO };
+    return { files, logo, logoDark, png32: png(32), png180: png(180), og, missing, LICENCE_LOGO };
   }, { ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO });
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {
@@ -270,11 +305,17 @@ if (out) {
   if (out.logo !== onDisk) {
     problems.push('the lab\'s logo export differs from logo/sauuna-logo.svg: redraw logo/ first if the logo is meant to change');
   }
+  if (existsSync(LOGO_DARK_FILE) && out.logoDark !== readFileSync(LOGO_DARK_FILE, 'utf8')) {
+    problems.push('the lab\'s logo export in the dark colours differs from logo/sauuna-logo-on-dark.svg');
+  }
 }
 
 // The page shows each specimen at its own size, and says what it shows: every specimen's <img> in
 // site/index.html, written as `<img src="specimen/<name>.svg" width=".." height=".." alt=".."`, takes
-// the SVG's width, height and title, so a row that grows with the lab (#2's J and Q) keeps the page true.
+// the SVG's width, height and title, and every row specimen's caption holds a
+// `<span class="missing" data-specimen="<name>">` that lists what the lab does not draw yet, so the page
+// stays true as the rows grow with the lab (#2's J and Q), and the list goes when they are all drawn.
+const escHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let pageHtml = existsSync(PAGE) ? readFileSync(PAGE, 'utf8') : null;
 if (out && pageHtml === null) problems.push(`no page to update: ${relative(ROOT, PAGE)}`);
 if (out && pageHtml !== null) {
@@ -286,6 +327,14 @@ if (out && pageHtml !== null) {
     if (found !== 1) problems.push(`site/index.html has ${found} <img src="${path}" width height alt> tags, not one`);
     else pageHtml = pageHtml.replace(tag, `<img src="${path}" width="${w}" height="${h}" alt="${title}"`);
   }
+  for (const name of Object.keys(ROWS)) {
+    const span = new RegExp(`<span class="missing" data-specimen="${name}">[^<]*</span>`, 'g');
+    const found = pageHtml.match(span)?.length ?? 0;
+    const lack = out.missing[name] ?? [];
+    const text = lack.length ? ` Not drawn yet: ${lack.join(' ')}.` : '';
+    if (found !== 1) problems.push(`site/index.html has ${found} <span class="missing" data-specimen="${name}"> tags, not one`);
+    else pageHtml = pageHtml.replace(span, `<span class="missing" data-specimen="${name}">${escHtml(text)}</span>`);
+  }
 }
 
 if (problems.length) {
@@ -293,11 +342,12 @@ if (problems.length) {
   process.exit(1);
 }
 
+if (check) rmSync(CHECK_DIR, { recursive: true, force: true });
 const write = (path, data) => {
-  const to = resolve(SITE, path);
+  const to = resolve(OUT, path);
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, data);
-  console.log(`specimen: wrote ${relative(ROOT, to)} (${Buffer.byteLength(data)} bytes)`);
+  if (!check) console.log(`specimen: wrote ${relative(ROOT, to)} (${Buffer.byteLength(data)} bytes)`);
 };
 const fromDataUrl = (u) => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64');
 
@@ -312,8 +362,23 @@ write('img/sauuna-logo.svg', logo);
 write('img/favicon-32.png', fromDataUrl(out.png32));
 write('img/favicon-180.png', fromDataUrl(out.png180));
 write('img/og-preview.jpg', fromDataUrl(out.og));
-if (pageHtml !== readFileSync(PAGE, 'utf8')) write('index.html', pageHtml);
+write('index.html', pageHtml);
 for (const [name, chars] of Object.entries(out.missing)) {
   console.log(`specimen: ${name}: not drawn by the lab yet, left out: ${chars.join(' ')}`);
+}
+// The check: every SVG and HTML file drawn must be in site/ as drawn, and site/ must hold no other SVG
+// or HTML (a specimen dropped from the tool).
+if (check) {
+  const textFiles = (dir) => readdirSync(dir, { recursive: true }).filter((f) => /\.(svg|html)$/.test(f)).sort();
+  const drawn = textFiles(CHECK_DIR), committed = textFiles(SITE);
+  const stale = drawn.filter((f) => !existsSync(resolve(SITE, f)) || !readFileSync(resolve(SITE, f)).equals(readFileSync(resolve(CHECK_DIR, f))));
+  const extra = committed.filter((f) => !drawn.includes(f));
+  for (const f of stale) console.error(`specimen: FAIL site/${f} is not what the lab draws now`);
+  for (const f of extra) console.error(`specimen: FAIL site/${f} is not drawn by tools/specimen.mjs`);
+  if (stale.length || extra.length) {
+    console.error('specimen: run `make site` and commit what it writes (the drawing is in build/site-check/)');
+    process.exit(1);
+  }
+  console.log(`specimen: site/ matches the lab (${drawn.length} SVG and HTML files; PNG and JPEG not compared)`);
 }
 console.log('specimen: OK');
