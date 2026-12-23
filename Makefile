@@ -1,7 +1,8 @@
-# Build and checks for the Sauuna typeface. `make setup` once, then `make check`.
+# Build and checks for the Sauuna typeface. `make setup` once, then `make check`; `make site` redraws the
+# product page's pictures.
 # macOS and Linux (CI runs Linux); see CLAUDE.md, *Build*.
 
-.PHONY: setup check check-lab
+.PHONY: setup check check-lab site
 
 # Node packages from the lockfile, and the headless Chromium the checks drive. Where apt-get exists
 # (Debian, Ubuntu, CI's runner) also the system libraries Chromium needs, which Playwright installs with
@@ -21,3 +22,9 @@ check: check-lab
 # The glyph lab loads in headless Chromium with no error and draws its glyph sheet.
 check-lab: node_modules/.package-lock.json
 	node tools/check-lab.mjs
+
+# The product page's pictures, drawn by the glyph lab in Take A (tools/specimen.mjs): the specimen SVGs, the
+# logo, the favicons and the link preview, into site/; site/index.html takes the specimens' sizes and alt
+# texts. Run it after a change to the lab's shapes, and commit what it writes.
+site: node_modules/.package-lock.json
+	node tools/specimen.mjs

@@ -85,6 +85,14 @@ distributions install them themselves), then:
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab.
+- `make site`: the product page's pictures, `tools/specimen.mjs` (#8): the lab, in Take A, draws the
+  specimen SVGs (`site/specimen/`, under the OFL), the logo with its colours following the page's scheme,
+  the favicons and the 1200×630 link preview (`site/img/`, the logo's: all rights reserved), and gives
+  each specimen's `<img>` in `site/index.html` the SVG's size and title as alt text. A glyph the lab
+  lacks is left out of its row and listed; the site's logo must equal `logo/sauuna-logo.svg`. Rerun it
+  after any change to the shapes and commit what it writes: `.github/workflows/pages.yml` deploys
+  `site/` as committed, on every push to `main` and every release, once Pages is enabled (source
+  GitHub Actions) at the switch to public.
 - CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
   with Playwright's Chromium cached. Actions are enabled, but while the repository is private GitHub
   refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
