@@ -372,9 +372,11 @@ function markArm(plain,y,diag){const w=P.weight,need=4*dotR();
   const inFace=m=>{const b=ink(m);return y+b[3]<=ASC&&y+b[1]>=DESC;};
   if(!inFace(a))a=edge(inFace,a)[0];
   return a;}
-/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink no lower than the
-   descender's */
-function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]));return g;}
+/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink ending exactly at the
+   parentheses' depth (the lowest ink of ( as drawn: -0.16 with round ends), whatever the terminals and taper (#26) */
+const parenDepth=()=>strokeYs(GLYPHS['(']().d[0])[0];
+function comma(g,x){const r=dotR(),tail=e=>quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]);
+  g.dot(x,r,r);g.p(tail(endAt(tail,parenDepth(),-0.16+P.weight/2)));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
