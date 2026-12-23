@@ -30,8 +30,9 @@ From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `
 | `logoSteamCycles` | the waves' wiggles from bottom to top | its `steamCycles` |
 
 From 2026-12-23 (#2), the marks between figures sit in the figures' geometry (`design.md` §12.1): `-` `–` `+` `×` `·`
-centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and `°` `′` `'` `"`
-hanging from the cap height. Each mark has a row in the lab's Waists (Own, Follow, Match), defaulting to Match. Take A
+centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and the ink of `°` `′`
+`'` `"` ending at the cap height, for round and flat terminals and any taper (a flat `′` allows for its butt's upper
+corner). Each mark has a row in the lab's Waists (Own, Follow, Match), defaulting to Match. Take A
 gained these rows at their defaults, in its preset and in `take-a.json` (`waist_hyphen` to `waistFrom_dquote`). That
 moves four of its marks; heights as shares of the cap height, at Take A's waist (0.6) and weight:
 
@@ -42,7 +43,7 @@ moves four of its marks; heights as shares of the cap height, at Take A's waist 
 | `+` | centre at 0.46 | on the 8's waist, 0.589 |
 | `·` | at 0.46 | on the 8's waist, 0.589 |
 
-`°` does not move: its top already hung from the cap height. A take saved without these rows takes them at Match
+`°` does not move: its ink's top already ended at the cap height. A take saved without these rows takes them at Match
 too. Own puts a mark back near where it was (each row's own height defaults to it: `-` 0.43, `+` and `·` 0.455,
 the waist between the colon's dots 0.475, shares of the figures' height between the strokes' centres), but not
 exactly, since the old marks sat at fixed heights whatever the weight.

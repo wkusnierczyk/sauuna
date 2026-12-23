@@ -112,7 +112,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | x-height | lowercase height, as a share of the cap height |
 | Squareness | the superellipse exponent of every round: 2 is a circle, higher is squarer |
 | Aperture | how far `c e s 2 3 5 6 9` open |
-| Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl; and the marks between figures (§12.1): `- – + × ·` on the waist, the dots of `: ;` at the centres of the 8's bowls, `° ′ ' "` hanging from the cap height, each matching by default or at a height of its own |
+| Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl; and the marks between figures (§12.1): `- – + × ·` on the waist, the dots of `:` and the upper dot of `;` at the centres of the 8's bowls, the ink of `° ′ ' "` hanging from the cap height whatever the terminals and taper, each matching by default or at a height of its own |
 | a bowl to stem | how far the bowl of `a` stops short of its stem; 0 puts the bowl's side on the stem |
 | Terminals | round or flat stroke ends |
 | Spacing | the space around each glyph |
