@@ -3,7 +3,10 @@
 [![Fonts: OFL 1.1](https://img.shields.io/badge/fonts-OFL%201.1-blue)](OFL.txt)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 
-<img src="logo/sauuna-logo.svg" alt="The Sauuna logo" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/sauuna-logo-on-dark.svg">
+  <img src="logo/sauuna-logo.svg" alt="The Sauuna logo" width="360">
+</picture>
 
 A typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance.
 Made first for the sauna watch app, [garmin-sauna-app](https://github.com/wkusnierczyk/garmin-sauna-app),
@@ -79,7 +82,7 @@ Planned for 0.1.0, not there yet:
 | Path | What |
 |:--|:--|
 | [`design/`](design/) | the design ([`design.md`](design/design.md), authoritative on the font), the glyph lab (`mocks/glyphs.html`) and its saved takes (`takes/`) |
-| [`logo/`](logo/) | the logo, as SVG and PNG; its drawing code moves here from the lab ([#21](https://github.com/wkusnierczyk/sauuna/issues/21)) |
+| [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its drawing code moves here from the lab ([#21](https://github.com/wkusnierczyk/sauuna/issues/21)) |
 | [`tools/`](tools/) | scripts the build runs: the lab check now, the generator later |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
 | `.github/workflows/` | CI: `make check` on every pull request |
