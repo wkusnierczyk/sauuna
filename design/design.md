@@ -6,7 +6,7 @@ Date: 2026-12-20
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
-Glyph mock: [mocks/glyphs.html](mocks/glyphs.html), also published for the owner at https://claude.ai/artifact/G7GPKQhjvM3BMLvQ395N4n
+Glyph mock: [mocks/glyphs.html](mocks/glyphs.html)
 
 ## Contents
 
@@ -134,7 +134,7 @@ The glyph lab is the source of the shapes. The generator reads them from it, so 
 3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
 4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
 5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
-6. **On the watch**, the app rasterises the release's TTF with the playbook's pipeline (`reference/fonts.md` in wkusnierczyk/garmin-playbook): `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
+6. **On the watch**, the app rasterises the release's TTF with the Garmin playbook's font pipeline: `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
 
 ## 9. Testing
 
@@ -235,4 +235,4 @@ The name:
 Tools:
 
 - fontTools: https://github.com/fonttools/fonttools
-- The Garmin playbook, `reference/fonts.md`: wkusnierczyk/garmin-playbook
+- The Garmin playbook's font pipeline, the owner's notes on rasterising a TTF for the watch (not public).
