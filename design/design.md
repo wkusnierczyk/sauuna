@@ -110,7 +110,7 @@ The vessel and the steam decide what the pair reads as. Narrow u's with a stem, 
 
 **The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, for the typeface and the sauna app alike, and so is its variant for dark backgrounds, the same drawing in ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme colours), also as SVG and PNG. Other colour variants follow as they are needed.
 
-The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The launcher icon (about 40 px) carries one wave at most; more turns to mush.
+The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The font needs no launcher icon (the sauna app has its own). The product page's favicon is the logo's two u's alone, without waves, which turn to mush at 32 px (owner, 2026-12-23). The waves' gap above the u's (Steam gap) may go below 0, bringing them closer, down to touching the rims but never into them.
 
 ## 7. Parameters
 
