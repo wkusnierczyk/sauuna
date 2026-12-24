@@ -185,15 +185,20 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,waist:0.54,terminals:'round',spacing:0.09,
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
   steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logoWaves:1,logoSteamHeight:0.391,logoSteamAmp:0.052,logoSteamCycles:1,
-  waist_2:0.44,waistFrom_2:'match',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'match',waist_69:0.62,waistFrom_69:'match',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'match',waist_F:0.512,waistFrom_F:'match',waist_G:0.46,waistFrom_G:'match',waist_H:0.512,waistFrom_H:'match',waist_K:0.406,waistFrom_K:'match',waist_M:0.288,waistFrom_M:'match',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'match',waist_Y:0.453,waistFrom_Y:'match',waist_a:0.66,waistFrom_a:'s',waist_e:0.5,waistFrom_e:'s',waist_s:0.54,waistFrom_s:'match',
+  waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
   waist_hyphen:0.43,waistFrom_hyphen:'match',waist_endash:0.43,waistFrom_endash:'match',waist_plus:0.455,waistFrom_plus:'match',waist_times:0.455,waistFrom_times:'match',waist_middot:0.455,waistFrom_middot:'match',waist_colon:0.475,waistFrom_colon:'match',waist_degree:1,waistFrom_degree:'match',waist_prime:1,waistFrom_prime:'match',waist_quote:1,waistFrom_quote:'match',waist_dquote:1,waistFrom_dquote:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
+/* the rules of shared heights (design.md §4.11, #26), as the presets other than Take A choose them: the middles of
+   2 5 6 9 and E F G H K M X Y on the 8's waist, a and e on the s's middle. PROPOSAL keeps the modes from before #26,
+   so a saved state or take without these keys loads as it did */
+const ALIGNED={waistFrom_2:'match',waistFrom_5:'match',waistFrom_69:'match',waistFrom_E:'match',waistFrom_F:'match',waistFrom_G:'match',waistFrom_H:'match',
+  waistFrom_K:'match',waistFrom_M:'match',waistFrom_X:'match',waistFrom_Y:'match',waistFrom_a:'s',waistFrom_e:'s'};
 const PRESETS = {
-  'Proposal':{},
-  'Softer':{squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
-  'Squarer':{squareness:4.6,terminals:'flat',weight:0.15,aperture:0.5},
-  'Light':{weight:0.11,spacing:0.08},
-  'Heavy':{weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
+  'Proposal':{...ALIGNED},
+  'Softer':{...ALIGNED,squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
+  'Squarer':{...ALIGNED,squareness:4.6,terminals:'flat',weight:0.15,aperture:0.5},
+  'Light':{...ALIGNED,weight:0.11,spacing:0.08},
+  'Heavy':{...ALIGNED,weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
   /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
      added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26); lighter and tighter, the
      logo's u narrower and its waves closer, 2026-12-24 (#26, design/takes/README.md) */
@@ -210,8 +215,8 @@ const loaded=o=>{o={...o};
   if(o.logoSteamAmp==null&&o.steamAmp!=null)o.logoSteamAmp=o.steamAmp*1.3;
   if(o.logoSteamCycles==null&&o.steamCycles!=null)o.logoSteamCycles=o.steamCycles;
   if(o.steam===1)o.steam=2;return o;};
-let P = {...PROPOSAL};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...P,...loaded(s)};}}catch(e){}
+let P = {...PROPOSAL,...PRESETS['Proposal']};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...PROPOSAL,...loaded(s)};}}catch(e){}
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
 hot?.snapshot(()=>P);
@@ -923,7 +928,7 @@ document.getElementById('groups').addEventListener('click',e=>{const b=e.target.
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
   P={...PROPOSAL,...loaded(PRESETS[b.dataset.preset]),...viewOf(P)};
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
-document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
+document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL,...PRESETS['Proposal']};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
 document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
   navigator.clipboard.writeText(txt).then(()=>{st.textContent='Copied.';},()=>{st.textContent='Copy refused here: '+txt.replace(/\s+/g,' ');});});
 document.getElementById('skelSeg').addEventListener('change',e=>{skel=e.target.value==='on';buildSheet();});

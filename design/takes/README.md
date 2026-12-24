@@ -62,7 +62,9 @@ kinds of change:
   ended half a weight deeper). And every round's skeleton now has its top, bottom and sides as points (the
   curves are the same; their polylines gain those points).
 - **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
-  centre line of the `s`'s middle stroke). A take saved before keeps its own options. Take A also moves `Y`
+  centre line of the `s`'s middle stroke). A take saved before keeps its own options, and a saved state or take that lacks
+  a `waistFrom_*` key loads it with its default from before (Own for most), as it did: the presets set the new modes
+  themselves. Take A also moves `Y`
   from Follow to Match, and the presets' other middles (`2 5 6 9`, `E F G H K M X Y`) match the 8's waist, as Take A's
   already did.
 

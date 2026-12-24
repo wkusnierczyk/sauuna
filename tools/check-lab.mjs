@@ -419,6 +419,24 @@ try {
     }
     report.push(`family rules: ${rules} rules checked in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')})`);
   })();
+  // A saved state or take from before #26 lacks the keys the presets now set (waistFrom_* for the middles), so it
+  // must load with the modes those keys had by default then, not the presets' rules: loaded through the lab's own
+  // loader (window.sauunaLogo.load, as hot reload and saved states merge over the defaults), each Waists row shows
+  // its old mode. (That such a state then draws as before, but for the glyph fixes design/takes/README.md lists, was
+  // proved once against dev-0.1.0's lab, #26.)
+  await (async () => {
+    const LEGACY = { 2: 'own', 3: 'match', 4: 'own', 5: 'own', 69: 'own', A: 'own', B: 'match', E: 'own', F: 'own', G: 'own', H: 'own', K: 'own',
+      M: 'own', P: 'own', R: 'own', S: 'match', W: 'own', X: 'own', Y: 'own', a: 'own', e: 'own', s: 'match' };
+    const got = await page.evaluate((keys) => {
+      if (typeof window.sauunaLogo?.load !== 'function') return null;
+      window.sauunaLogo.load({ weight: 0.13 });
+      return Object.fromEntries(keys.map((k) => [k, document.querySelector(`input[name="waistFrom_${k}"]:checked`)?.value]));
+    }, Object.keys(LEGACY));
+    if (!got) return problems.push('the lab exposes no window.sauunaLogo.load for the legacy check');
+    const off = Object.keys(LEGACY).filter((k) => got[k] !== LEGACY[k]);
+    for (const k of off) problems.push(`a saved state without waistFrom_${k} loads it as ${got[k]}, not ${LEGACY[k]} as before #26`);
+    report.push(`legacy states: ${Object.keys(LEGACY).length - off.length}/${Object.keys(LEGACY).length} Waists rows load with their modes from before #26`);
+  })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {
   problems.push(`the check stopped: ${firstLine(e)}`);
