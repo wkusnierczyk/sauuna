@@ -72,7 +72,8 @@ kinds of change:
   from Follow to Match, and the presets' other middles (`2 5 6 9`, `E F G H K M X Y`) match the 8's waist, as Take A's
   already did.
 
-Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_Y` `match`) and
+Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_Y` `match`, and `waistFrom_X` `match`, which
+moves nothing: its Follow sat on the waist only because `waist_X` is 0.54) and
 in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named, at Take A's settings
 before the change of settings below (weight 0.115):
 

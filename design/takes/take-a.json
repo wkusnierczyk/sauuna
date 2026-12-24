@@ -62,7 +62,7 @@
   "waist_W": 0.745,
   "waistFrom_W": "follow",
   "waist_X": 0.54,
-  "waistFrom_X": "follow",
+  "waistFrom_X": "match",
   "waist_Y": 0.545,
   "waistFrom_Y": "match",
   "waist_a": 0.66,
