@@ -286,9 +286,9 @@ try {
   // stroke centre lines (all strokes are one weight, so their ink lines up too), except the lines, which compare ink:
   // - lowercase middles: the bar closing a's bowl (its top) and e's bar on the centre line of the s's middle (where
   //   its two bowls meet, on its vertical centre line);
-  // - rounds on the baseline and the x-height, no overshoot: the ink of o c e s a d b p q g, of the bowls of u y and
-  //   of the arches of n m h r ends exactly at 0 and at the x-height (a closed or round stroke's ink is half a
-  //   weight past its skeleton);
+  // - rounds on the baseline and the x-height, no overshoot: the centre lines of o c e s a d b p q g, of the bowls of
+  //   u y and of the arches of n m h r half a weight inside 0 and the x-height, and their ink as drawn (strokeInk)
+  //   exactly on them, but where a taper thins an open stroke there: then short of the line by taper × w/2 at most;
   // - capital middles: B's waist, the bars of E F G H, K's junction, M's vertex, S's waist, X's crossing and Y's fork
   //   on the 8's waist;
   // - figures: the 2's hook (its ellipse's lowest point: the hook's right side is at its centre), the 3's middle,
@@ -315,6 +315,9 @@ try {
         await preset(TAKE);
         for (const [id, v] of [['weight', 0.2], ['xheight', 0.6], ['squareness', 2.5], ['waist', 0.5]]) await slider(id, v);
       }],
+      // taper: Codex's case on #29 (c's ink about [0.024, 0.776] at Take A's x-height 0.8), and a short strong one
+      [`${TAKE}, taper 0.85 over 0.8 at both ends`, () => load({ taper: 0.85, taperLength: 0.8, taperAt: 'both' })],
+      ['Heavy, taper 0.85 over 0.05 on the upper ends', async () => { await preset('Heavy'); await slider('taper', 0.85); await slider('taperLength', 0.05); await page.locator('label[for="taperAt_top"]').click({ timeout: CLICK_MS }); }],
       // the waist's range ends: at 0.66, Take A's P (Follow) and the Proposal's (Own 0.44) would leave their bowls
       // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
@@ -353,18 +356,29 @@ try {
         at('lowercase middles', "a's bowl top on the s's middle", hi(g('a').c[0]), ms);
         at('lowercase middles', "e's bar (left end) on the s's middle", e[0][1], ms);
         at('lowercase middles', "e's bar (right end) on the s's middle", e[1][1], ms);
-        // the baseline and the x-height, no overshoot
-        const rounds = { o: [g('o').c[0]], c: [g('c').d[0]], e: [e], s: [g('s').d[0]], d: [g('d').c[0]], b: [g('b').c[0]], p: [g('p').c[0]], q: [g('q').c[0]], g: [g('g').c[0]] };
-        for (const [ch, [l]] of Object.entries(rounds)) {
-          at('rounds on the baseline', `${ch}'s ink bottom`, lo(l) - w / 2, 0);
-          at('rounds at the x-height', `${ch}'s ink top`, hi(l) + w / 2, X);
+        // the baseline and the x-height, no overshoot: the stroke's centre line half a weight inside the line, and its
+        // ink as drawn (G.strokeInk) on the line; a tapered open stroke thins toward its free ends, so where a taper
+        // reaches the round's top or bottom its ink may stop short of the line, by taper × w/2 at most, never past it
+        const shortBy = pen.taper * w / 2;
+        // (Flat and untapered, an open stroke is a butt-ended polyline with mitred joins, which strokeBox models only
+        // to about 1e-8 at a vertex; at a round's top or bottom the stroke is horizontal, so its ink is half a weight
+        // past the centre line, as for any untapered pen.)
+        const butt = pen.terminals === 'flat' && pen.taper === 0;
+        const line = (ch, kind, i, side, what) => {
+          const l = g(ch)[kind][i], ink = kind === 'd' && butt ? (side === 'top' ? hi(l) + w / 2 : lo(l) - w / 2) : G.strokeInk(ch)[kind][i][side === 'top' ? 1 : 0];
+          const [fam, edge] = side === 'top' ? ['rounds at the x-height', X] : ['rounds on the baseline', 0];
+          at(fam, `${ch}'s ${what} centre line half a weight inside the line`, side === 'top' ? hi(l) : lo(l), side === 'top' ? X - w / 2 : w / 2);
+          const [a, b] = kind === 'c' ? [edge, edge] : side === 'top' ? [edge - shortBy, edge] : [edge, edge + shortBy];
+          at(fam, `${ch}'s ${what} ink ${kind === 'c' ? `on the line (${edge})` : `between ${a} and ${b}`}`, ink, Math.min(b, Math.max(a, ink)));
+        };
+        for (const [ch, kind] of [['o', 'c'], ['c', 'd'], ['e', 'd'], ['s', 'd'], ['d', 'c'], ['b', 'c'], ['p', 'c'], ['q', 'c'], ['g', 'c']]) {
+          line(ch, kind, 0, 'top', 'round');
+          line(ch, kind, 0, 'bot', 'round');
         }
-        const a = g('a');
-        at('rounds on the baseline', "a's bowl ink bottom", lo(a.c[0]) - w / 2, 0);
-        at('rounds at the x-height', "a's shoulder ink top", hi(a.d[0]) + w / 2, X);
-        for (const ch of 'uy') at('rounds on the baseline', `${ch}'s bowl ink bottom`, lo(g(ch).d[0]) - w / 2, 0);
-        for (const [ch, ls] of [['n', g('n').d.slice(1)], ['h', g('h').d.slice(1, 2)], ['m', g('m').d.slice(1)], ['r', g('r').d.slice(1)]])
-          for (const l of ls) at('rounds at the x-height', `${ch}'s arch ink top`, hi(l) + w / 2, X);
+        line('a', 'c', 0, 'bot', 'bowl');
+        line('a', 'd', 0, 'top', 'shoulder');
+        for (const ch of 'uy') line(ch, 'd', 0, 'bot', 'bowl');
+        for (const [ch, is] of [['n', [1]], ['h', [1]], ['m', [1, 2]], ['r', [1]]]) for (const i of is) line(ch, 'd', i, 'top', 'arch');
         // capital middles, on the 8's waist
         const waist = lo(g('8').c[0]);
         at('figures on the waist', "8's lower bowl top (the waist)", hi(g('8').c[1]), waist);
