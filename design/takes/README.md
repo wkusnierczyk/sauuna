@@ -59,8 +59,7 @@ kinds of change:
 - **Glyph fixes, in every take:** the bowl of the double-storey `a` sits on the baseline (it dipped a quarter of a
   weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
   box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
-  ended half a weight deeper); the dots of `i` and `j` are centred between the x-height and the ascender (they sat at
-  the x-height plus 1.6 weights plus 0.03). And every round's skeleton now has its top, bottom and sides as points (the
+  ended half a weight deeper). And every round's skeleton now has its top, bottom and sides as points (the
   curves are the same; their polylines gain those points).
 - **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
   centre line of the `s`'s middle stroke). A take saved before keeps its own options. Take A also moves `Y`
@@ -79,7 +78,6 @@ in its drawing; heights as shares of the cap height, of stroke centres unless th
 | `m`: where the arches spring | 0.414 | 0.400, as `n` |
 | `y`: where the bowl springs | 0.366 | 0.400, as `n` |
 | `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
-| `i` `j`: the dot's centre (ink top) | 1.014 (1.085) | 0.920 (0.991) |
 
 `P` and `R` keep their bowls, larger than `B`'s lower bowl on purpose (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
 (`logo/`) is redrawn: its `a` changed.

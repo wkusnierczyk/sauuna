@@ -77,7 +77,7 @@ Roughly in order of effect on reading small, blurred text:
     - **`P` and `R`** (owner, 2026-12-24): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R`'s as tall as `P`'s.
     - **Springs:** the arches of `n h m r` and the bowls of `u y` leave their stems at one height, half the x-height.
     - **Under the baseline:** the comma's ink ends at the parentheses' depth (−0.16 with round ends).
-    - **Dots:** the dots of `i j` are centred between the x-height and the ascender.
+    - **Dots** (owner, 2026-12-24): the umlauts' dots, where they replace the waves (Waves: None), and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03.
 
     Apart on purpose: the `9`'s bowl, the `6`'s turned, so it is large (5) and its bottom is not on the waist; the `4`'s bar, low under its open top (5); `A`'s crossbar, low, so the triangle above it stays a counter (3); `W`'s middle vertex, a point, not a bar. `t` has no rule: it need not reach the ascender. Flat terminals are not aligned: their stems end half a weight short of the lines, and nothing ships with them.
 

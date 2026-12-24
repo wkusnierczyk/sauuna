@@ -329,8 +329,6 @@ function mapG(g,f){g.d=g.d.map(l=>l.map(f));g.c=g.c.map(l=>l.map(f));g.waves=g.w
 const apOpen=()=>200-P.aperture*60;     /* terminal angle of 2 3 5 S, lower = more open */
 const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
-/* the centre of the dots of i and j: halfway between the x-height and the ascender (#26) */
-const ijDotY=()=>(P.xheight+ASC)/2;
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
    top (6 9 and a only): the height of the 8's top bowl; s (a and e only): the share of the s's middle, so the bar that
@@ -503,7 +501,7 @@ const GLYPHS={
    t=(y-b.cy)/b.ry,th=Math.asin(Math.sign(t)*Math.min(1,Math.abs(t))**(P.squareness/2))*180/Math.PI;
    g.p([se(b.cx,b.cy,b.rx,b.ry,180-th),se(b.cx,b.cy,b.rx,b.ry,th),...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
  'h':()=>{const g=GLYPHS['n']();g.p(line([P.weight/2,P.xheight-P.weight/2],[P.weight/2,ASC-P.weight/2]));return g;},
- 'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,ijDotY(),dotR());return g;},
+ 'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,X+P.weight*1.6+0.03,dotR());return g;},
  'l':()=>{const g=G(P.lTail==='on'?LW(0.42):Math.max(P.weight,0.16)),b=box(g.w,0,ASC);
    if(P.lTail!=='on'){g.p(line([b.cx,b.B],[b.cx,b.T]));return g;}
    const x=b.L+P.weight*0.1,r=Math.min(0.16,(b.R-x)*0.7);g.p([[x,b.T],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);return g;},
@@ -526,7 +524,7 @@ const GLYPHS={
  'g':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X),dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.2,dy]]);return g;},
  'j':()=>{const X=P.xheight,g=G(LW(0.42)),b=box(g.w,0,X),dy=DESC+P.weight/2,x=b.R,r=Math.min(0.12,(b.R-b.L)*0.8);
-   g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,ijDotY(),dotR());return g;},
+   g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,X+P.weight*1.6+0.03,dotR());return g;},
  'k':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X);g.p(line([b.L,b.B],[b.L,ASC-P.weight/2]));g.p(line([b.R,b.T],[b.L+(b.R-b.L)*0.06,X*0.4]));g.p(line([b.L+(b.R-b.L)*0.32,X*0.55],[b.R,b.B]));return g;},
  'q':()=>{const g=GLYPHS['p']();return mapG(g,([x,y])=>[g.w-x,y]);},
  'v':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.cx,b.B],[b.R,b.T]));return g;},

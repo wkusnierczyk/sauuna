@@ -7,7 +7,7 @@
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
-// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the i j dots.
+// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
@@ -296,7 +296,7 @@ try {
   // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
   // - the comma's ink ends at the parentheses' depth (round or flat ends: the presets have no taper);
   // - the arches of n h m r and the bowls of u y spring from their stems at one height;
-  // - the dots of i and j centred between the x-height and the ascender.
+  // - the dots: j's, and the umlauts' when they carry dots (Waves: None), at the height of the i's dot.
   await (async () => {
     const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
     if (!(await page.evaluate(() => typeof window.sauunaGeometry?.metrics === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.metrics');
@@ -390,10 +390,25 @@ try {
         // and each arch or bowl springs at one height on both sides: its arc's ends at 180° and at 0° (or 360°)
         for (const [ch, l, k] of [['n', g('n').d[1], -2], ['h', g('h').d[1], -2], ['m', g('m').d[1], -2], ['m (second arch)', g('m').d[2], -2], ['u', g('u').d[0], -1], ['y', g('y').d[0], -1]])
           at('springs', `${ch} springs at one height on both sides`, l[l.length + k][1], l[k === -2 ? 0 : 1][1]);
-        // the dots of i and j
-        for (const ch of 'ij') at('i j dots', `${ch}'s dot centred between the x-height and the ascender`, g(ch).dots[0][1], (X + ASC) / 2);
+        // the dot of j at the i's
+        at('dots', "j's dot at the i's height", g('j').dots[0][1], g('i').dots[0][1]);
         return res;
       });
+      // the umlauts' dots, drawn in place of the waves when Waves is None: at the i's dot, the same setting otherwise
+      try {
+        await page.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
+        out.push(...await page.evaluate(() => {
+          const G = window.sauunaGeometry, i = G.glyph('i').dots[0][1], res = [];
+          for (const ch of 'äöü') {
+            const dots = G.glyph(ch).dots;
+            if (dots.length !== 2) res.push({ family: 'dots', rule: `${ch} with Waves None has ${dots.length} dots, not 2`, got: dots.length, want: 2 });
+            for (const d of dots) res.push({ family: 'dots', rule: `${ch}'s dot (Waves None) at the i's height`, got: d[1], want: i });
+          }
+          return res;
+        }));
+      } catch (e) {
+        problems.push(`in ${name}, could not set Waves None: ${firstLine(e)}`);
+      }
       const fams = new Set();
       for (const { family, rule, got, want } of out) {
         rules++;
