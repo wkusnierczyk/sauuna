@@ -49,7 +49,7 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
     <div id="logoView" class="logoview" hidden>
       <canvas id="pLogoLight" width="880" height="300" aria-label="The wordmark in the current settings, on the page"></canvas>
       <canvas id="pLogoDark" width="880" height="300" aria-label="The wordmark in the current settings, on black as on the watch"></canvas>
-      <div class="icons"><canvas id="pIc40" width="40" height="40" style="width:80px" aria-label="Launcher icon, 40 px"></canvas><canvas id="pIc24" width="24" height="24" style="width:48px" aria-label="Launcher icon, 24 px"></canvas><span class="hint">Launcher icon at 40 and 24 px, shown twice the size</span></div>
+      <div class="favs"><span class="favrow"><canvas id="fav_waves_heat_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, orange on white, 32 px"></canvas><canvas id="fav_waves_heat_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, orange on white, 16 px"></canvas><span class="hint">Waves, orange on white: the page's</span></span><span class="favrow"><canvas id="fav_waves_orange_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, orange on black, 32 px"></canvas><canvas id="fav_waves_orange_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, orange on black, 16 px"></canvas><span class="hint">Waves, orange on black</span></span><span class="favrow"><canvas id="fav_waves_ink_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, black on white, 32 px"></canvas><canvas id="fav_waves_ink_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, black on white, 16 px"></canvas><span class="hint">Waves, black on white</span></span><span class="favrow"><canvas id="fav_uu_heat_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, orange on white, 32 px"></canvas><canvas id="fav_uu_heat_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, orange on white, 16 px"></canvas><span class="hint">Two u's, orange on white</span></span><span class="favrow"><canvas id="fav_uu_orange_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, orange on black, 32 px"></canvas><canvas id="fav_uu_orange_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, orange on black, 16 px"></canvas><span class="hint">Two u's, orange on black</span></span><span class="favrow"><canvas id="fav_uu_ink_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, black on white, 32 px"></canvas><canvas id="fav_uu_ink_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, black on white, 16 px"></canvas><span class="hint">Two u's, black on white</span></span><span class="hint">The product page's favicon at 32 and 16 px, shown twice the size: the logo's waves alone (three in Take A) in its heat on white (first), and the other shapes and colourings for comparison</span></div>
       <div class="bar"><button type="button" id="dlSvg">Download SVG</button><button type="button" id="dlPng">Download PNG</button><span class="hint">The wordmark in the current settings, ink and heat colours, transparent background</span></div>
     </div>
   </aside>
@@ -61,6 +61,9 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
 .logoview canvas{width:100%;height:auto;display:block;border-radius:14px}
 #pLogoLight{background:var(--panel);border:1px solid var(--line)}
 #pLogoDark{background:#000}
+.favs{display:grid;gap:8px}
+.favrow{display:flex;gap:10px;align-items:end}
+.favrow canvas{image-rendering:pixelated;border:1px solid var(--line)}
 .hero canvas{width:100%;max-width:640px;height:auto;display:block}
 </style>
 <section class="hero">
@@ -149,13 +152,11 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 .logo:hover{border-color:var(--heat)}
 .logo:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .logo canvas{width:100%;height:auto;display:block}
-.icons{display:flex;gap:10px;align-items:end}
-.icons canvas{width:auto;image-rendering:pixelated;background:#000;border-radius:50%}
 </style>
 <style>.ctl.follow input[type=range],.ctl.follow output,.ctl.retired input[type=range],.ctl.retired output{opacity:.4}</style>
 <section>
   <h2>Logo</h2>
-  <p>The current settings with a few logo parameters changed, and the launcher icon at 40 and 24 px beside each. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
+  <p>The current settings with a few logo parameters changed. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
   <div class="logos" id="logos"></div>
 </section>
 
@@ -202,7 +203,7 @@ const PRESETS = {
   /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
      added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26); lighter and tighter, the
      logo's u narrower and its waves closer, 2026-12-24 (#26, design/takes/README.md) */
-  'Take A':{"weight":0.1,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.05,"join":0.5,"taper":0,"taperLength":0.05,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"match","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":0.9,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.05,"logoSteamEnd":"taper"}
+  'Take A':{"weight":0.1,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.05,"join":0.5,"taper":0,"taperLength":0.05,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"match","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":0.9,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.06,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
 /* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
@@ -300,7 +301,7 @@ const GROUPS=[
     ['logoBowl','u shape',[['stem','Stem'],['cup','Cup']]],
     ['logoHandle','Handle',[['off','Off'],['on','On']]],
     ['logoSteamWeight','Steam weight',0.25,1,0.01,'Share of the stroke weight'],
-    ['logoSteamGap','Steam gap',0,0.3,0.005,'Space between the rim and the steam'],
+    ['logoSteamGap','Steam gap',-0.2,0.3,0.005,'Space between the rim and the steam; below 0 the waves come closer, down to touching the u\'s, never into them (where they already touch at 0, no closer)'],
     ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]],
     ['logoWaves','Steam waves',[[0,'None'],[1,'One per u'],[2,'Two per u']]],
     ['logoSteamHeight','Steam height',0.1,0.6,0.005,'Length of the logo\'s waves, share of cap height'],
@@ -786,48 +787,90 @@ function strokeSteam(ctx,lines,w){
   for(const l of lines){
     if(P.logoSteamEnd!=='taper'){ctx.lineWidth=w;ctx.beginPath();l.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();continue;}
     for(let k=0;k<l.length-1;k++){ctx.lineWidth=w*(1-0.65*k/(l.length-1));ctx.beginPath();ctx.moveTo(...l[k]);ctx.lineTo(...l[k+1]);ctx.stroke();}}}
+/* a logo u's strokes as point lists, each segment cut to pieces no longer than w/2 (its ink: discs of radius w/2) */
+function uInk(g){const step=P.weight/2;return g.d.concat(g.c).map(l=>{const out=[l[0]];
+  for(let j=1;j<l.length;j++){const [x0,y0]=l[j-1],[x1,y1]=l[j],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/step));
+    for(let m=1;m<=n;m++)out.push([x0+(x1-x0)*m/n,y0+(y1-y0)*m/n]);}return out;});}
+/* half the ink width at point k of n of a wave drawn by strokeSteam: the widest piece that meets it */
+const steamHalf=(sw,n,k)=>P.logoSteamEnd!=='taper'?sw/2:sw*(1-0.65*Math.max(0,k-1)/(n-1))/2;
+/* how far the logo's waves start above the x-height: the gap plus a stroke weight, as before, but never
+   so low that the wave's ink would enter the u's rim (its ink top is the x-height) */
+const steamLift=()=>Math.max(P.weight*P.logoSteamWeight/2,P.logoSteamGap+P.weight);
 function drawLogo(ctx,W,H,col,steamCol,word='sauuna'){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const tall=P.xheight*(1+P.logoRise)+P.logoSteamGap+P.weight+P.logoSteamHeight+0.1;
+  const tall=P.xheight*(1+P.logoRise)+steamLift()+P.logoSteamHeight+0.1;
   drawWordmark(ctx,W/2,H*0.9-P.logoRise*P.xheight*H*0.7/tall,H*0.78/tall,W*0.92,col,steamCol,word);
 }
-/* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW */
-function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
+/* the wordmark's layout in its own units (x from the first glyph's origin, y up from the baseline): the glyphs, their
+   x and lift, and the logo's waves as point lists, with their stroke weight */
+function logoLayout(word='sauuna'){
   const i0=word.indexOf('uu'),gs=layout(word);
   if(i0>=0){gs[i0]=logoU();gs[i0+1]=logoU();
     if(P.logoFlip==='on'){const g=gs[i0+1];mapG(g,([x,y])=>[g.w-x,y]);g.cx=g.w-g.cx;}}
   const pull=i0>=0?P.logoOverlap*(gs[i0].cupW+2*P.spacing):0;
-  const total=gs.reduce((a,g)=>a+adv(g),0)-pull,sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
+  const total=gs.reduce((a,g)=>a+adv(g),0)-pull;
   const dyOf=i=>i===i0?P.logoRise*P.xheight:i===i0+1?-P.logoRise*P.xheight:0;
-  const y0=P.xheight+P.logoSteamGap+P.weight,h=P.logoSteamHeight,amp=P.logoSteamAmp,sw=P.weight*P.logoSteamWeight;
-  ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
+  const y0=P.xheight+steamLift(),h=P.logoSteamHeight,amp=P.logoSteamAmp,sw=P.weight*P.logoSteamWeight;
   const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.spacing);x+=adv(g);});
-  gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));strokeG(ctx,g,col);ctx.restore();});
+  const waves=[];
   /* the logo's own waves (logoWaves), not the umlauts': shared over both u's, one more than per u, at least two */
-  if(i0>=0&&P.logoWaves>0){ctx.strokeStyle=steamCol;ctx.lineCap='round';
+  if(i0>=0&&P.logoWaves>0){
     const ca=xs[i0]+gs[i0].cx,cb=xs[i0+1]+gs[i0+1].cx,top=Math.max(dyOf(i0),dyOf(i0+1));
-    const waves=P.logoSteam==='shared'
+    const paths=P.logoSteam==='shared'
       ?steamPaths((ca+cb)/2,0,Math.max(2,P.logoWaves+1),h,amp,P.logoSteamCycles,Math.max(gs[i0].cupW*0.5,Math.abs(cb-ca)/2))
       :[i0,i0+1].flatMap(i=>steamPaths(xs[i]+gs[i].cx,0,P.logoWaves,h,amp,P.logoSteamCycles,gs[i].cupW*0.42));
     /* aligned: every wave at the height of the higher u; attached: each at its own u's height */
-    for(const w of waves){const x0=w[0][0],dy=P.logoSteamLevel==='aligned'?top:Math.abs(x0-ca)<=Math.abs(x0-cb)?dyOf(i0):dyOf(i0+1);
-      strokeSteam(ctx,[w.map(([x,y])=>[x,y+y0+dy])],sw);}}
+    for(const w of paths){const x0=w[0][0];let dy=P.logoSteamLevel==='aligned'?top:Math.abs(x0-ca)<=Math.abs(x0-cb)?dyOf(i0):dyOf(i0+1);
+      /* below a gap of 0, a wave also stays out of both u's ink, the other u's too where it passes over it: every
+         stroke of the u (stems, bowl, handle), sampled at most w/2 apart, a disc of radius w/2 at each sample, and
+         each point of the wave a disc as wide as the widest piece that meets it; never higher than at a gap of 0, so
+         the slider moves the waves steadily (where they already touch at 0, they come no closer), and from 0 up the
+         drawing is as before */
+      if(P.logoSteamGap<0){let need=0;const hw=P.weight/2;
+        for(const i of [i0,i0+1])for(const l of uInk(gs[i]))for(const [ux,uy] of l){const cx=xs[i]+ux,cy=uy+dyOf(i);
+          w.forEach(([x,y],k)=>{const R=hw+steamHalf(sw,w.length,k),dx=Math.abs(x-cx);
+            if(dx<R)need=Math.max(need,cy+Math.sqrt(R*R-dx*dx)-(y+y0+dy));});}
+        dy+=Math.min(need,Math.max(sw/2,P.weight)-steamLift());}
+      waves.push(w.map(([x,y])=>[x,y+y0+dy]));}}
+  return {i0,gs,xs,dyOf,total,waves,sw};
+}
+/* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW; with no `col`, the
+   waves alone */
+function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
+  const {gs,xs,dyOf,total,waves,sw}=logoLayout(word),sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
+  ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
+  if(col)gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));strokeG(ctx,g,col);ctx.restore();});
+  if(waves.length){ctx.strokeStyle=steamCol;ctx.lineCap='round';for(const w of waves)strokeSteam(ctx,[w],sw);}
   ctx.restore();
 }
-function drawIcon(cv,look){const ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,W);
+/* the product page's favicon (tools/specimen.mjs), in two shapes for the owner to pick from: 'uu', the logo's two
+   u's with no waves (owner, 2026-12-23), and 'waves', the logo's three waves alone, their ink box fitted to the
+   square. The page's is the waves in the logo's heat on white (owner, 2026-12-25): the
+   defaults. The font needs no launcher icon, so the lab shows none */
+const FAVICON={heat:['#fff','#d2541a'],orange:['#000','#FF8A3D'],ink:['#fff','#1e1a16']};
+function drawFavicon(cv,scheme='heat',shape='waves'){const [bg,ink]=FAVICON[scheme],ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,W,W);
+  if(shape==='waves'){
+    /* the waves' ink box from their geometry, not from pixels (so no wave is clipped, and the fit does not hang on
+       anti-aliasing): each point widened by half the widest piece that meets it (strokeSteam's taper) */
+    const {waves,sw}=withP({logoWaves:Math.max(1,P.logoWaves)},()=>logoLayout('uu'));if(!waves.length)return;
+    let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+    for(const w of waves)w.forEach(([x,y],k)=>{const r=steamHalf(sw,w.length,k);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r);});
+    const S=W*4,k=S*0.84/Math.max(x1-x0,y1-y0),tmp=cellCanvas(S,S),t=tmp.getContext('2d');
+    t.translate(S/2,S/2);t.scale(k,-k);t.translate(-(x0+x1)/2,-(y0+y1)/2);t.strokeStyle=ink;t.lineCap='round';
+    withP({logoWaves:Math.max(1,P.logoWaves)},()=>{for(const w of waves)strokeSteam(t,[w],sw);});
+    ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);return;}
   const tmp=cellCanvas(W*4,W*4),t=tmp.getContext('2d');
-  withP({...look,logoWaves:1},()=>drawLogo(t,W*4,W*4,'#FF8A3D','#FF8A3D','uu'));
+  withP({logoWaves:0,logoSteamHeight:0,logoSteamGap:-1},()=>drawLogo(t,W*4,W*4,ink,ink,'uu'));
   ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);}
 function buildLogos(){
   const el=document.getElementById('logos');
-  if(!el.childElementCount)el.innerHTML=LOGO_LOOKS.map(([l],k)=>`<button type="button" class="logo" data-look="${k}" aria-label="Load the ${esc(l)} logo settings"><canvas id="lg_${k}" width="640" height="220"></canvas><span class="icons"><canvas id="ic40_${k}" width="40" height="40" style="width:80px"></canvas><canvas id="ic24_${k}" width="24" height="24" style="width:48px"></canvas><span class="hint">${esc(l)}</span></span></button>`).join('');
+  if(!el.childElementCount)el.innerHTML=LOGO_LOOKS.map(([l],k)=>`<button type="button" class="logo" data-look="${k}" aria-label="Load the ${esc(l)} logo settings"><canvas id="lg_${k}" width="640" height="220"></canvas><span class="hint">${esc(l)}</span></button>`).join('');
   const ink=getComputedStyle(document.body).color,heat=tok('--heat');
-  LOGO_LOOKS.forEach(([,o],k)=>{const cv=document.getElementById('lg_'+k);withP(o,()=>drawLogo(cv.getContext('2d'),cv.width,cv.height,ink,heat));
-    drawIcon(document.getElementById('ic40_'+k),o);drawIcon(document.getElementById('ic24_'+k),o);});
+  LOGO_LOOKS.forEach(([,o],k)=>{const cv=document.getElementById('lg_'+k);withP(o,()=>drawLogo(cv.getContext('2d'),cv.width,cv.height,ink,heat));});
   const h=document.getElementById('heroLogo');drawLogo(h.getContext('2d'),h.width,h.height,ink,heat);
   if(lview==='logo'){const a=document.getElementById('pLogoLight'),d=document.getElementById('pLogoDark');
     drawLogo(a.getContext('2d'),a.width,a.height,ink,heat);drawLogo(d.getContext('2d'),d.width,d.height,'#FF8A3D','#FFB07A');
-    drawIcon(document.getElementById('pIc40'),{});drawIcon(document.getElementById('pIc24'),{});}
+    for(const [sh,sc] of [['waves','heat'],['waves','orange'],['waves','ink'],['uu','heat'],['uu','orange'],['uu','ink']])for(const n of [32,16])drawFavicon(document.getElementById(`fav_${sh}_${sc}_${n}`),sc,sh);}
 }
 document.getElementById('logos').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;
   Object.assign(P,LOGO_LOOKS[+b.dataset.look][1]);syncControls();save();schedule();});

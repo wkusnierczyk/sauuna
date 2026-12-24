@@ -6,7 +6,7 @@
 //   site/specimen/*.svg        the specimen: the capitals, the lowercase, the figures and marks, the
 //                              heat waves on ä ö ü, and a sample at watch sizes on black
 //   site/img/sauuna-logo.svg   the logo, as logo/sauuna-logo.svg, its colours following the page's scheme
-//   site/img/favicon-32.png    the launcher icon the lab draws, at 32 and 180 px
+//   site/img/favicon-32.png    the logo's three waves in its heat on white (the lab's drawFavicon), at 32 and 180 px
 //   site/img/favicon-180.png
 //   site/img/og-preview.jpg    the link preview, 1200 x 630: the logo and a line set in Sauuna
 //
@@ -295,8 +295,8 @@ try {
     const logo = window.sauunaLogo.svg(SCHEME.light.ink, SCHEME.light.heat);
     const logoDark = window.sauunaLogo.svg(SCHEME.dark.ink, SCHEME.dark.heat);
 
-    // The favicons: the launcher icon the lab draws (drawIcon), at 32 and 180 px.
-    const png = (n) => { const cv = cellCanvas(n, n); drawIcon(cv, {}); return cv.toDataURL('image/png'); };
+    // The favicons: the logo's three waves alone, in its heat on white (the lab's drawFavicon), at 32 and 180 px.
+    const png = (n) => { const cv = cellCanvas(n, n); drawFavicon(cv, 'heat', 'waves'); return cv.toDataURL('image/png'); };
 
     // The link preview: the page's light ground, the logo, and a line set in Sauuna under it.
     const og = (() => {
