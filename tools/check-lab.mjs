@@ -323,7 +323,7 @@ try {
       [`${TAKE}, taper 0.85 over 0.05 on the lower ends`, () => load({ taper: 0.85, taperLength: 0.05, taperAt: 'bottom' })],
       ['Heavy, taper 0.85 over 0.05 on the upper ends', async () => { await preset('Heavy'); await slider('taper', 0.85); await slider('taperLength', 0.05); await page.locator('label[for="taperAt_top"]').click({ timeout: CLICK_MS }); }],
       // the waist's range ends: at 0.66, Take A's P (Follow) and the Proposal's (Own 0.44) would leave their bowls
-      // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
+      // smaller than B's lower bowl, so the floor holds them 0.01 taller than it
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
       ['Proposal at waist 0.66', async () => { await preset('Proposal'); await slider('waist', 0.66); }],
       // P at Match at the waist's ends (its bowl like B's upper bowl at 0.46, like its lower at 0.66), and the
@@ -333,8 +333,9 @@ try {
       ['Proposal at weight 0.26, waist 0.66', async () => { await preset('Proposal'); await slider('weight', 0.26); await slider('waist', 0.66); }],
       // R's retired row set apart from P's: R still draws P's bowl
       [`${TAKE}, R's retired row at Own 0.1`, () => load({ waistFrom_R: 'own', waist_R: 0.1 })],
-      // the boundary: P and R at Own 0.43 against a waist of 0.57, a bowl as tall as B's lower bowl but for rounding
-      [`${TAKE} at waist 0.57, P and R at Own 0.43`, () => load({ waist: 0.57, waistFrom_P: 'own', waist_P: 0.43, waistFrom_R: 'own', waist_R: 0.43 })],
+      // the floor's boundary: P at Own exactly the floor's share (waist 0.57, Take A's weight), where rounding decides
+      // whether the floor or P's own share draws it; either way the bowl is 0.01 taller than B's lower bowl
+      [`${TAKE} at waist 0.57, P at Own on the floor`, () => { const h = (1 - take.weight / 2) - take.weight / 2; return load({ waist: 0.57, waistFrom_P: 'own', waist_P: 1 - (0.57 * h + 0.01) / h }); }],
       // the s's middle a hair off the x-height box's middle, where e's bar is found through a tiny sin (Codex, #29)
       ...[0.49999, 0.5, 0.50001].map((v) => [`${TAKE}, squareness 6, s at Own ${v}`, () => load({ squareness: 6, waistFrom_s: 'own', waist_s: v })]),
     ];
@@ -474,6 +475,20 @@ try {
       if (name === TAKE) report.push(`family rules: ${fams.size} families (${[...fams].join(', ')})`);
     }
     report.push(`family rules: ${rules} rules checked in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')})`);
+  })();
+  // The Waists row of P and R shows the share P is drawn at (bowlShare()), and "held" where the floor holds it.
+  await (async () => {
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    for (const [name, o, held] of [[TAKE, {}, false], [`${TAKE} at waist 0.66, P at Match`, { waist: 0.66, waistFrom_P: 'match' }, true]]) {
+      const got = await page.evaluate((o) => {
+        window.sauunaLogo.load(o);
+        const G = window.sauunaGeometry, l = G.glyph('P').d[0], ys = l.map((p) => p[1]), w = G.pen().weight;
+        return { text: document.getElementById('o_waist_P')?.textContent ?? '', share: (l[l.length - 1][1] - w / 2) / (1 - w) };
+      }, { ...take, ...o });
+      const want = `${got.share.toFixed(2)}${held ? ' held' : ''}`;
+      if (got.text !== want) problems.push(`in ${name}, the P R bowl row shows "${got.text}", not "${want}"`);
+    }
+    report.push('the P R bowl row: shows the share P is drawn at, held where the floor holds it');
   })();
   // A saved state or take from before #26 lacks the keys the presets now set (waistFrom_* for the middles), so it
   // must load with the modes those keys had by default then, not the presets' rules: loaded through the lab's own

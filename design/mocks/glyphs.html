@@ -848,9 +848,12 @@ function buildControls(){
   document.getElementById('skelSeg').innerHTML=`<input type="radio" name="skel" id="skel_off" value="off" checked><label for="skel_off">Ink only</label><input type="radio" name="skel" id="skel_on" value="on"><label for="skel_on">Ink and skeleton</label>`;
   document.getElementById('pixSeg').innerHTML=`<input type="radio" name="pixm" id="pix_aa" value="aa" checked><label for="pix_aa">Antialiased (AMOLED)</label><input type="radio" name="pixm" id="pix_mip" value="mip"><label for="pix_mip">64 colours (MIP)</label><input type="radio" name="pixm" id="pix_mono" value="mono"><label for="pix_mono">1-bit</label>`;
 }
-/* a waist slider holds the glyph's own height; dimmed when it matches the 8; the number shows where it is drawn */
+/* a waist slider holds the glyph's own height; dimmed when it matches the 8; the number shows where it is drawn: for
+   P and R the share bowlShare() draws them at, marked "held" where the floor holds it (design.md §4.11) */
 function syncFollow(){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist'){const k=it[0].slice(6),m=P['waistFrom_'+k],el=document.getElementById(it[0]);if(!el)continue;
-  el.disabled=m==='match'||m==='top'||m==='s';el.closest('.ctl').classList.toggle('follow',el.disabled);document.getElementById('o_'+it[0]).textContent=mid(k).toFixed(2);}}
+  el.disabled=m==='match'||m==='top'||m==='s';el.closest('.ctl').classList.toggle('follow',el.disabled);
+  const v=k==='P'?bowlShare():mid(k),held=k==='P'&&v<mid('P')-1e-12,o=document.getElementById('o_'+it[0]);
+  o.textContent=v.toFixed(2)+(held?' held':'');o.title=held?'Held by the floor: the bowl at least 0.01 taller than both of B\'s bowls':'';}}
 function setAllWaists(m){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist')P['waistFrom_'+it[0].slice(6)]=m;syncControls();save();schedule();}
 function syncControls(){syncFollow();
   for(const [,items] of GROUPS)for(const it of items){const id=it[0];
