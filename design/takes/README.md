@@ -18,7 +18,7 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). |
+| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter, with a narrower logo u and closer waves, from 2026-12-24 (below). |
 
 From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged, and now has logo parameters of its own, which a take saved without them takes from its steam as saved, so its logo draws as before (Take A's keeps its three shared waves):
 
@@ -52,3 +52,58 @@ Also from 2026-12-23, a tapered stroke's tip is exactly (1 − taper) of the wei
 tapered stroke at the width of its middle, so the tips came out a little wider and a short strong taper's ends a little
 higher than reckoned; now each piece takes the width at its end nearer the tip. This changes only takes with `taper`
 above 0: Take A has none.
+
+From 2026-12-24 (#26, design 0.4), the features a reader compares line up exactly, by rule (`design.md` §4.11). Two
+kinds of change:
+
+- **Glyph fixes, in every take:** the bowl of the double-storey `a` sits on the baseline (it dipped a quarter of a
+  weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
+  box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
+  ended half a weight deeper); `R` draws `P`'s bowl, so its own Waists row is retired (`waist_R` and `waistFrom_R` stay in a
+  take so it loads; Take A's two rows were equal, and no saved take has them apart); `P`'s (and so `R`'s) bowl is held by
+  a floor, at least 0.01 of the cap height taller than both of `B`'s bowls, so a take whose `P` bowl is not is redrawn
+  with it (Take A's lies above the floor, before and after its new settings, and moves not at all). And every round's skeleton now has its top, bottom and sides as points, placed
+  exactly: a point at a quadrant angle had landed off its height by the rounding of a near-zero sine raised to a power,
+  which at `join` below 1, where a curve is squared against a stem, is large; such points now move along the flat run
+  or stem (by up to 0.034 in the old Take A, at `join` 0.5). The drawing is unchanged; the skeletons, which the
+  generator reads, change.
+- **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
+  centre line of the `s`'s middle stroke). A take saved before keeps its own options, and a saved state or take that lacks
+  a `waistFrom_*` key loads it with its default from before (Own for most), as it did: the presets set the new modes
+  themselves. Take A also moves `Y`
+  from Follow to Match, and the presets' other middles (`2 5 6 9`, `E F G H K M X Y`) match the 8's waist, as Take A's
+  already did.
+
+Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_Y` `match`, and `waistFrom_X` `match`, which
+moves nothing: its Follow sat on the waist only because `waist_X` is 0.54) and
+in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named, at Take A's settings
+before the change of settings below (weight 0.115):
+
+| Feature | Before | From 2026-12-24 |
+|:--|:--|:--|
+| `a`: the bar closing its bowl | 0.440 | 0.472, on the `s`'s middle |
+| `a`: its bowl's ink bottom | −0.029 | 0, on the baseline |
+| `e`: its bar | 0.403 | 0.472, on the `s`'s middle |
+| `Y`: its fork | 0.593 | 0.589, on the 8's waist |
+| `m`: where the arches spring | 0.414 | 0.400, as `n` |
+| `y`: where the bowl springs | 0.366 | 0.400, as `n` |
+| `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
+
+`P` and `R` keep their bowls (0.615 tall, against 0.531 for `B`'s lower bowl and 0.354 for its upper), larger than
+`B`'s lower bowl on purpose and above the floor (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
+(`logo/`) is redrawn: its `a` changed.
+
+Also from 2026-12-24 (#26), Take A takes the owner's new settings, in its preset and in `take-a.json`:
+
+| Setting | Before | From 2026-12-24 | What it changes |
+|:--|:--|:--|:--|
+| `weight` | 0.115 | 0.1 | every stroke thinner: the font lighter, its counters and apertures roomier |
+| `spacing` | 0.055 | 0.05 | less space each side of every glyph: the text tighter |
+| `logoCup` | 1 | 0.9 | the logo's u narrower |
+| `logoSteamGap` | 0.1 | 0.05 | the logo's waves closer to the rim |
+| `taperLength` | 0.3 | 0.05 | nothing: `taper` is 0 |
+
+The heights that follow the weight move with it: the 8's waist and the capital middles from 0.589 to 0.590, the `s`'s
+middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
+to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
+(`logo/`) and the product page are redrawn from it.

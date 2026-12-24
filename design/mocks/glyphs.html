@@ -188,15 +188,21 @@ const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,w
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
   waist_hyphen:0.43,waistFrom_hyphen:'match',waist_endash:0.43,waistFrom_endash:'match',waist_plus:0.455,waistFrom_plus:'match',waist_times:0.455,waistFrom_times:'match',waist_middot:0.455,waistFrom_middot:'match',waist_colon:0.475,waistFrom_colon:'match',waist_degree:1,waistFrom_degree:'match',waist_prime:1,waistFrom_prime:'match',waist_quote:1,waistFrom_quote:'match',waist_dquote:1,waistFrom_dquote:'match',
     logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
+/* the rules of shared heights (design.md §4.11, #26), as the presets other than Take A choose them: the middles of
+   2 5 6 9 and E F G H K M X Y on the 8's waist, a and e on the s's middle. PROPOSAL keeps the modes from before #26,
+   so a saved state or take without these keys loads as it did */
+const ALIGNED={waistFrom_2:'match',waistFrom_5:'match',waistFrom_69:'match',waistFrom_E:'match',waistFrom_F:'match',waistFrom_G:'match',waistFrom_H:'match',
+  waistFrom_K:'match',waistFrom_M:'match',waistFrom_X:'match',waistFrom_Y:'match',waistFrom_a:'s',waistFrom_e:'s'};
 const PRESETS = {
-  'Proposal':{},
-  'Softer':{squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
-  'Squarer':{squareness:4.6,terminals:'flat',weight:0.15,aperture:0.5},
-  'Light':{weight:0.11,spacing:0.08},
-  'Heavy':{weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
+  'Proposal':{...ALIGNED},
+  'Softer':{...ALIGNED,squareness:2.3,weight:0.17,aperture:0.62,terminals:'round'},
+  'Squarer':{...ALIGNED,squareness:4.6,terminals:'flat',weight:0.15,aperture:0.5},
+  'Light':{...ALIGNED,weight:0.11,spacing:0.08},
+  'Heavy':{...ALIGNED,weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
   /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
-     added at their defaults on 2026-12-23 (#2, design/takes/README.md) */
-  'Take A':{"weight":0.115,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.055,"join":0.5,"taper":0,"taperLength":0.3,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"follow","waist_Y":0.545,"waistFrom_Y":"follow","waist_a":0.66,"waistFrom_a":"match","waist_e":0.445,"waistFrom_e":"follow","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":1,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.1,"logoSteamEnd":"taper"}
+     added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26); lighter and tighter, the
+     logo's u narrower and its waves closer, 2026-12-24 (#26, design/takes/README.md) */
+  'Take A':{"weight":0.1,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.05,"join":0.5,"taper":0,"taperLength":0.05,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"match","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":0.9,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.05,"logoSteamEnd":"taper"}
 };
 const KEY='sauuna-lab-v1';
 /* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
@@ -209,8 +215,8 @@ const loaded=o=>{o={...o};
   if(o.logoSteamAmp==null&&o.steamAmp!=null)o.logoSteamAmp=o.steamAmp*1.3;
   if(o.logoSteamCycles==null&&o.steamCycles!=null)o.logoSteamCycles=o.steamCycles;
   if(o.steam===1)o.steam=2;return o;};
-let P = {...PROPOSAL};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...P,...loaded(s)};}}catch(e){}
+let P = {...PROPOSAL,...PRESETS['Proposal']};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...PROPOSAL,...loaded(s)};}}catch(e){}
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
 hot?.snapshot(()=>P);
@@ -240,8 +246,7 @@ const GROUPS=[
     ['waist_H','H crossbar','waist'],
     ['waist_K','K junction','waist'],
     ['waist_M','M vertex','waist'],
-    ['waist_P','P bowl','waist'],
-    ['waist_R','R bowl','waist'],
+    ['waist_P','P R bowl','waist'],
     ['waist_S','S waist','waist'],
     ['waist_W','W middle vertex','waist'],
     ['waist_X','X crossing','waist'],
@@ -311,8 +316,16 @@ const GROUPS=[
 const ASC=1.04, DESC=-0.26;
 /* jq: quadrants (0 = 0..90°, 1 = 90..180°, …) where the curve meets a stem; those are squared by `join` */
 const joinN=()=>P.squareness*(1+9*(1-P.join));
-function se(cx,cy,rx,ry,a,jq){const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t),q=Math.floor((((a%360)+360)%360)/90),e=2/(jq&&jq.includes(q)?joinN():P.squareness);return [cx+rx*Math.sign(c)*Math.abs(c)**e, cy+ry*Math.sign(s)*Math.abs(s)**e];}
-function arc(cx,cy,rx,ry,a0,a1,jq){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)/(jq?1:3))),o=[];for(let i=0;i<=n;i++)o.push(se(cx,cy,rx,ry,a0+(a1-a0)*i/n,jq));return o;}
+/* a point of a superellipse at angle a. cos and sin within 1e-12 of 0 are 0, as they are at the quadrant angles: in
+   floating point sin(180°) is 1.2e-16, which raised to 2/n is about 1e-6, not 0 */
+const snap0=v=>Math.abs(v)<1e-12?0:v;
+function se(cx,cy,rx,ry,a,jq){const t=a*Math.PI/180,c=snap0(Math.cos(t)),s=snap0(Math.sin(t)),q=Math.floor((((a%360)+360)%360)/90),e=2/(jq&&jq.includes(q)?joinN():P.squareness);return [cx+rx*Math.sign(c)*Math.abs(c)**e, cy+ry*Math.sign(s)*Math.abs(s)**e];}
+/* an arc of a superellipse from angle a0 to a1, every 3° (1° where it meets a stem), and at every quadrant angle
+   (0°, 90°, 180°, ...) inside it, so a round's top, bottom and sides are points of its skeleton, exactly (#26) */
+function arc(cx,cy,rx,ry,a0,a1,jq){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)/(jq?1:3))),lo=Math.min(a0,a1),hi=Math.max(a0,a1),as=[];
+  for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,k=Math.round(a/90)*90;as.push(Math.abs(a-k)<1e-9?k:a);}
+  for(let k=Math.ceil(lo/90)*90;k<hi;k+=90)if(k>lo&&!as.includes(k))as.push(k);
+  as.sort((p,q)=>a1>=a0?p-q:q-p);return as.map(a=>se(cx,cy,rx,ry,a,jq));}
 function quad(p0,p1,p2){const o=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;o.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]]);}return o;}
 function box(W,b,t){const s=P.weight,L=s/2,R=W-s/2,B=b+s/2,T=t-s/2;return {L,R,B,T,cx:(L+R)/2,cy:(B+T)/2,rx:(R-L)/2,ry:(T-B)/2};}
 function G(W){return {w:W,d:[],c:[],dots:[],waves:[],p(...pts){this.d.push(pts.flat().length&&Array.isArray(pts[0][0])?pts.flat():pts);return this;},closed(pts){this.c.push(pts);return this;},dot(x,y,r){this.dots.push([x,y,r]);return this;},wave(pts){this.waves.push(pts);return this;}};}
@@ -323,14 +336,16 @@ const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
-   top (6 9 and a only): the height of the 8's top bowl.
+   top (6 9 and a only): the height of the 8's top bowl; s (a and e only): the share of the s's middle, so the bar that
+   closes a's bowl and the e's bar lie exactly on the centre line of the s's middle stroke (#26). R's bowl is P's: R has
+   no row of its own (#26), and waist_R and waistFrom_R are retired, kept so saved takes load.
    The marks between figures (design.md §12.1) take a share of the figures' height, as the 8's waist does: the centre of
    - – + × ·, and the waist between the dots of : (each dot at the centre of its half, so at Match the 8's bowls; the
    upper dot of ; is the colon's). ° ′ ' " give the height of their ink's top instead (figY of the share, plus half a
    weight: 1 is the cap height), and Match hangs them from the cap height, where the figures' ink ends, not from the
    waist; Follow still moves their own height with the waist. */
 const WAIST0=0.54,HUNG=new Set(['degree','prime','quote','dquote']);
-const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='match'?(hung?1:P.waist):m==='top'?1-P.waist:m==='follow'?v+(P.waist-WAIST0):v;return hung?Math.min(1,Math.max(0.5,r)):Math.min(0.9,Math.max(0.1,r));};
+const mid=k=>{const v=P['waist_'+k],m=P['waistFrom_'+k],hung=HUNG.has(k),r=m==='match'?(hung?1:P.waist):m==='top'?1-P.waist:m==='s'?mid('s'):m==='follow'?v+(P.waist-WAIST0):v;return hung?Math.min(1,Math.max(0.5,r)):Math.min(0.9,Math.max(0.1,r));};
 /* a mark's height in the figures: the share s of the figure box, from the baseline's stroke centre to the cap height's */
 const figY=s=>yAt(box(0,0,1),s);
 const colonYs=()=>{const b=box(0,0,1),m=figY(mid('colon'));return [(b.B+m)/2,(m+b.T)/2];};
@@ -362,12 +377,22 @@ function markArm(plain,y,diag){const w=P.weight,need=4*dotR();
   const inFace=m=>{const b=ink(m);return y+b[3]<=ASC&&y+b[1]>=DESC;};
   if(!inFace(a))a=edge(inFace,a)[0];
   return a;}
-/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink no lower than the
-   descender's */
-function comma(g,x){const r=dotR(),e=Math.max(-0.16,DESC+P.weight/2);g.dot(x,r,r);g.p(quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]));return g;}
+/* the comma: the period's dot with a tail curling down to the left, under the baseline, its ink ending exactly at the
+   parentheses' depth (the lowest ink of ( as drawn: -0.16 with round ends), whatever the terminals and taper (#26) */
+const parenDepth=()=>strokeYs(GLYPHS['(']().d[0])[0];
+function comma(g,x){const r=dotR(),tail=e=>quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]);
+  g.dot(x,r,r);g.p(tail(endAt(tail,parenDepth(),-0.16+P.weight/2)));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
+/* the share at which the bowl of P (and R, which draws P's) closes: see 'P'. A continuous floor: P's own share, but never
+   so high that the bowl is less than PR_MARGIN taller than the larger of B's two bowls. Those are at most 0.9 of the
+   height between the strokes' centres, so the bowl never reaches the baseline at any weight the lab allows */
+const PR_MARGIN=0.01;
+const bowlShare=()=>{const b=box(0,0,1),h=b.T-b.B,sb=mid('B');return Math.min(mid('P'),1-(Math.max(sb,1-sb)*h+PR_MARGIN)/h);};
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
+/* where the arches of n h m r and the bowls of u y spring from their stems: the arc's centre, this share of the
+   x-height box from its top (arches) or its bottom (bowls); one value, so they all spring at one height (#26) */
+const ARCH=0.5;
 
 const GLYPHS={
  '0':()=>{const g=G(FW()),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));
@@ -457,10 +482,12 @@ const GLYPHS={
  'M':()=>{const g=G(CW(1.25)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.cx,yAt(b,mid('M'))],[b.R,b.T],[b.R,b.B]));return g;},
  'N':()=>{const g=G(CW(1.04)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.R,b.B],[b.R,b.T]));return g;},
  'O':()=>{const g=G(CW(1.14)),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
- 'P':()=>pG(mid('P')),
+ /* P's and R's bowls are larger than B's lower bowl, and not like its upper bowl either (the owner, design.md §4.11):
+    their own share (Waists), held by bowlShare() at least PR_MARGIN taller than the larger of B's bowls */
+ 'P':()=>pG(bowlShare()),
  /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
  'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
- 'R':()=>{const s=mid('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
+ 'R':()=>{const s=bowlShare(),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
    const top=arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270);
@@ -478,31 +505,34 @@ const GLYPHS={
    if(P.aStorey==='single'){g.closed(arc(bcx,b.cy,brx,b.ry,0,360,[0,3]));g.p(line([b.R,b.T],[b.R,b.B]));return g;}
    const hB=(b.T-b.B)*mid('a'),ryB=hB/2,top=Math.min(b.T-P.weight,b.B+Math.max(0.02,hB-P.weight*0.5)/1.24);
    g.p([...arc(b.cx,b.T-(b.T-top)*0.62,b.rx,(b.T-top)*0.62,170-P.aperture*30,0),[b.R,b.B]]);
-   g.closed(arc(bcx,b.B-P.weight*0.25+ryB,brx,ryB,0,360,[0,3]));return g;},
+   /* the bowl sits on the baseline, as every round does (no overshoot); its top, the bar it closes with, at mid('a') */
+   g.closed(arc(bcx,b.B+ryB,brx,ryB,0,360,[0,3]));return g;},
  'b':()=>{const g=GLYPHS['d']();return mapG(g,([x,y])=>[g.w-x,y]);},
  'c':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X),a=apC();g.p(arc(b.cx,b.cy,b.rx,b.ry,a,360-a));return g;},
  'd':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p(line([b.R,ASC-P.weight/2],[b.R,b.B]));return g;},
  'e':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),y=yAt(b,mid('e')),a=apC()*0.85,
    t=(y-b.cy)/b.ry,th=Math.asin(Math.sign(t)*Math.min(1,Math.abs(t))**(P.squareness/2))*180/Math.PI;
-   g.p([se(b.cx,b.cy,b.rx,b.ry,180-th),se(b.cx,b.cy,b.rx,b.ry,th),...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
+   /* the bar's ends at its height y itself, not at se()'s y of the angle found for it, which near the middle (t about
+      1e-5, squareness 6) rounds through the snap of a tiny sin to 0 */
+   g.p([[se(b.cx,b.cy,b.rx,b.ry,180-th)[0],y],[se(b.cx,b.cy,b.rx,b.ry,th)[0],y],...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
  'h':()=>{const g=GLYPHS['n']();g.p(line([P.weight/2,P.xheight-P.weight/2],[P.weight/2,ASC-P.weight/2]));return g;},
  'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,X+P.weight*1.6+0.03,dotR());return g;},
  'l':()=>{const g=G(P.lTail==='on'?LW(0.42):Math.max(P.weight,0.16)),b=box(g.w,0,ASC);
    if(P.lTail!=='on'){g.p(line([b.cx,b.B],[b.cx,b.T]));return g;}
    const x=b.L+P.weight*0.1,r=Math.min(0.16,(b.R-x)*0.7);g.p([[x,b.T],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);return g;},
- 'm':()=>{const X=P.xheight,g=G(LW(1.38)),b=box(g.w,0,X),xm=b.cx,ry=(b.T-b.B)*0.48;
+ 'm':()=>{const X=P.xheight,g=G(LW(1.38)),b=box(g.w,0,X),xm=b.cx,ry=(b.T-b.B)*ARCH;
    g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc((b.L+xm)/2,b.T-ry,(xm-b.L)/2,ry,180,0,[1]),[xm,b.B]]);g.p([...arc((xm+b.R)/2,b.T-ry,(b.R-xm)/2,ry,180,0,[1]),[b.R,b.B]]);return g;},
- 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
+ 'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
  'o':()=>{const X=P.xheight,g=G(LW(0.98)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
  'p':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[1,2]));g.p(line([b.L,b.T],[b.L,DESC+P.weight/2]));return g;},
- 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82,[1]));return g;},
+ 'r':()=>{const X=P.xheight,g=G(LW(0.62)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.R,b.T-ry,b.R-b.L,ry,180,82,[1]));return g;},
  's':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X),m=yAt(b,mid('s')),a=apOpen()-20;
    g.p([...arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270),...arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,90,-a)]);return g;},
  't':()=>{const X=P.xheight,g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,0.92],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);g.p(line([b.L,X-P.weight/2],[b.R,X-P.weight/2]));return g;},
- 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));return g;},
+ 'u':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));return g;},
  'x':()=>{const X=P.xheight,g=G(LW(0.88)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.B]));g.p(line([b.R,b.T],[b.L,b.B]));return g;},
- 'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*0.45,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
+ 'y':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH,dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.3,dy]]);return g;},
  'f':()=>{const g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,top=ASC-P.weight/2,r=Math.min(0.14,(b.R-x)*0.8);
    g.p([[x,b.B],[x,top-r],...arc(x+r,top-r,r,r,180,90),[b.R,top]]);g.p(line([b.L,P.xheight-P.weight/2],[b.R,P.xheight-P.weight/2]));return g;},
@@ -810,7 +840,7 @@ function buildControls(){
     const [id,label]=it;
     if(it[2]==='waistAll')return `<div class="ctl"><div class="top"><span>${esc(label)}</span></div><div class="seg">${[['own','Own'],['follow','Follow'],['match','Match']].map(([v,l])=>`<button type="button" data-waistall="${v}">${l}</button>`).join('')}</div><span class="hint">Follow keeps each glyph's own offset from the waist; Match puts it at the waist</span></div>`;
     if(it[2]==='note')return `<p class="hint" style="grid-column:1/-1;margin:0">${esc(label)}</p>`;
-    if(it[2]==='waist'){const k=id.slice(6),opts=[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[])];
+    if(it[2]==='waist'){const k=id.slice(6),opts=[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[]),...(k==='a'||k==='e'?[['s','s middle']]:[])];
       return `<div class="ctl wrow"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><div class="seg" role="radiogroup" aria-label="${esc(label)} height">${opts.map(([v,l])=>`<input type="radio" name="waistFrom_${k}" id="waistFrom_${k}_${v}" value="${v}"><label for="waistFrom_${k}_${v}">${l}</label>`).join('')}</div><input type="range" id="${id}" min="${it[3]??0.15}" max="${it[4]??0.85}" step="0.005" aria-label="${esc(label)}, own height"></div>`;}
     if(Array.isArray(it[2]))return `<div class="ctl"><div class="top"><span id="lb_${id}">${esc(label)}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb_${id}">${it[2].map(([v,l])=>`<input type="radio" name="${id}" id="${id}_${v}" value="${v}"><label for="${id}_${v}">${esc(l)}</label>`).join('')}</div></div>`;
     const [,,min,max,step,hint]=it;return `<div class="ctl"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" title="${esc(hint)}" aria-describedby="h_${id}"><span class="hint" id="h_${id}">${esc(hint)}</span></div>`;}).join('')}</div></div>`).join('');
@@ -818,9 +848,12 @@ function buildControls(){
   document.getElementById('skelSeg').innerHTML=`<input type="radio" name="skel" id="skel_off" value="off" checked><label for="skel_off">Ink only</label><input type="radio" name="skel" id="skel_on" value="on"><label for="skel_on">Ink and skeleton</label>`;
   document.getElementById('pixSeg').innerHTML=`<input type="radio" name="pixm" id="pix_aa" value="aa" checked><label for="pix_aa">Antialiased (AMOLED)</label><input type="radio" name="pixm" id="pix_mip" value="mip"><label for="pix_mip">64 colours (MIP)</label><input type="radio" name="pixm" id="pix_mono" value="mono"><label for="pix_mono">1-bit</label>`;
 }
-/* a waist slider holds the glyph's own height; dimmed when it matches the 8; the number shows where it is drawn */
+/* a waist slider holds the glyph's own height; dimmed when it matches the 8; the number shows where it is drawn: for
+   P and R the share bowlShare() draws them at, marked "held" where the floor holds it (design.md §4.11) */
 function syncFollow(){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist'){const k=it[0].slice(6),m=P['waistFrom_'+k],el=document.getElementById(it[0]);if(!el)continue;
-  el.disabled=m==='match'||m==='top';el.closest('.ctl').classList.toggle('follow',el.disabled);document.getElementById('o_'+it[0]).textContent=mid(k).toFixed(2);}}
+  el.disabled=m==='match'||m==='top'||m==='s';el.closest('.ctl').classList.toggle('follow',el.disabled);
+  const v=k==='P'?bowlShare():mid(k),held=k==='P'&&v<mid('P')-1e-12,o=document.getElementById('o_'+it[0]);
+  o.textContent=v.toFixed(2)+(held?' held':'');o.title=held?'Held by the floor: the bowl at least 0.01 taller than both of B\'s bowls':'';}}
 function setAllWaists(m){for(const it of GROUPS.flatMap(g=>g[1]))if(it[2]==='waist')P['waistFrom_'+it[0].slice(6)]=m;syncControls();save();schedule();}
 function syncControls(){syncFollow();
   for(const [,items] of GROUPS)for(const it of items){const id=it[0];
@@ -907,7 +940,7 @@ document.getElementById('groups').addEventListener('click',e=>{const b=e.target.
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
   P={...PROPOSAL,...loaded(PRESETS[b.dataset.preset]),...viewOf(P)};
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
-document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
+document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL,...PRESETS['Proposal']};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
 document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
   navigator.clipboard.writeText(txt).then(()=>{st.textContent='Copied.';},()=>{st.textContent='Copy refused here: '+txt.replace(/\s+/g,' ');});});
 document.getElementById('skelSeg').addEventListener('change',e=>{skel=e.target.value==='on';buildSheet();});
@@ -921,10 +954,16 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=Math.min(188,Math.max(96,hr+(secs%7===0?-3:1)));
   drawDial(document.getElementById('dialA'),null);drawDial(document.getElementById('dialM'),P.dialPixels==='mono'?'mono':'mip');}
   requestAnimationFrame(tick);}
-/* read-only geometry for the checks (tools/check-lab.mjs): a glyph's skeleton in the current settings, as a copy, and
-   the pen. Not the export: that is window.sauunaModel (design.md §8, #3) */
+/* read-only geometry for the checks (tools/check-lab.mjs): a glyph's skeleton in the current settings, as a copy, the
+   pen and the lines. Not the export: that is window.sauunaModel (design.md §8, #3) */
 window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
   pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
+  /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), and the rounds' exponent */
+  metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness}),
+  /* the lowest and highest y of each stroke's ink, as strokeG draws it with round joins (exact there): an open stroke's
+     from strokeYs (caps, butt corners, taper), a closed one (never capped or tapered) half a weight past its skeleton.
+     Flat terminals draw mitred joins, which neither models: a polyline's vertex there passes these by under 3e-7 */
+  strokeInk:ch=>{const g=GLYPHS[ch](),w=P.weight;return {d:g.d.map(l=>strokeYs(l)),c:g.c.map(l=>{const ys=l.map(p=>p[1]);return [Math.min(...ys)-w/2,Math.max(...ys)+w/2];})};},
   /* a glyph's ink as drawn: stroked into a canvas of its own at 2000 px a cap height, its bounds [x0, y0, x1, y1] read
      from the pixels, in cap heights (to a pixel, 1/2000) */
   ink:ch=>{const g=GLYPHS[ch](),b=inkBounds(g),S=2000,X0=Math.floor((b[0]-0.05)*S),Y1=Math.ceil((b[3]+0.05)*S),
