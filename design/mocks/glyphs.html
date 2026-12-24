@@ -383,8 +383,9 @@ const parenDepth=()=>strokeYs(GLYPHS['(']().d[0])[0];
 function comma(g,x){const r=dotR(),tail=e=>quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]);
   g.dot(x,r,r);g.p(tail(endAt(tail,parenDepth(),-0.16+P.weight/2)));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
-/* the share at which the bowl of P or R closes: see 'P' */
-const bowlShare=k=>{const b=box(0,0,1),h=b.T-b.B,s=mid(k),low=mid('B');return 1-s>low?s:Math.max(0,1-low-P.weight/h);};
+/* the share at which the bowl of P or R closes: see 'P'. Heights within 1e-9 count as equal (the check's tolerance),
+   so a bowl that rounds a hair above B's lower bowl (0.57 + 0.43) still takes the fallback */
+const bowlShare=k=>{const b=box(0,0,1),h=b.T-b.B,s=mid(k),low=mid('B');return (1-s-low)*h>1e-9?s:Math.max(0,1-low-P.weight/h);};
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
 /* where the arches of n h m r and the bowls of u y spring from their stems: the arc's centre, this share of the
