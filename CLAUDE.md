@@ -92,7 +92,7 @@ distributions install them themselves), then:
   families of shared heights hold to 1e-9 in the skeletons (#26, `design.md` §4 and §7): `a`'s bowl top
   and `e`'s bar on the `s`'s middle; the ink of the rounds and arches exactly on the baseline and the
   x-height (no overshoot); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
-  8's waist; `P`'s and `R`'s bowls as tall as `B`'s lower bowl; the comma's ink at the parentheses'
+  8's waist; `P`'s bowl taller than `B`'s lower bowl, and `R`'s as tall as `P`'s; the comma's ink at the parentheses'
   depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dots of `i j`
   centred between the x-height and the ascender. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request

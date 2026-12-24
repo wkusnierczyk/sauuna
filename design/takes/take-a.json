@@ -54,7 +54,7 @@
   "waist_M": 0.288,
   "waistFrom_M": "match",
   "waist_P": 0.245,
-  "waistFrom_P": "B",
+  "waistFrom_P": "follow",
   "waist_R": 0.245,
   "waistFrom_R": "follow",
   "waist_S": 0.54,

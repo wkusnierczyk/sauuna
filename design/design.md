@@ -74,7 +74,7 @@ Roughly in order of effect on reading small, blurred text:
     - **The lines, without overshoot:** every round and arch (`o c e s a d b p q g`, the bowls of `u y`, the arches of `n m h r`, and the capitals and figures likewise) has its ink exactly on the baseline, the x-height or the cap height. No round overshoots: squarish rounds have long flat tops and bottoms, which need none (7), and at watch sizes an overshoot is a fraction of a pixel that only blurs the line (9). `a`'s bowl sits on the baseline.
     - **Capital middles:** `B`'s waist, the bars of `E F G H`, `K`'s junction, `M`'s vertex, `S`'s waist, `X`'s crossing and `Y`'s fork on the 8's waist.
     - **Figures:** the 2's hook, the 3's middle, the bowls of `5` and `6`, and `- – + × ·` on the 8's waist; the colon's dots at the centres of its bowls (§12.1).
-    - **`P` and `R`:** their bowls exactly as tall as `B`'s lower bowl, never like its upper one; `R` takes `P`'s.
+    - **`P` and `R`** (owner, 2026-12-24): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R`'s as tall as `P`'s.
     - **Springs:** the arches of `n h m r` and the bowls of `u y` leave their stems at one height, half the x-height.
     - **Under the baseline:** the comma's ink ends at the parentheses' depth (−0.16 with round ends).
     - **Dots:** the dots of `i j` are centred between the x-height and the ascender.
@@ -123,7 +123,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | x-height | lowercase height, as a share of the cap height |
 | Squareness | the superellipse exponent of every round: 2 is a circle, higher is squarer |
 | Aperture | how far `c e s 2 3 5 6 9` open |
-| Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl; `a` and `e` can follow the `s`'s middle, and `P` (with `R`, one setting) can take the height of `B`'s lower bowl, as the presets do (§4.11); and the marks between figures (§12.1): `- – + × ·` on the waist, the dots of `:` and the upper dot of `;` at the centres of the 8's bowls, the ink of `° ′ ' "` ending at the cap height as drawn, whatever the terminals and taper, each matching by default or at a height of its own |
+| Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl; `a` and `e` can follow the `s`'s middle, as the presets do (§4.11); and the marks between figures (§12.1): `- – + × ·` on the waist, the dots of `:` and the upper dot of `;` at the centres of the 8's bowls, the ink of `° ′ ' "` ending at the cap height as drawn, whatever the terminals and taper, each matching by default or at a height of its own |
 | a bowl to stem | how far the bowl of `a` stops short of its stem; 0 puts the bowl's side on the stem |
 | Terminals | round or flat stroke ends |
 | Spacing | the space around each glyph |

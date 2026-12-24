@@ -62,14 +62,12 @@ kinds of change:
   ended half a weight deeper); the dots of `i` and `j` are centred between the x-height and the ascender (they sat at
   the x-height plus 1.6 weights plus 0.03). And every round's skeleton now has its top, bottom and sides as points (the
   curves are the same; their polylines gain those points).
-- **New Waists options, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
-  centre line of the `s`'s middle stroke), and "B lower bowl" for `P`, whose bowl then is exactly as tall as `B`'s
-  lower bowl. `R` now always takes `P`'s height (the row is "P R bowl"): `waist_R` and `waistFrom_R` are retired, kept
-  so saved takes load, and Take A's equalled `P`'s. A take saved before keeps its own options. Take A also moves `Y`
+- **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
+  centre line of the `s`'s middle stroke). A take saved before keeps its own options. Take A also moves `Y`
   from Follow to Match, and the presets' other middles (`2 5 6 9`, `E F G H K M X Y`) match the 8's waist, as Take A's
   already did.
 
-Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_P` `B`, `waistFrom_Y` `match`) and
+Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_Y` `match`) and
 in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named:
 
 | Feature | Before | From 2026-12-24 |
@@ -78,11 +76,10 @@ in its drawing; heights as shares of the cap height, of stroke centres unless th
 | `a`: its bowl's ink bottom | −0.029 | 0, on the baseline |
 | `e`: its bar | 0.403 | 0.472, on the `s`'s middle |
 | `Y`: its fork | 0.593 | 0.589, on the 8's waist |
-| `P` `R`: where the bowl closes | 0.327 | 0.412: the bowl 0.531 tall, as `B`'s lower bowl |
 | `m`: where the arches spring | 0.414 | 0.400, as `n` |
 | `y`: where the bowl springs | 0.366 | 0.400, as `n` |
 | `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
 | `i` `j`: the dot's centre (ink top) | 1.014 (1.085) | 0.920 (0.991) |
 
-The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
+`P` and `R` keep their bowls, larger than `B`'s lower bowl on purpose (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
 (`logo/`) is redrawn: its `a` changed.

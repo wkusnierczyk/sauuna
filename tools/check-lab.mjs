@@ -293,7 +293,7 @@ try {
   //   on the 8's waist;
   // - figures: the 2's hook (its ellipse's lowest point: the hook's right side is at its centre), the 3's middle,
   //   the tops of the bowls of 5 and 6, and - – + · on the 8's waist;
-  // - P's and R's bowls exactly as tall as B's lower bowl;
+  // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
   // - the comma's ink ends at the parentheses' depth (round or flat ends: the presets have no taper);
   // - the arches of n h m r and the bowls of u y spring from their stems at one height;
   // - the dots of i and j centred between the x-height and the ascender.
@@ -374,9 +374,10 @@ try {
         for (const ch of '-–') at('figures on the waist', `${ch} on the waist`, g(ch).d[0][0][1], waist);
         at('figures on the waist', '+ bar on the waist', g('+').d[0][0][1], waist);
         at('figures on the waist', '· on the waist', g('·').dots[0][1], waist);
-        // P and R: their bowls as tall as B's lower bowl
-        const lower = hi(B.d[1]) - lo(B.d[1]);
-        for (const ch of 'PR') { const l = g(ch).d[0]; at('P R bowls', `${ch}'s bowl as tall as B's lower bowl`, hi(l) - last(l)[1], lower); }
+        // P and R: their bowls larger than B's lower bowl, deliberately, and R's as tall as P's
+        const lower = hi(B.d[1]) - lo(B.d[1]), bowl = (ch) => { const l = g(ch).d[0]; return hi(l) - last(l)[1]; };
+        at('P R bowls', `P's bowl (${bowl('P')}) taller than B's lower bowl (${lower}): 1 if so`, bowl('P') > lower + 1e-9 ? 1 : 0, 1);
+        at('P R bowls', "R's bowl as tall as P's", bowl('R'), bowl('P'));
         // the comma at the parentheses' depth
         const paren = inkBelow(g('(').d[0]);
         at('comma depth', "the comma's ink bottom at the parentheses'", inkBelow(g(',').d[0]), paren);
