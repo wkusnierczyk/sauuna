@@ -505,7 +505,9 @@ const GLYPHS={
  'd':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p(line([b.R,ASC-P.weight/2],[b.R,b.B]));return g;},
  'e':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),y=yAt(b,mid('e')),a=apC()*0.85,
    t=(y-b.cy)/b.ry,th=Math.asin(Math.sign(t)*Math.min(1,Math.abs(t))**(P.squareness/2))*180/Math.PI;
-   g.p([se(b.cx,b.cy,b.rx,b.ry,180-th),se(b.cx,b.cy,b.rx,b.ry,th),...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
+   /* the bar's ends at its height y itself, not at se()'s y of the angle found for it, which near the middle (t about
+      1e-5, squareness 6) rounds through the snap of a tiny sin to 0 */
+   g.p([[se(b.cx,b.cy,b.rx,b.ry,180-th)[0],y],[se(b.cx,b.cy,b.rx,b.ry,th)[0],y],...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
  'h':()=>{const g=GLYPHS['n']();g.p(line([P.weight/2,P.xheight-P.weight/2],[P.weight/2,ASC-P.weight/2]));return g;},
  'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,X+P.weight*1.6+0.03,dotR());return g;},
  'l':()=>{const g=G(P.lTail==='on'?LW(0.42):Math.max(P.weight,0.16)),b=box(g.w,0,ASC);

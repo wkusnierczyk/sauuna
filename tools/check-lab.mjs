@@ -306,12 +306,17 @@ try {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, [id, v]);
     const preset = (name) => page.locator(`#presets button[data-preset="${name}"]`).click({ timeout: CLICK_MS });
+    // Take A's saved settings with some changed, through the lab's loader: for values the sliders' steps cannot hold
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    const load = (o) => page.evaluate((o) => window.sauunaLogo.load(o), { ...take, ...o });
     const settings = [
       ...presets.map((name) => [name, () => preset(name)]),
       [`${TAKE} at weight 0.2, x-height 0.6, squareness 2.5, waist 0.5`, async () => {
         await preset(TAKE);
         for (const [id, v] of [['weight', 0.2], ['xheight', 0.6], ['squareness', 2.5], ['waist', 0.5]]) await slider(id, v);
       }],
+      // the s's middle a hair off the x-height box's middle, where e's bar is found through a tiny sin (Codex, #29)
+      ...[0.49999, 0.5, 0.50001].map((v) => [`${TAKE}, squareness 6, s at Own ${v}`, () => load({ squareness: 6, waistFrom_s: 'own', waist_s: v })]),
     ];
     let rules = 0;
     for (const [name, apply] of settings) {
