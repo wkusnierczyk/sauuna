@@ -107,3 +107,5 @@ The heights that follow the weight move with it: the 8's waist and the capital m
 middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
 to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
 (`logo/`) and the product page are redrawn from it.
+
+From 2026-12-24 (#21), Take A's `logoSteamGap` is 0.06 (was 0.05): the logo's waves a hair further from the rim, as the owner set it. Only the logo (`logo/`, the product page's logo and link preview) is redrawn; the font does not change.
