@@ -372,6 +372,9 @@ try {
             const [x, y] = e[k];
             at('lowercase middles', `e's bar (${side} end) on its round`, Math.abs((x - cx) / rx) ** n + Math.abs((y - cy) / ry) ** n, 1);
           }
+          // and across it: the ends on opposite sides of the round, mirrored about its centre
+          at('lowercase middles', `e's bar ends (${e[0][0]}, ${e[1][0]}) on opposite sides of the centre (${cx}): 1 if so`, e[0][0] < cx - 1e-9 && e[1][0] > cx + 1e-9 ? 1 : 0, 1);
+          at('lowercase middles', "e's bar ends mirrored about the round's centre", e[0][0] + e[1][0], 2 * cx);
         }
         // the baseline, the x-height and the cap height, no overshoot: the stroke's centre line half a weight inside the
         // line, and its ink as drawn (G.strokeInk, exact with round joins) on the line; a tapered open stroke thins
