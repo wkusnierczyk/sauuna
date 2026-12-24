@@ -325,6 +325,11 @@ try {
       // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
       ['Proposal at waist 0.66', async () => { await preset('Proposal'); await slider('waist', 0.66); }],
+      // P at Match at the waist's ends (its bowl like B's upper bowl at 0.46, like its lower at 0.66), and the
+      // heaviest weight at the highest waist, where a fixed fallback once closed P's bowl at the baseline
+      ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}, P at Match`, () => load({ waist: v, waistFrom_P: 'match' })]),
+      [`${TAKE} at weight 0.26, waist 0.66`, () => load({ weight: 0.26, waist: 0.66 })],
+      ['Proposal at weight 0.26, waist 0.66', async () => { await preset('Proposal'); await slider('weight', 0.26); await slider('waist', 0.66); }],
       // R's retired row set apart from P's: R still draws P's bowl
       [`${TAKE}, R's retired row at Own 0.1`, () => load({ waistFrom_R: 'own', waist_R: 0.1 })],
       // the boundary: P and R at Own 0.43 against a waist of 0.57, a bowl as tall as B's lower bowl but for rounding
@@ -412,9 +417,12 @@ try {
         for (const ch of '-–') at('figures on the waist', `${ch} on the waist`, g(ch).d[0][0][1], waist);
         at('figures on the waist', '+ bar on the waist', g('+').d[0][0][1], waist);
         at('figures on the waist', '· on the waist', g('·').dots[0][1], waist);
-        // P and R: their bowls larger than B's lower bowl, deliberately, and R's as tall as P's
-        const lower = hi(B.d[1]) - lo(B.d[1]), bowl = (ch) => { const l = g(ch).d[0]; return hi(l) - last(l)[1]; };
-        at('P R bowls', `P's bowl (${bowl('P')}) taller than B's lower bowl (${lower}): 1 if so`, bowl('P') > lower + 1e-9 ? 1 : 0, 1);
+        // P and R: their bowls larger than B's lower bowl, and not like its upper bowl either: at least 0.01 of the cap
+        // height taller than both (the lab's PR_MARGIN); R's as tall as P's
+        const lower = hi(B.d[1]) - lo(B.d[1]), upper = hi(B.d[0]) - last(B.d[0])[1], bowl = (ch) => { const l = g(ch).d[0]; return hi(l) - last(l)[1]; };
+        at('P R bowls', `P's bowl (${bowl('P')}) at least 0.01 taller than B's lower bowl (${lower}): 1 if so`, bowl('P') >= lower + 0.01 - 1e-9 ? 1 : 0, 1);
+        at('P R bowls', `P's bowl (${bowl('P')}) at least 0.01 taller than B's upper bowl (${upper}): 1 if so`, bowl('P') >= upper + 0.01 - 1e-9 ? 1 : 0, 1);
+        at('P R bowls', `P's bowl closes (${last(g('P').d[0])[1]}) above the baseline's stroke centre: 1 if so`, last(g('P').d[0])[1] > w / 2 + 1e-9 ? 1 : 0, 1);
         at('P R bowls', "R's bowl as tall as P's", bowl('R'), bowl('P'));
         // the comma at the parentheses' depth
         // (the whole stroke's drawn ink, G.strokeInk: under a short strong taper the body above a thinned tip is lowest)
