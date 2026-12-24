@@ -294,7 +294,7 @@ try {
   // - figures: the 2's hook (the bottom of the ellipse it is drawn on; its drawn turn into the diagonal above), the 3's middle,
   //   the tops of the bowls of 5 and 6, and - – + · on the 8's waist;
   // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
-  // - the comma's ink ends at the parentheses' depth (round or flat ends: the presets have no taper);
+  // - the comma's ink ends at the parentheses' depth, both as drawn (strokeInk), with any terminals and taper;
   // - the arches of n h m r and the bowls of u y spring from their stems at one height;
   // - the dots: j's, and the umlauts' when they carry dots (Waves: None), at the height of the i's dot.
   await (async () => {
@@ -317,6 +317,9 @@ try {
       }],
       // taper: Codex's case on #29 (c's ink about [0.024, 0.776] at Take A's x-height 0.8), and a short strong one
       [`${TAKE}, taper 0.85 over 0.8 at both ends`, () => load({ taper: 0.85, taperLength: 0.8, taperAt: 'both' })],
+      // Codex's second case on #29: a short strong taper, where the body above a thinned tip is the lowest ink
+      [`${TAKE}, taper 0.85 over 0.05 at both ends`, () => load({ taper: 0.85, taperLength: 0.05, taperAt: 'both' })],
+      [`${TAKE}, taper 0.85 over 0.05 on the lower ends`, () => load({ taper: 0.85, taperLength: 0.05, taperAt: 'bottom' })],
       ['Heavy, taper 0.85 over 0.05 on the upper ends', async () => { await preset('Heavy'); await slider('taper', 0.85); await slider('taperLength', 0.05); await page.locator('label[for="taperAt_top"]').click({ timeout: CLICK_MS }); }],
       // the waist's range ends: at 0.66, Take A's P (Follow) and the Proposal's (Own 0.44) would leave their bowls
       // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
@@ -345,12 +348,6 @@ try {
           const gl = g(ch), l = gl.d[0], c = gl.w / 2, top = hi(l), bot = lo(l);
           const m = l.filter((p) => Math.abs(p[0] - c) < 1e-9 && p[1] < top - 1e-9 && p[1] > bot + 1e-9).map((p) => p[1]);
           return m.length ? m.reduce((a, b) => a + b) / m.length : NaN;
-        };
-        // the ink below a stroke's lower end, as strokeG draws it: a round cap half a weight, a butt its corner
-        const inkBelow = (l) => {
-          const [a, b] = l[0][1] <= last(l)[1] ? [l[0], l[1]] : [last(l), l[l.length - 2]];
-          if (pen.terminals === 'round' || pen.taper > 0) return a[1] - (pen.taper > 0 && pen.taperAt !== 'top' ? 1 - pen.taper : 1) * w / 2;
-          return a[1] - w / 2 * Math.abs(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
         };
 
         // lowercase middles
@@ -408,9 +405,10 @@ try {
         at('P R bowls', `P's bowl (${bowl('P')}) taller than B's lower bowl (${lower}): 1 if so`, bowl('P') > lower + 1e-9 ? 1 : 0, 1);
         at('P R bowls', "R's bowl as tall as P's", bowl('R'), bowl('P'));
         // the comma at the parentheses' depth
-        const paren = inkBelow(g('(').d[0]);
-        at('comma depth', "the comma's ink bottom at the parentheses'", inkBelow(g(',').d[0]), paren);
-        at('comma depth', "the semicolon's ink bottom at the parentheses'", inkBelow(g(';').d[0]), paren);
+        // (the whole stroke's drawn ink, G.strokeInk: under a short strong taper the body above a thinned tip is lowest)
+        const paren = G.strokeInk('(').d[0][0];
+        at('comma depth', "the comma's ink bottom at the parentheses'", G.strokeInk(',').d[0][0], paren);
+        at('comma depth', "the semicolon's ink bottom at the parentheses'", G.strokeInk(';').d[0][0], paren);
         if (pen.terminals === 'round' && pen.taper === 0) at('comma depth', "the parentheses' ink bottom at -0.16", paren, -0.16);
         // arches and bowls spring at one height
         const spring = g('n').d[1][0][1];
