@@ -315,6 +315,10 @@ try {
         await preset(TAKE);
         for (const [id, v] of [['weight', 0.2], ['xheight', 0.6], ['squareness', 2.5], ['waist', 0.5]]) await slider(id, v);
       }],
+      // the waist's range ends: at 0.66, Take A's P (Follow) and the Proposal's (Own 0.44) would leave their bowls
+      // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
+      ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
+      ['Proposal at waist 0.66', async () => { await preset('Proposal'); await slider('waist', 0.66); }],
       // the s's middle a hair off the x-height box's middle, where e's bar is found through a tiny sin (Codex, #29)
       ...[0.49999, 0.5, 0.50001].map((v) => [`${TAKE}, squareness 6, s at Own ${v}`, () => load({ squareness: 6, waistFrom_s: 'own', waist_s: v })]),
     ];

@@ -74,7 +74,7 @@ Roughly in order of effect on reading small, blurred text:
     - **The lines, without overshoot:** every round and arch (`o c e s a d b p q g`, the bowls of `u y`, the arches of `n m h r`, and the capitals and figures likewise) has its ink exactly on the baseline, the x-height or the cap height. No round overshoots: squarish rounds have long flat tops and bottoms, which need none (7), and at watch sizes an overshoot is a fraction of a pixel that only blurs the line (9). `a`'s bowl sits on the baseline.
     - **Capital middles:** `B`'s waist, the bars of `E F G H`, `K`'s junction, `M`'s vertex, `S`'s waist, `X`'s crossing and `Y`'s fork on the 8's waist.
     - **Figures:** the 2's hook, the 3's middle, the bowls of `5` and `6`, and `- – + × ·` on the 8's waist; the colon's dots at the centres of its bowls (§12.1).
-    - **`P` and `R`** (owner, 2026-12-24): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R`'s as tall as `P`'s.
+    - **`P` and `R`** (owner, 2026-12-24): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R`'s as tall as `P`'s. Each takes its own height from Waists, unless that leaves its bowl no taller than `B`'s lower bowl (a high waist with `P` low, as Take A at a waist of 0.66): then the bowl is `B`'s lower bowl plus one weight.
     - **Springs:** the arches of `n h m r` and the bowls of `u y` leave their stems at one height, half the x-height.
     - **Under the baseline:** the comma's ink ends at the parentheses' depth (−0.16 with round ends).
     - **Dots** (owner, 2026-12-24): the umlauts' dots, where they replace the waves (Waves: None), and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03.

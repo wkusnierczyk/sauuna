@@ -383,6 +383,8 @@ const parenDepth=()=>strokeYs(GLYPHS['(']().d[0])[0];
 function comma(g,x){const r=dotR(),tail=e=>quad([x+r*0.35,r],[x+r*0.35,e*0.375],[x-r*0.9,e]);
   g.dot(x,r,r);g.p(tail(endAt(tail,parenDepth(),-0.16+P.weight/2)));return g;}
 const yAt=(b,s)=>b.B+(b.T-b.B)*s;
+/* the share at which the bowl of P or R closes: see 'P' */
+const bowlShare=k=>{const b=box(0,0,1),h=b.T-b.B,s=mid(k),low=mid('B');return 1-s>low?s:Math.max(0,1-low-P.weight/h);};
 
 const FW=()=>P.width, CW=f=>P.width*f*1.08, LW=f=>P.width*f;
 /* where the arches of n h m r and the bowls of u y spring from their stems: the arc's centre, this share of the
@@ -477,10 +479,12 @@ const GLYPHS={
  'M':()=>{const g=G(CW(1.25)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.cx,yAt(b,mid('M'))],[b.R,b.T],[b.R,b.B]));return g;},
  'N':()=>{const g=G(CW(1.04)),b=box(g.w,0,1);g.p(line([b.L,b.B],[b.L,b.T],[b.R,b.B],[b.R,b.T]));return g;},
  'O':()=>{const g=G(CW(1.14)),b=box(g.w,0,1);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
- 'P':()=>pG(mid('P')),
+ /* P's and R's bowls are larger than B's lower bowl (the owner, design.md §4.11): their own share (Waists), unless that
+    leaves the bowl no taller than B's lower bowl (a high waist with P low); then B's lower bowl plus one weight */
+ 'P':()=>pG(bowlShare('P')),
  /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
  'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
- 'R':()=>{const s=mid('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
+ 'R':()=>{const s=bowlShare('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
    const top=arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270);
