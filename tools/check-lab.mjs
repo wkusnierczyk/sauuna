@@ -355,6 +355,16 @@ try {
         at('lowercase middles', "a's bowl top on the s's middle", hi(g('a').c[0]), ms);
         at('lowercase middles', "e's bar (left end) on the s's middle", e[0][1], ms);
         at('lowercase middles', "e's bar (right end) on the s's middle", e[1][1], ms);
+        // and the bar meets the round at both ends: each end on the e's superellipse (its box rebuilt from the glyph's
+        // width, the weight and the x-height), |x'|^n + |y'|^n = 1 to 1e-9
+        {
+          const ge = g('e'), n = G.metrics().squareness, L = w / 2, R = ge.w - w / 2, B = w / 2, T = X - w / 2;
+          const cx = (L + R) / 2, cy = (B + T) / 2, rx = (R - L) / 2, ry = (T - B) / 2;
+          for (const [k, side] of [[0, 'left'], [1, 'right']]) {
+            const [x, y] = e[k];
+            at('lowercase middles', `e's bar (${side} end) on its round`, Math.abs((x - cx) / rx) ** n + Math.abs((y - cy) / ry) ** n, 1);
+          }
+        }
         // the baseline and the x-height, no overshoot: the stroke's centre line half a weight inside the line, and its
         // ink as drawn (G.strokeInk) on the line; a tapered open stroke thins toward its free ends, so where a taper
         // reaches the round's top or bottom its ink may stop short of the line, by taper × w/2 at most, never past it
