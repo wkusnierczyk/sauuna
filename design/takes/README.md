@@ -59,7 +59,8 @@ kinds of change:
 - **Glyph fixes, in every take:** the bowl of the double-storey `a` sits on the baseline (it dipped a quarter of a
   weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
   box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
-  ended half a weight deeper). And every round's skeleton now has its top, bottom and sides as points (the
+  ended half a weight deeper); `R` draws `P`'s bowl, so its own Waists row is retired (`waist_R` and `waistFrom_R` stay in a
+  take so it loads; Take A's two rows were equal, and no saved take has them apart). And every round's skeleton now has its top, bottom and sides as points (the
   curves are the same; their polylines gain those points).
 - **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
   centre line of the `s`'s middle stroke). A take saved before keeps its own options, and a saved state or take that lacks

@@ -325,6 +325,8 @@ try {
       // smaller than B's lower bowl, so the lab holds them at B's lower bowl plus a weight
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
       ['Proposal at waist 0.66', async () => { await preset('Proposal'); await slider('waist', 0.66); }],
+      // R's retired row set apart from P's: R still draws P's bowl
+      [`${TAKE}, R's retired row at Own 0.1`, () => load({ waistFrom_R: 'own', waist_R: 0.1 })],
       // the boundary: P and R at Own 0.43 against a waist of 0.57, a bowl as tall as B's lower bowl but for rounding
       [`${TAKE} at waist 0.57, P and R at Own 0.43`, () => load({ waist: 0.57, waistFrom_P: 'own', waist_P: 0.43, waistFrom_R: 'own', waist_R: 0.43 })],
       // the s's middle a hair off the x-height box's middle, where e's bar is found through a tiny sin (Codex, #29)
@@ -463,7 +465,7 @@ try {
   // proved once against dev-0.1.0's lab, #26.)
   await (async () => {
     const LEGACY = { 2: 'own', 3: 'match', 4: 'own', 5: 'own', 69: 'own', A: 'own', B: 'match', E: 'own', F: 'own', G: 'own', H: 'own', K: 'own',
-      M: 'own', P: 'own', R: 'own', S: 'match', W: 'own', X: 'own', Y: 'own', a: 'own', e: 'own', s: 'match' };
+      M: 'own', P: 'own', S: 'match', W: 'own', X: 'own', Y: 'own', a: 'own', e: 'own', s: 'match' };
     const got = await page.evaluate((keys) => {
       if (typeof window.sauunaLogo?.load !== 'function') return null;
       window.sauunaLogo.load({ weight: 0.13 });

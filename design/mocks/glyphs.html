@@ -246,8 +246,7 @@ const GROUPS=[
     ['waist_H','H crossbar','waist'],
     ['waist_K','K junction','waist'],
     ['waist_M','M vertex','waist'],
-    ['waist_P','P bowl','waist'],
-    ['waist_R','R bowl','waist'],
+    ['waist_P','P R bowl','waist'],
     ['waist_S','S waist','waist'],
     ['waist_W','W middle vertex','waist'],
     ['waist_X','X crossing','waist'],
@@ -338,7 +337,8 @@ const dotR=()=>P.weight*0.62;
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
    top (6 9 and a only): the height of the 8's top bowl; s (a and e only): the share of the s's middle, so the bar that
-   closes a's bowl and the e's bar lie exactly on the centre line of the s's middle stroke (#26).
+   closes a's bowl and the e's bar lie exactly on the centre line of the s's middle stroke (#26). R's bowl is P's: R has
+   no row of its own (#26), and waist_R and waistFrom_R are retired, kept so saved takes load.
    The marks between figures (design.md §12.1) take a share of the figures' height, as the 8's waist does: the centre of
    - – + × ·, and the waist between the dots of : (each dot at the centre of its half, so at Match the 8's bowls; the
    upper dot of ; is the colon's). ° ′ ' " give the height of their ink's top instead (figY of the share, plus half a
@@ -485,7 +485,7 @@ const GLYPHS={
  'P':()=>pG(bowlShare('P')),
  /* Q: the O with a tail crossing its lower right and leaving it under the baseline, its ink inside the advance */
  'Q':()=>{const g=GLYPHS['O'](),b=box(g.w,0,1);g.p(line([b.cx+b.rx*0.2,b.B+b.ry*0.42],[b.R,b.B-0.1]));return g;},
- 'R':()=>{const s=bowlShare('R'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
+ 'R':()=>{const s=bowlShare('P'),g=pG(s),b=box(g.w,0,1),m=yAt(b,s);g.p(line([b.L+(b.R-b.L)*0.45,m],[b.R,b.B]));return g;},
  /* P's bowl bottom at share s */
  'S':()=>{const g=G(CW(0.95)),b=box(g.w,0,1),m=yAt(b,mid('S'));
    const top=arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270);
