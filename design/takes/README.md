@@ -18,7 +18,7 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). |
+| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter, with a narrower logo u and closer waves, from 2026-12-24 (below). |
 
 From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged, and now has logo parameters of its own, which a take saved without them takes from its steam as saved, so its logo draws as before (Take A's keeps its three shared waves):
 
@@ -67,7 +67,8 @@ kinds of change:
   already did.
 
 Take A changes in `take-a.json` (`waistFrom_a` `s`, `waistFrom_e` `s`, `waistFrom_Y` `match`) and
-in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named:
+in its drawing; heights as shares of the cap height, of stroke centres unless the ink is named, at Take A's settings
+before the change of settings below (weight 0.115):
 
 | Feature | Before | From 2026-12-24 |
 |:--|:--|:--|
@@ -81,3 +82,18 @@ in its drawing; heights as shares of the cap height, of stroke centres unless th
 
 `P` and `R` keep their bowls, larger than `B`'s lower bowl on purpose (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
 (`logo/`) is redrawn: its `a` changed.
+
+Also from 2026-12-24 (#26), Take A takes the owner's new settings, in its preset and in `take-a.json`:
+
+| Setting | Before | From 2026-12-24 | What it changes |
+|:--|:--|:--|:--|
+| `weight` | 0.115 | 0.1 | every stroke thinner: the font lighter, its counters and apertures roomier |
+| `spacing` | 0.055 | 0.05 | less space each side of every glyph: the text tighter |
+| `logoCup` | 1 | 0.9 | the logo's u narrower |
+| `logoSteamGap` | 0.1 | 0.05 | the logo's waves closer to the rim |
+| `taperLength` | 0.3 | 0.05 | nothing: `taper` is 0 |
+
+The heights that follow the weight move with it: the 8's waist and the capital middles from 0.589 to 0.590, the `s`'s
+middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
+to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
+(`logo/`) and the product page are redrawn from it.
