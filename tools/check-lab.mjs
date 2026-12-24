@@ -286,9 +286,10 @@ try {
   // stroke centre lines (all strokes are one weight, so their ink lines up too), except the lines, which compare ink:
   // - lowercase middles: the bar closing a's bowl (its top) and e's bar on the centre line of the s's middle (where
   //   its two bowls meet, on its vertical centre line);
-  // - rounds on the baseline and the x-height, no overshoot: the centre lines of o c e s a d b p q g, of the bowls of
-  //   u y and of the arches of n m h r half a weight inside 0 and the x-height, and their ink as drawn (strokeInk)
-  //   exactly on them, but where a taper thins an open stroke there: then short of the line by taper × w/2 at most;
+  // - rounds on the baseline, the x-height and the cap height, no overshoot: the centre lines of o c e s a d b p q g, of
+  //   the bowls of u y, of the arches of n m h r, and of O Q C G D J U S B P R 0 2 3 5 6 8 9 half a weight inside the
+  //   lines, and their ink as drawn (strokeInk, round joins) exactly on them, but where a taper thins an open stroke
+  //   there: then short of the line by taper × w/2 at most (flat terminals: the centre lines only);
   // - capital middles: B's waist, the bars of E F G H, K's junction, M's vertex, S's waist, X's crossing and Y's fork
   //   on the 8's waist;
   // - figures: the 2's hook (the bottom of the ellipse it is drawn on; its drawn turn into the diagonal above), the 3's middle,
@@ -372,18 +373,17 @@ try {
             at('lowercase middles', `e's bar (${side} end) on its round`, Math.abs((x - cx) / rx) ** n + Math.abs((y - cy) / ry) ** n, 1);
           }
         }
-        // the baseline and the x-height, no overshoot: the stroke's centre line half a weight inside the line, and its
-        // ink as drawn (G.strokeInk) on the line; a tapered open stroke thins toward its free ends, so where a taper
-        // reaches the round's top or bottom its ink may stop short of the line, by taper × w/2 at most, never past it
-        const shortBy = pen.taper * w / 2;
-        // (Flat and untapered, an open stroke is a butt-ended polyline with mitred joins, which strokeBox models only
-        // to about 1e-8 at a vertex; at a round's top or bottom the stroke is horizontal, so its ink is half a weight
-        // past the centre line, as for any untapered pen.)
-        const butt = pen.terminals === 'flat' && pen.taper === 0;
-        const line = (ch, kind, i, side, what) => {
-          const l = g(ch)[kind][i], ink = kind === 'd' && butt ? (side === 'top' ? hi(l) + w / 2 : lo(l) - w / 2) : G.strokeInk(ch)[kind][i][side === 'top' ? 1 : 0];
-          const [fam, edge] = side === 'top' ? ['rounds at the x-height', X] : ['rounds on the baseline', 0];
-          at(fam, `${ch}'s ${what} centre line half a weight inside the line`, side === 'top' ? hi(l) : lo(l), side === 'top' ? X - w / 2 : w / 2);
+        // the baseline, the x-height and the cap height, no overshoot: the stroke's centre line half a weight inside the
+        // line, and its ink as drawn (G.strokeInk, exact with round joins) on the line; a tapered open stroke thins
+        // toward its free ends, so where a taper reaches the round's top or bottom its ink may stop short of the line,
+        // by taper × w/2 at most, never past it. Flat terminals draw mitred joins, which strokeInk does not model, and
+        // are out of scope (design.md §4.11): for them only the centre line is asserted.
+        const shortBy = pen.taper * w / 2, inkToo = pen.terminals !== 'flat';
+        const line = (ch, kind, i, side, what, top = X) => {
+          const l = g(ch)[kind][i], ink = G.strokeInk(ch)[kind][i][side === 'top' ? 1 : 0];
+          const [fam, edge] = side === 'top' ? [top === X ? 'rounds at the x-height' : 'rounds at the cap height', top] : ['rounds on the baseline', 0];
+          at(fam, `${ch}'s ${what} centre line half a weight inside the line`, side === 'top' ? hi(l) : lo(l), side === 'top' ? top - w / 2 : w / 2);
+          if (!inkToo) return;
           const [a, b] = kind === 'c' ? [edge, edge] : side === 'top' ? [edge - shortBy, edge] : [edge, edge + shortBy];
           at(fam, `${ch}'s ${what} ink ${kind === 'c' ? `on the line (${edge})` : `between ${a} and ${b}`}`, ink, Math.min(b, Math.max(a, ink)));
         };
@@ -395,6 +395,12 @@ try {
         line('a', 'd', 0, 'top', 'shoulder');
         for (const ch of 'uy') line(ch, 'd', 0, 'bot', 'bowl');
         for (const [ch, is] of [['n', [1]], ['h', [1]], ['m', [1, 2]], ['r', [1]]]) for (const i of is) line(ch, 'd', i, 'top', 'arch');
+        // the capitals and figures with rounds, on the baseline and the cap height: [glyph, kind, index, sides]
+        for (const [ch, kind, i, sides] of [['O', 'c', 0, 'tb'], ['Q', 'c', 0, 'tb'], ['C', 'd', 0, 'tb'], ['G', 'd', 0, 'tb'], ['D', 'c', 0, 'tb'],
+          ['J', 'd', 0, 'b'], ['U', 'd', 0, 'b'], ['S', 'd', 0, 'tb'], ['B', 'd', 0, 't'], ['B', 'd', 1, 'b'], ['P', 'd', 0, 't'], ['R', 'd', 0, 't'],
+          ['0', 'c', 0, 'tb'], ['2', 'd', 0, 'tb'], ['3', 'd', 0, 't'], ['3', 'd', 1, 'b'], ['5', 'd', 0, 'tb'], ['6', 'd', 0, 't'], ['6', 'c', 0, 'b'],
+          ['8', 'c', 0, 't'], ['8', 'c', 1, 'b'], ['9', 'c', 0, 't'], ['9', 'd', 0, 'b']])
+          for (const sd of sides) line(ch, kind, i, sd === 't' ? 'top' : 'bot', `${kind === 'c' ? 'ring' : 'stroke'} ${i}`, 1);
         // capital middles, on the 8's waist
         const waist = lo(g('8').c[0]);
         at('figures on the waist', "8's lower bowl top (the waist)", hi(g('8').c[1]), waist);

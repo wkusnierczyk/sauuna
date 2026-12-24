@@ -91,9 +91,10 @@ distributions install them themselves), then:
   every preset and more settings (Take A at another weight, x-height, squareness and waist, at the
   waist's range ends, with a long and a short strong taper, and with the `s`'s middle a hair off the box's
   middle), the families of shared heights hold to 1e-9 in the skeletons (#26, `design.md` §4 and §7):
-  `a`'s bowl top and `e`'s bar on the `s`'s middle; the rounds' and arches' centre lines half a weight
-  inside the baseline and the x-height, and their ink as drawn on them (no overshoot; a taper may leave
-  an open stroke's ink short of the line by taper × w/2 at most); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
+  `a`'s bowl top and `e`'s bar on the `s`'s middle (the bar's ends on the round); the centre lines of the
+  rounds and arches, lowercase, capitals and figures, half a weight inside the baseline, x-height and cap
+  height, and their ink as drawn on them, exact with round joins (no overshoot; a taper may leave an open
+  stroke's ink short of the line by taper × w/2 at most; flat terminals: the centre lines only); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
   depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dot of `j` and the
   umlauts' dots (Waves: None) at the height of the `i`'s. It
