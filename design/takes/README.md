@@ -60,8 +60,11 @@ kinds of change:
   weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
   box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
   ended half a weight deeper); `R` draws `P`'s bowl, so its own Waists row is retired (`waist_R` and `waistFrom_R` stay in a
-  take so it loads; Take A's two rows were equal, and no saved take has them apart). And every round's skeleton now has its top, bottom and sides as points (the
-  curves are the same; their polylines gain those points).
+  take so it loads; Take A's two rows were equal, and no saved take has them apart). And every round's skeleton now has its top, bottom and sides as points, placed
+  exactly: a point at a quadrant angle had landed off its height by the rounding of a near-zero sine raised to a power,
+  which at `join` below 1, where a curve is squared against a stem, is large; such points now move along the flat run
+  or stem (by up to 0.034 in the old Take A, at `join` 0.5). The drawing is unchanged; the skeletons, which the
+  generator reads, change.
 - **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
   centre line of the `s`'s middle stroke). A take saved before keeps its own options, and a saved state or take that lacks
   a `waistFrom_*` key loads it with its default from before (Own for most), as it did: the presets set the new modes
