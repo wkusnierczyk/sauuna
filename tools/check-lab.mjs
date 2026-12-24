@@ -291,7 +291,7 @@ try {
   //   exactly on them, but where a taper thins an open stroke there: then short of the line by taper × w/2 at most;
   // - capital middles: B's waist, the bars of E F G H, K's junction, M's vertex, S's waist, X's crossing and Y's fork
   //   on the 8's waist;
-  // - figures: the 2's hook (its ellipse's lowest point: the hook's right side is at its centre), the 3's middle,
+  // - figures: the 2's hook (the bottom of the ellipse it is drawn on; its drawn turn into the diagonal above), the 3's middle,
   //   the tops of the bowls of 5 and 6, and - – + · on the 8's waist;
   // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
   // - the comma's ink ends at the parentheses' depth (round or flat ends: the presets have no taper);
@@ -390,7 +390,11 @@ try {
         for (const [ch, l] of [['E', g('E').d[1]], ['H', g('H').d[2]]]) at('capital middles', `${ch}'s bar level`, l[1][1], l[0][1]);
         // figures, on the 8's waist
         const two = g('2').d[0].slice(0, -2), right = two.reduce((p, q) => (q[0] > p[0] ? q : p));
-        at('figures on the waist', "2's hook bottom (its ellipse's)", 2 * right[1] - hi(two), waist);
+        // the 2's waist is the bottom of the superellipse its hook is drawn on, measured from the drawn hook: its top is
+        // the ellipse's top, its rightmost point (0°) the ellipse's centre. The hook leaves it for the diagonal at −32°,
+        // before that bottom, so the drawn turn sits above the waist (Take A: 0.626 against 0.590), design.md §4.11
+        at('figures on the waist', "2's hook ellipse bottoms at the waist", 2 * right[1] - hi(two), waist);
+        at('figures on the waist', `2's drawn hook turns into its diagonal (${lo(two)}) above the waist: 1 if so`, lo(two) > waist + 1e-9 ? 1 : 0, 1);
         at('figures on the waist', "3's middle", g('3').d[1][0][1], waist);
         at('figures on the waist', "5's bowl top", hi(g('5').d[0].slice(2)), waist);
         at('figures on the waist', "6's bowl top", hi(g('6').c[0]), waist);
