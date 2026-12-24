@@ -959,7 +959,7 @@ window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON
   metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness}),
   /* the lowest and highest y of each stroke's ink, as strokeG draws it with round joins (exact there): an open stroke's
      from strokeYs (caps, butt corners, taper), a closed one (never capped or tapered) half a weight past its skeleton.
-     Flat terminals draw mitred joins, which neither models: a polyline's vertex there passes these by up to about 1e-7 */
+     Flat terminals draw mitred joins, which neither models: a polyline's vertex there passes these by under 3e-7 */
   strokeInk:ch=>{const g=GLYPHS[ch](),w=P.weight;return {d:g.d.map(l=>strokeYs(l)),c:g.c.map(l=>{const ys=l.map(p=>p[1]);return [Math.min(...ys)-w/2,Math.max(...ys)+w/2];})};},
   /* a glyph's ink as drawn: stroked into a canvas of its own at 2000 px a cap height, its bounds [x0, y0, x1, y1] read
      from the pixels, in cap heights (to a pixel, 1/2000) */

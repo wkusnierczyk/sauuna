@@ -60,7 +60,9 @@ kinds of change:
   weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
   box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
   ended half a weight deeper); `R` draws `P`'s bowl, so its own Waists row is retired (`waist_R` and `waistFrom_R` stay in a
-  take so it loads; Take A's two rows were equal, and no saved take has them apart). And every round's skeleton now has its top, bottom and sides as points, placed
+  take so it loads; Take A's two rows were equal, and no saved take has them apart); `P`'s (and so `R`'s) bowl is held by
+  a floor, at least 0.01 of the cap height taller than both of `B`'s bowls, so a take whose `P` bowl is not is redrawn
+  with it (Take A's lies above the floor, before and after its new settings, and moves not at all). And every round's skeleton now has its top, bottom and sides as points, placed
   exactly: a point at a quadrant angle had landed off its height by the rounding of a near-zero sine raised to a power,
   which at `join` below 1, where a curve is squared against a stem, is large; such points now move along the flat run
   or stem (by up to 0.034 in the old Take A, at `join` 0.5). The drawing is unchanged; the skeletons, which the
@@ -87,7 +89,8 @@ before the change of settings below (weight 0.115):
 | `y`: where the bowl springs | 0.366 | 0.400, as `n` |
 | `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
 
-`P` and `R` keep their bowls, larger than `B`'s lower bowl on purpose (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
+`P` and `R` keep their bowls (0.615 tall, against 0.531 for `B`'s lower bowl and 0.354 for its upper), larger than
+`B`'s lower bowl on purpose and above the floor (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
 (`logo/`) is redrawn: its `a` changed.
 
 Also from 2026-12-24 (#26), Take A takes the owner's new settings, in its preset and in `take-a.json`:
