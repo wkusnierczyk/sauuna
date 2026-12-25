@@ -1,6 +1,7 @@
 """The font's tables around the outlines (design.md, sections 8 and 12.1), built with fontTools."""
 
 import re
+from concurrent.futures import ProcessPoolExecutor
 from math import hypot
 
 from fontTools.agl import UV2AGL
@@ -10,12 +11,11 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
 
 from characters import ALSO, wrong_characters
-from fit import Edge, Heights, outline, whole
+from fit import CAP, EM, PER, Edge, Fitter, Heights, Mirrors, place, whole
 from ink import THINNEST, InkError, edges_of
+from curves import Stroke, smooth
 
-EM = 1000
-CAP = 700   # units in a cap height, the spec's unit of length
-LINE = 1200 # units from one baseline to the next, where an app asks the font
+LINE = 6 * EM // 5  # units from one baseline to the next, where an app asks the font
 
 FAMILY, STYLE = "Sauuna", "Regular"
 HOME = "https://github.com/wkusnierczyk/sauuna"
@@ -30,7 +30,7 @@ DATE = 3880483200
 
 PREP = bytes([0xB8, 0x01, 0xFF, 0x85, 0xB0, 0x04, 0x8D])  # PUSHW 511, SCANCTRL, PUSHB 4, SCANTYPE
 
-CLOSE = 1.05  # units an outline may be off the ink: check.py's TOLERANCE
+CLOSE = 1.0   # units an outline may be off the ink here: check.py measures it, and holds it closer
 
 NARROW = 1.5  # units between two corners that rounding can still keep apart
 
@@ -59,52 +59,78 @@ def outlines(spec):
     weight = spec["pen"]["weight"]
     if weight < THINNEST:
         raise InkError(f"the pen is {weight} of the cap height wide; the thinnest this generator draws is {THINNEST}")
-    edges, chars = {".notdef": edges_of(notdef(weight), weight, CAP)}, {}
+    shapes, chars, edges = {".notdef": notdef(weight)}, {".notdef": ".notdef"}, {}
     for glyph in spec["glyphs"]:
-        name = name_of(glyph)
-        chars[name] = glyph["char"]
+        shapes[name_of(glyph)] = glyph
+        chars[name_of(glyph)] = f'the glyph "{glyph["char"]}"'
+    for name, shape in shapes.items():
         try:
-            edges[name] = edges_of(glyph, weight, CAP)
+            ink, found = edges_of(shape, weight, CAP / PER)
+            strokes = [Stroke(*stroke) for stroke in ink.strokes]
+            edges[name] = [Edge(smooth(ink, edge, strokes)) for edge in found]
         except InkError as error:
-            raise InkError(f'the glyph "{glyph["char"]}" {error}') from None
-    cuts = {name: [(edge, edge.nodes()) for edge in map(Edge, found)] for name, found in edges.items()}
-    for name, found in cuts.items():
-        corners = [(node.x, node.y) for _, nodes in found for node in nodes if node.way is None]
+            raise InkError(f"{chars[name]} {error}") from None
+        corners = [(node.x, node.y) for edge in edges[name] for node in edge.nodes if node.corner]
         for i, (x, y) in enumerate(corners):
             if any(hypot(x - p, y - q) < NARROW for p, q in corners[:i]):
-                raise InkError(f'the glyph "{chars.get(name, name)}" has a neck or a gap too narrow to draw in whole units, '
-                               f"near [{x / CAP:.3f}, {y / CAP:.3f}]")
-    heights = Heights([node.y for found in cuts.values() for _, nodes in found for node in nodes if node.level],
+                raise InkError(f"{chars[name]} has a neck or a gap too narrow to draw in whole units, near [{x / CAP:.3f}, {y / CAP:.3f}]")
+    heights = Heights([node.y for found in edges.values() for edge in found for node in edge.nodes if node.level],
                       [0, *(height * CAP for height in spec["metrics"].values())])
+    # glyph by glyph, each by itself, so that several can be drawn at once and the result does not depend on it
+    names = list(edges)
+    if len(names) > 9:
+        with ProcessPoolExecutor() as workers:
+            contours = list(workers.map(draw, edges.values(), [heights] * len(names)))
+    else:
+        contours = [draw(found, heights) for found in edges.values()]
     drawn = {}
-    for name, found in cuts.items():
-        contours = [outline(edge, nodes, heights) for edge, nodes in found]
-        for edge, contour in zip(edges[name], contours):
+    for name, found, glyph in zip(names, edges.values(), contours):
+        for edge, contour in zip(found, glyph):
             if not faithful(edge, contour):
-                x, y = edge[0].x / CAP, edge[0].y / CAP
-                raise InkError(f'the glyph "{chars.get(name, name)}" has a part or a hole too small to draw in whole units, '
-                               f"near [{x:.3f}, {y:.3f}]")
-        drawn[name] = _ordered(contours)
+                x, y = edge.points[0]
+                raise InkError(f"{chars[name]} has a part or a hole too small to draw in whole units, near [{x / CAP:.3f}, {y / CAP:.3f}]")
+        drawn[name] = _ordered(glyph)
     return drawn
 
 
+def draw(edges, heights):
+    """The contours of one glyph."""
+    mirrors, fitter = Mirrors(edges), Fitter()
+    for edge in edges:
+        place(edge, heights, mirrors)
+    return [fitter.contour(edge) for edge in edges]
+
+
 def faithful(edge, contour):
-    """The contour goes around the way the edge does, and around as much: a last guard against what rounding can lose."""
+    """The contour goes around the way the edge does, around as much, and into every corner: a last guard against what rounding
+    can lose."""
     def cross(a, b):
         return a[1] * b[0] - a[0] * b[1]
 
-    points = [(s.x, s.y) for s in edge]
+    points = edge.points
     size = sum(cross(a, b) for a, b in zip(points, points[1:] + points[:1])) / 2
     around = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:] + points[:1]))
-    drawn = 0
+    drawn, line = 0, []
     for i, (x, y, on) in enumerate(contour):
         before, after = contour[i - 1], contour[(i + 1) % len(contour)]
         if on:
+            line.append((x, y))
             drawn += cross((x, y), after) / 2 if after[2] else 0
             continue
         a, b = [p if p[2] else ((x + p[0]) / 2, (y + p[1]) / 2) for p in (before, after)]
         drawn += (cross(a, (x, y)) + cross((x, y), b)) / 3 + cross(a, b) / 6
-    return len(contour) > 2 and size * drawn > 0 and abs(size - drawn) < CLOSE * around
+        line += [a, ((a[0] + 2 * x + b[0]) / 4, (a[1] + 2 * y + b[1]) / 4)]
+    return (len(contour) > 2 and size * drawn > 0 and abs(size - drawn) < CLOSE * around
+            and all(any(_beside(at, a, b) < 3 * CLOSE for a, b in zip(line, line[1:] + line[:1]))
+                    for at, place in zip(points, edge.places) if place.corner))
+
+
+def _beside(p, a, b):
+    """How far p is from the line between a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    t = min(1, max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n)) if n else 0
+    return hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 
 
 def _ordered(contours):
@@ -170,8 +196,8 @@ def build(spec, version):
         sTypoAscender=top, sTypoDescender=bottom, sTypoLineGap=gap, usWinAscent=top, usWinDescent=-bottom,
         sxHeight=Heights.whole(metrics["xHeight"] * CAP), sCapHeight=CAP,
         yStrikeoutSize=whole(weight * CAP), yStrikeoutPosition=whole((metrics["xHeight"] + weight) / 2 * CAP),
-        ySubscriptXSize=650, ySubscriptYSize=600, ySubscriptXOffset=0, ySubscriptYOffset=75,
-        ySuperscriptXSize=650, ySuperscriptYSize=600, ySuperscriptXOffset=0, ySuperscriptYOffset=350,
+        ySubscriptXSize=whole(0.65 * EM), ySubscriptYSize=whole(0.6 * EM), ySubscriptXOffset=0, ySubscriptYOffset=whole(0.075 * EM),
+        ySuperscriptXSize=whole(0.65 * EM), ySuperscriptYSize=whole(0.6 * EM), ySuperscriptXOffset=0, ySuperscriptYOffset=whole(0.35 * EM),
     )
     fb.setupNameTable({
         "copyright": COPYRIGHT,
