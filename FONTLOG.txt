@@ -15,8 +15,9 @@ It is designed for legibility first: a tall x-height, wide apertures, roomy
 counters, even strokes, and look-alikes kept apart (I l 1, O 0, 5 S, 6 b,
 8 B). All ten figures are one width, so ticking numbers never shift.
 
-The umlauts ä ö ü carry two short heat waves where the dots would be. Small,
-they read as a diaeresis; large, they read as steam. The plain u has no waves.
+The umlauts ä ö ü carry two short heat waves where the dots would be,
+thinning toward the top. Small, they read as a diaeresis; large, they read as
+steam. The plain u has no waves.
 
 The face is generated from code: each glyph is a skeleton of lines and
 superelliptic arcs, drawn in the glyph lab and stroked with a pen by a Python
@@ -42,7 +43,8 @@ Unreleased, in progress (Wacław Kuśnierczyk) Sauuna version 0.1.0
 - First release
 - The character set above: capitals, lowercase, figures, and the punctuation
   and symbols the sauna app shows
-- Heat waves on ä ö ü in place of the diaeresis; u always plain
+- Heat waves on ä ö ü in place of the diaeresis, thinning toward the top; u
+  always plain
 - Shapes from Take A of the glyph lab
 - Punctuation off the baseline follows the figures: the dashes, +, × and ·
   centred on the waist of the 8, the colon's dots at the centres of the 8's

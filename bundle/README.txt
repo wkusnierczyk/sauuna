@@ -42,11 +42,11 @@ dash U+2013. Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
 
 Heat waves on ä ö ü
 
-The umlauts carry two short heat waves where the dots would be. Small, they
-read as a diaeresis, which is what they stand for; large, they read as steam.
-The plain u has no waves. To get a steamy letter, write the umlaut: no
-OpenType feature is involved, so the waves survive conversion to the
-bitmap fonts a watch draws.
+The umlauts carry two short heat waves where the dots would be, thinning
+toward the top. Small, they read as a diaeresis, which is what they stand
+for; large, they read as steam. The plain u has no waves. To get a steamy
+letter, write the umlaut: no OpenType feature is involved, so the waves
+survive conversion to the bitmap fonts a watch draws.
 
 
 Installing it on a computer

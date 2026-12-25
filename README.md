@@ -48,11 +48,12 @@ Every choice answers to small, blurred text read in a hurry ([`design.md`](desig
 
 ## Heat waves on ä ö ü
 
-The umlauts always carry two short heat waves where the dots would be, rising no higher than the
-ascenders ([`design.md`](design/design.md) §5). Small, they read as a diaeresis, which is what they
-stand for; large, they read as steam, so "löyly" carries its steam. The plain `u` never has waves, and
-neither do the figures. An app asks for a steamy letter by writing the umlaut: no OpenType feature is
-involved, so the waves survive conversion to the bitmap fonts a watch draws.
+The umlauts always carry two short heat waves where the dots would be, thinning toward the top and
+rising no higher than the ascenders ([`design.md`](design/design.md) §5). Small, they read as a
+diaeresis, which is what they stand for; large, they read as steam, so "löyly" carries its steam. The
+plain `u` never has waves, and neither do the figures. An app asks for a steamy letter by writing the
+umlaut: no OpenType feature is involved, so the waves survive conversion to the bitmap fonts a watch
+draws.
 
 ## Try the shapes
 
