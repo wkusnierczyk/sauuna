@@ -105,8 +105,8 @@ distributions install them themselves), then:
   depth; the arches of `n h m` and the bowls of `u y` springing at one height; the dot of `j` and the
   umlauts' dots at the height of the `i`'s, the umlauts' two apart and centred on their letter (in Take A
   as it loads, with no waves; elsewhere with Waves set to None). Under every preset, and Take A with flat
-  terminals and with taper, no glyph's drawn ink passes its advance, but for a list of known ones the check
-  names (Take A's `2` with flat terminals). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
+  terminals and with taper, no glyph's drawn ink passes its advance (the check can name known ones; there are
+  none). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
   (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the
   stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request

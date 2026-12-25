@@ -66,7 +66,7 @@ class SvgCtx{
 function make(S,L,lab){
 const P={...S,...L},[s,a,n,...us]=lab,LETTER={s,a,n};
 const other=o=>make(S,{...L,...o},lab);   /* the same logo with some steam settings changed: the shapes stay */
-const adv=g=>g.w+2*P.spacing;
+const adv=g=>g.w+2*P.logoSpacing;
 function strokeSteam(ctx,lines,w){
   for(const l of lines){
     if(P.logoSteamEnd!=='taper'){ctx.lineWidth=w;ctx.beginPath();l.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();continue;}
@@ -85,11 +85,11 @@ const steamLift=()=>Math.max(P.weight*P.logoSteamWeight/2,P.logoSteamGap+P.weigh
 function layout(word){
   const i0=word.indexOf('uu'),gs=[...word].map((ch,i)=>i===i0?us[0]:i===i0+1?us[1]:LETTER[ch]);
   const cup=cupW(P),cxOf=i=>i===i0+1&&P.logoFlip==='on'?gs[i].w-cup/2:cup/2;   /* the middle of a u's cup */
-  const pull=P.logoOverlap*(cup+2*P.spacing);
+  const pull=P.logoOverlap*(cup+2*P.logoSpacing);
   const total=gs.reduce((a,g)=>a+adv(g),0)-pull;
   const dyOf=i=>i===i0?P.logoRise*P.xheight:i===i0+1?-P.logoRise*P.xheight:0;
   const y0=P.xheight+steamLift(),h=P.logoSteamHeight,amp=P.logoSteamAmp,sw=P.weight*P.logoSteamWeight;
-  const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.spacing);x+=adv(g);});
+  const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.logoSpacing);x+=adv(g);});
   const waves=[];
   /* shared over both u's: one wave more than per u, at least two */
   if(P.logoWaves>0){

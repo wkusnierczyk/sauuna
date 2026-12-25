@@ -513,8 +513,7 @@ try {
   // (then it comes off the list).
   await (async () => {
     const FLAT = `${TAKE}, flat terminals`;
-    // the 2's sharp corner is mitred at the lower left, which only flat terminals draw; nothing ships with them (§4.11)
-    const KNOWN = { [FLAT]: { 2: { left: 0.015 } } };
+    const KNOWN = {};  // { setting: { glyph: { left: 0.015 } } }; empty since Take A's wider spacing (#44)
     const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
     const presets = await page.evaluate(() => window.sauunaLab.settings().presets);
     const settings = [...Object.entries(presets), [FLAT, { ...take, terminals: 'flat' }],
