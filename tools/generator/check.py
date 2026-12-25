@@ -3,8 +3,10 @@
     python tools/generator/check.py [--spec <file>]
 
 The outlines are read back from the TTF and compared with the spec by the ink rule itself, as font/README.md has it. The code that
-compares shares nothing with the generator's; the generator is only asked, at the end, to draw a few hard glyphs and to
-refuse what it must. The comparison with the glyph lab's drawing is not here.
+compares shares nothing with the generator's, the reading of the spec included; the generator is only asked, at the end, to draw
+a few hard glyphs and to refuse what it must. That the spec is what the glyph lab draws is `make check-spec`'s to say.
+
+A glyph that is not the ink of the spec is drawn into build/differences/font/, both laid over each other.
 """
 
 import argparse
@@ -12,6 +14,7 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -29,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOLERANCE = 0.0015  # cap heights an outline may be off the ink of the spec, rounding to whole units included
 SEEN = 0.5  # units: a part or a hole counts if it has a point further than this from its edge
 CAP, EM = 700, 1000
+DIFFERENCES = ROOT / "build" / "differences" / "font"
 LINE = 1200  # units from one baseline to the next
 
 problems = []
@@ -338,9 +342,36 @@ def check_outline(glyph, weight, contours):
     return problems, off
 
 
+def picture(glyph, weight, contours):
+    """The spec's ink in blue and the font's outline in red, both half transparent, so purple where they agree: an SVG, in font units."""
+    def number(value):
+        return f"{value:.6g}"
+
+    def places(points):
+        return " ".join(f"{number(x * CAP)},{number(-y * CAP)}" for x, y in points)
+
+    ink = [f'<polyline points="{places(line)}"/>' for line in glyph["open"]]
+    ink += [f'<polygon points="{places(line)}"/>' for line in glyph["closed"]]
+    ink += [f'<circle cx="{number(x * CAP)}" cy="{number(-y * CAP)}" r="{number(r * CAP)}" fill="#00f" stroke="none"/>' for x, y, r in glyph["dots"]]
+    outline = " ".join("M" + "L".join(f"{number(x)},{number(-y)}" for x, y in flat(contour)) + "Z" for contour in contours)
+    segments = skeleton(glyph, weight)
+    xs = [0, glyph["advance"] * CAP] + [x for c in contours for x, _, _ in c] + [x + s * r for ax, _, bx, _, r in segments for x in (ax, bx) for s in (-1, 1)]
+    ys = [0, CAP] + [y for c in contours for _, y, _ in c] + [y + s * r for _, ay, _, by, r in segments for y in (ay, by) for s in (-1, 1)]
+    left, top, width, height = min(xs) - 40, -max(ys) - 40, max(xs) - min(xs) + 80, max(ys) - min(ys) + 80
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{number(left)} {number(top)} {number(width)} {number(height)}" height="900">
+<title>U+{ord(glyph["char"]):04X}: blue, the ink of the spec; red, the font; purple, both</title>
+<rect x="{number(left)}" y="{number(top)}" width="100%" height="100%" fill="#fff"/>
+<g opacity="0.5" fill="none" stroke="#00f" stroke-width="{number(weight * CAP)}" stroke-linecap="round" stroke-linejoin="round">
+{chr(10).join(ink)}
+</g>
+<path opacity="0.5" fill="#f00" d="{outline}"/>
+</svg>
+'''
+
+
 def check_shapes(font, spec, workers):
     weight, cmap, glyf = spec["pen"]["weight"], font.getBestCmap(), font["glyf"]
-    points, shortest, tops, bottoms, jobs = {}, (1e9, ""), [], [], {}
+    points, shortest, tops, bottoms, jobs, drawn = {}, (1e9, ""), [], [], {}, {}
     for glyph in spec["glyphs"]:
         char, name = glyph["char"], cmap.get(ord(glyph["char"]))
         if name is None:
@@ -348,7 +379,7 @@ def check_shapes(font, spec, workers):
             continue
         advance = floor(glyph["advance"] * CAP + 0.5)
         expect(font["hmtx"][name][0] == advance, f'"{char}" advances by {font["hmtx"][name][0]}, not {advance}')
-        contours = contours_of(font, name)
+        contours = drawn[char] = contours_of(font, name)
         jobs[char] = workers.submit(check_outline, glyph, weight, contours)
         segments = skeleton(glyph, weight)
         if not segments or not contours:
@@ -361,6 +392,10 @@ def check_shapes(font, spec, workers):
         bottoms.append((min(min(s[1], s[3]) - s[4] for s in segments), glyf[name].yMin, char))
     found = {char: job.result() for char, job in jobs.items()}
     problems.extend(f'"{char}" {what}' for char, (wrong, _) in found.items() for what in wrong)
+    for glyph in spec["glyphs"]:
+        if found.get(glyph["char"], ((), 0))[0]:
+            DIFFERENCES.mkdir(parents=True, exist_ok=True)
+            (DIFFERENCES / f'U+{ord(glyph["char"]):04X}.svg').write_text(picture(glyph, weight, drawn[glyph["char"]]), encoding="utf-8")
 
     # heights equal in the spec are equal in the font, and are the baseline, the x-height and the cap height where they are
     for what, ends in (("tops", tops), ("bottoms", bottoms)):
@@ -531,14 +566,17 @@ def main():
     parser = argparse.ArgumentParser(description="Checks the font the generator builds.")
     parser.add_argument("--spec", type=Path, default=ROOT / "font" / "sauuna.json")
     args = parser.parse_args()
-    spec = read_spec(args.spec.read_text(encoding="utf-8"))
+    # read here, not by the generator's reader, whose fault would otherwise hide itself; what is no spec, the builds below refuse
+    text = args.spec.read_text(encoding="utf-8")
     out = ROOT / "build" / "check-font"
+    shutil.rmtree(DIFFERENCES, ignore_errors=True)
 
     # built twice, apart, with Python's hashes in another order
     builds = [subprocess.Popen([sys.executable, str(Path(__file__).with_name("build.py")), "--spec", str(args.spec), "--out", str(out / n)],
                                env={**os.environ, "PYTHONHASHSEED": n}, stdout=subprocess.DEVNULL) for n in ("1", "2")]
     if any([b.wait() for b in builds]):
         sys.exit("check-font: FAIL the generator stopped")
+    spec = json.loads(text)
     files = [[out / n / f"Sauuna-Regular.{suffix}" for suffix in ("ttf", "woff2")] for n in ("1", "2")]
     same = all(a.read_bytes() == b.read_bytes() for a, b in zip(*files))
     expect(same, "building twice gives different bytes")
@@ -560,6 +598,8 @@ def main():
     if problems:
         for problem in problems:
             print(f"check-font: FAIL {problem}", file=sys.stderr)
+        if DIFFERENCES.exists():
+            print(f"check-font: the glyphs that differ are drawn in {DIFFERENCES.relative_to(ROOT)}/", file=sys.stderr)
         sys.exit(1)
     tell("OK")
 
