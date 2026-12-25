@@ -25,7 +25,7 @@ SIDE = 0.9       # and how far along a side, where the ink turns by less than ..
 GENTLE = 0.4     # ... this much in a thousandth of the em ...
 AWAY = 12.0      # ... for so long to either side
 KINK = 2.5       # how much more than the ink an outline may turn about a point that is none of the ink's corners
-LEFT = 0.35      # how much of an outline may be so near the ink's corners that it is not looked at
+SHARP = 25.0     # a corner of the ink that turns by this is one in the outline too, no further off than STEP twice
 BACK = 0.35      # how far it may turn back where the ink bends one way only
 
 
@@ -183,11 +183,13 @@ def roughness(glyph, weight, contours, cap):
                         near[at % n] = True
                         far += ways[at % n if step < 0 else (at + 1) % n]
                         at += step
-        left = sum(way for way, out in zip(ways, near) if out) / sum(ways)
-        if left > LEFT:
-            x, y = places[near.index(True)]
-            problems.append(f"has {left:.0%} of an outline too near the ink's corners to be looked at, {where((x, y))}")
-        # there the outline has no more corners than the ink: so it cuts none off
+        # there (where only this and the distance hold it) the outline has the sharp corners of the ink, and no more corners than it:
+        # so it rounds none, and cuts none off
+        for i in breaks:
+            by = abs(turn(true[i - 1], true[i]))
+            if by > SHARP and not any(abs(turn(before, after)) > by / 2 and hypot(x - places[i][0], y - places[i][1]) < 2 * STEP
+                                      for _, (x, y), before, after in joints):
+                problems.append(f"rounds off a corner of {by:.0f} degrees {where(places[i])}")
         bent = {at % n: place for at, place, before, after in joints if abs(turn(before, after)) > KINK}
         for i in [i for i in range(n) if near[i] and not near[i - 1]] or ([0] if near[0] else []):
             run = [i]
@@ -196,6 +198,22 @@ def roughness(glyph, weight, contours, cap):
             drawn = [k for k in run if k in bent]
             if len(drawn) > len(breaks.intersection(run)):
                 problems.append(f"has {len(drawn)} corners where the ink has {len(breaks.intersection(run))}, {where(bent[drawn[0]])}")
+        # and where the ink is straight, up to its corners too, the outline is: its direction stays the same
+        i, end = 0, n
+        while i < end:
+            run = [i]
+            while run[-1] + 1 < i + n and abs(turn(true[i % n], true[(run[-1] + 1) % n])) < 0.03:
+                run.append(run[-1] + 1)
+            i = run[-1] + 1
+            for step in (0, -1):  # but for the last bit at both ends, where a corner may be a unit off
+                far = 0.0
+                while len(run) > 2 and far < STEP:
+                    far += ways[(run[step] + (step == 0)) % n]
+                    del run[step]
+            if len(run) > 2:
+                on = [turn(true[run[0] % n], degrees(atan2(places[(k + 1) % n][1] - places[k % n][1], places[(k + 1) % n][0] - places[k % n][0]))) for k in run[:-1]]
+                if max(on) - min(on) > SIDE:
+                    problems.append(f"bows by {max(on) - min(on):.1f} degrees along a straight side, {where(places[run[len(run) // 2] % n])}")
         # the direction of the outline, over WINDOW either side, against the mean of the ink's over the same
         found, wanted, offs, bends = [None] * n, [None] * n, [0.0] * n, [None] * n
         for i in range(n):
@@ -304,7 +322,7 @@ def unlike(glyph, weight, contours, unit):
     ends = [list(zip(p, p[1:] + (p[:1] if ring else []))) or [(p[0], p[0])] for (p, _), ring in zip(pieces, closed)]
     parts = []
     for i, (points, reach) in enumerate(pieces):
-        touching = [part for part in parts if any(_meet(points, ends[i], pieces[j][0], ends[j], reach + pieces[j][1]) for j in part)]
+        touching = [part for part in parts if any(_meet(points, ends[i], pieces[j][0], ends[j], reach + pieces[j][1] + 0.01) for j in part)]  # just touching is one part
         for part in touching:
             parts.remove(part)
         parts.append([i, *(j for part in touching for j in part)])
