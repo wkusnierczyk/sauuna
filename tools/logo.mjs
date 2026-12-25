@@ -58,14 +58,18 @@ const withWordmark = (html, svg, f) => {
 
 // What is not smooth in the logo's SVG, in words (#49), and how close it is. Its lengths are the SVG's units, 742 to the
 // logo's width.
-// - Where a path goes on from one line or curve to the next it turns by less than KINK degrees, or by more than CORNER: a
-//   corner it is meant to have. Lines through points of a curve turned by up to 5.5.
-// - A letter's middle lines are the lab's: every point the lab gives lies on them, to NEAR, and the pen is the lab's.
+// - Where a path goes on from one line or curve to the next it turns by less than KINK degrees (and the rounding), but at the lab's corners:
+//   where the lab's lines turn by more than CORNER, a right angle in the logo's letters. Lines through points of a curve
+//   turned by up to 5.5 there, by up to about 45 in the tightest round the settings allow.
+// - A letter's middle lines are the lab's, and the pen is the lab's: every point the lab gives lies on them, to NEAR, and
+//   they are nowhere further from the lab's lines than a curve through its points swells between two of them.
 // - Each wave is one filled outline, and that of its pen: every place along it is NEAR the edge of the discs that a sine
-//   carries from the wave's foot to its top, thinning evenly, and it runs all along both sides. The sine and the discs are
-//   reckoned here, apart from logo.js.
-const KINK = 1, CORNER = 45, NEAR = 0.03;
+//   carries from the wave's foot to its top, thinning evenly, and it runs all along both sides. Or, where a bend is tighter
+//   than the pen, it is the pen itself, in pieces: each begins, ends and has its middle NEAR the sine, as wide as the disc
+//   there. The sine and the discs are reckoned here, apart from logo.js.
+const KINK = 1, CORNER = 65, NEAR = 1.5e-4; // NEAR in cap heights: 0.03 of the SVG's 742
 function smoothness(svg, { gs, xs, dy, waves, frame }, S, heat) {
+  const { cap, x, y, width } = frame, ox = x - width / 2, near = NEAR * cap;
   const wrong = [], far = { letters: 0, waves: 0, turn: 0 };
   const paths = [...svg.matchAll(/<path d="([^"]*)"([^>]*)>/g)].map(([, d, rest]) => {
     const segments = [], numbers = (a) => a.trim().split(/[\s,]+/).map(Number);
@@ -76,51 +80,76 @@ function smoothness(svg, { gs, xs, dy, waves, frame }, S, heat) {
       else if (kind === 'L' || kind === 'C') { segments.push([at, ...pairs]); at = pairs[pairs.length - 1]; }
       else if (kind === 'Z') { closed = true; if (Math.hypot(at[0] - start[0], at[1] - start[1]) > 1e-9) segments.push([at, start]); } else throw new Error(`the logo's SVG has the path command ${kind}`);
     }
-    const flat = segments.flatMap((s) => Array.from({ length: 40 }, (_, i) => {
+    const flat = segments.flatMap((s) => { const n = Math.max(16, Math.ceil(2 * s.slice(1).reduce((sum, q, k) => sum + Math.hypot(q[0] - s[k][0], q[1] - s[k][1]), 0))); return Array.from({ length: n }, (_, i) => {
       let p = s;
-      while (p.length > 1) p = p.slice(1).map((q, k) => [0, 1].map((c) => p[k][c] + (q[c] - p[k][c]) * i / 40));
+      while (p.length > 1) p = p.slice(1).map((q, k) => [0, 1].map((c) => p[k][c] + (q[c] - p[k][c]) * i / n));
       return p[0];
-    }));
+    }); });
     flat.push(segments.at(-1).at(-1));
     return { segments, closed, flat, attr: (k) => rest.match(new RegExp(` ${k}="([^"]*)"`))?.[1] };
   });
+  // The lab's lines, in the SVG's units, each with its corners and how far a curve may swell between two of its points.
+  const angle = (a, b, c) => { const d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+  const lines = gs.flatMap((g, i) => [...g.d.map((l) => [l, false]), ...g.c.map((l) => [l, true])].map(([l, ring]) => {
+    const p = [...l, ...(ring ? [l[0]] : [])].map(([a, b]) => [ox + (xs[i] + a) * cap, y - (b + dy[i]) * cap]).filter((q, k, all) => !k || Math.hypot(q[0] - all[k - 1][0], q[1] - all[k - 1][1]) > 1e-6);
+    const turn = p.map((q, k) => { const [a, c] = [p[k - 1] ?? (ring ? p.at(-2) : null), p[k + 1] ?? (ring ? p[1] : null)]; return a && c ? angle(a, q, c) : 0; });
+    const corner = turn.map((t) => t > CORNER * Math.PI / 180);
+    return { p, corners: p.filter((_, k) => corner[k]), swell: p.slice(1).map((q, k) => near + Math.hypot(q[0] - p[k][0], q[1] - p[k][1]) * Math.tan(Math.max(corner[k] ? 0 : turn[k], corner[k + 1] ? 0 : turn[k + 1]) / 3)) };
+  }));
   for (const [i, { segments, closed }] of paths.entries()) {
+    const meant = (q) => lines[i]?.corners.some((c) => Math.hypot(c[0] - q[0], c[1] - q[1]) <= near);
     const way = ([a, b]) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
     for (let k = closed ? 0 : 1; k < segments.length; k++) {
+      // what the rounding to 3 decimals may turn a short end of a curve by
+      const slack = [segments[k].slice(0, 2), segments.at(k - 1).slice(-2)].reduce((sum, [a, b]) => sum + 0.07 / Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
       const turn = Math.abs((way(segments[k].slice(0, 2)) - way(segments.at(k - 1).slice(-2)) + 540) % 360 - 180);
-      if (turn > KINK && turn < CORNER) wrong.push(`path ${i + 1} of the logo has an angle of ${turn.toFixed(1)} degrees near ${segments[k][0].map((v) => v.toFixed(1))}`);
-      else if (turn <= KINK) far.turn = Math.max(far.turn, turn);
+      if (turn > KINK + slack && !(turn > CORNER && meant(segments[k][0]))) wrong.push(`path ${i + 1} of the logo has an angle of ${turn.toFixed(1)} degrees near ${segments[k][0].map((v) => v.toFixed(1))}`);
+      else if (turn <= CORNER) far.turn = Math.max(far.turn, turn);
     }
   }
-  const { cap, x, y, width } = frame, ox = x - width / 2, gap = (p, a, b) => {
-    const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0;
-    return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]);
+  // How far q is from a line of points, less what each of its pieces is allowed.
+  const beyond = ([qx, qy], line, allowed) => {
+    let least = Infinity;
+    for (let k = 1; k < line.length; k++) {
+      const ax = line[k - 1][0], ay = line[k - 1][1], dx = line[k][0] - ax, dy = line[k][1] - ay, l = dx * dx + dy * dy;
+      const t = l ? Math.min(1, Math.max(0, ((qx - ax) * dx + (qy - ay) * dy) / l)) : 0, ex = qx - ax - t * dx, ey = qy - ay - t * dy;
+      least = Math.min(least, Math.sqrt(ex * ex + ey * ey) - (allowed ? allowed[k - 1] : 0));
+    }
+    return least;
   };
   let next = 0;
-  for (const [i, g] of gs.entries()) for (const l of [...g.d, ...g.c]) {
+  for (const { p, swell } of lines) {
     const path = paths[next++], { flat } = path;
-    const off = Math.max(...l.map(([a, b]) => { const p = [ox + (xs[i] + a) * cap, y - (b + dy[i]) * cap]; return Math.min(...flat.slice(1).map((q, k) => gap(p, flat[k], q))); }));
+    const off = Math.max(...p.map((q) => beyond(q, flat)));
     far.letters = Math.max(far.letters, off);
-    if (!(off <= NEAR)) wrong.push(`path ${next} of the logo is ${off.toFixed(3)} off the lab's letter`);
+    if (!(off <= near)) wrong.push(`path ${next} of the logo is ${off.toFixed(3)} off the lab's letter`);
+    const astray = flat.find((q) => beyond(q, p, swell) > 0);
+    if (astray) wrong.push(`path ${next} of the logo strays from the lab's letter, at ${astray.map((v) => v.toFixed(1))}`);
     if (!(Math.abs(path.attr('stroke-width') - S.weight * cap) < 0.006)) wrong.push(`path ${next} of the logo is not as heavy as the lab's letter`);
   }
   const steam = paths.slice(next), w = S.weight * S.logoSteamWeight, tip = S.logoSteamEnd === 'taper' ? 1 - 0.65 * 23 / 24 : 1;
-  if (steam.length !== waves.length || steam.some((p) => !p.closed || p.attr('fill') !== heat)) wrong.push(`the steam is ${steam.length} paths, not ${waves.length} filled outlines, one a wave`);
+  const disc = (i, t) => [ox + (waves[i][0] + S.logoSteamAmp * Math.sin(2 * Math.PI * S.logoSteamCycles * t)) * cap, y - (waves[i][1] + S.logoSteamHeight * t) * cap, w * (1 - (1 - tip) * t) / 2 * cap];
+  const many = steam.length / waves.length;
+  if (many > 1 && Number.isInteger(many) && steam.every((p) => p.attr('stroke') === heat && p.attr('stroke-linecap') === 'round' && p.segments.length === 1)) {
+    for (const [k, { segments: [[a, b]], attr }] of steam.entries()) for (const [q, t] of [[a, 0], [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0.5], [b, 1]]) {
+      const [cx, cy, r] = disc(Math.floor(k / many), (k % many + t) / many);
+      far.waves = Math.max(far.waves, Math.hypot(q[0] - cx, q[1] - cy) + Math.abs(r - attr('stroke-width') / 2));
+    }
+  } else if (steam.length !== waves.length || steam.some((p) => !p.closed || p.attr('fill') !== heat)) wrong.push(`the steam is ${steam.length} paths, not ${waves.length} filled outlines, one a wave`);
   else for (const [i, { flat }] of steam.entries()) {
-    const disc = (t) => [ox + (waves[i][0] + S.logoSteamAmp * Math.sin(2 * Math.PI * S.logoSteamCycles * t)) * cap, y - (waves[i][1] + S.logoSteamHeight * t) * cap, w * (1 - (1 - tip) * t) / 2 * cap];
-    const seen = new Set();
+    const seen = new Set(), discs = Array.from({ length: 401 }, (_, k) => disc(i, k / 400));
     for (const [a, b] of flat) {
-      const past = (t) => { const [cx, cy, r] = disc(t); return Math.hypot(a - cx, b - cy) - r; };
-      let best = 0;
-      for (let k = 1; k <= 400; k++) if (past(k / 400) < past(best)) best = k / 400;
-      for (let step = 1 / 800; step > 1e-7; step /= 2) for (const t of [best - step, best + step]) if (t >= 0 && t <= 1 && past(t) < past(best)) best = t;
-      far.waves = Math.max(far.waves, Math.abs(past(best)));
-      const [cx, cy] = disc(best), [dx, dy2] = [disc(best + 1e-4)[0] - cx, disc(best + 1e-4)[1] - cy];
+      const past = (t) => { const [cx, cy, r] = disc(i, t); return Math.hypot(a - cx, b - cy) - r; };
+      let best = 0, least = Infinity;
+      for (const [k, [cx, cy, r]] of discs.entries()) { const v = Math.hypot(a - cx, b - cy) - r; if (v < least) [best, least] = [k / 400, v]; }
+      for (let step = 1 / 800; step > 1e-7; step /= 2) for (const t of [best - step, best + step]) if (t >= 0 && t <= 1) { const v = past(t); if (v < least) [best, least] = [t, v]; }
+      far.waves = Math.max(far.waves, Math.abs(least));
+      const [cx, cy] = disc(i, best), ahead = disc(i, best + 1e-4), [dx, dy2] = [ahead[0] - cx, ahead[1] - cy];
       seen.add(`${Math.min(19, Math.floor(best * 20))}${dx * (b - cy) - dy2 * (a - cx) > 0 ? 'l' : 'r'}`);
     }
     if (seen.size !== 40) wrong.push(`wave ${i + 1} of the steam is not drawn all along both its sides`);
   }
-  if (!(far.waves <= NEAR)) wrong.push(`the steam's edge is ${far.waves.toFixed(3)} off that of a pen that thins evenly along a sine`);
+  if (!(far.waves <= near)) wrong.push(`the steam's edge is ${far.waves.toFixed(3)} off that of a pen that thins evenly along a sine`);
   return { wrong, far };
 }
 
@@ -238,6 +267,39 @@ try {
       return dead;
     }, out.svg);
     for (const d of dead) problems.push(`the controls of ${PAGE}: ${d}`);
+
+    // The edges at the ends of the controls too: the logo's one by one, its steam's in every combination, and the lab's that
+    // shape the letters, with the u's as stems and as cups.
+    const letters = JSON.parse(text(LETTERS)), lab = text(LAB);
+    const range = (id) => { const m = lab.match(new RegExp(`\\['${id}','[^']*',([\\d.]+),([\\d.]+),`)); if (!m) throw new Error(`${LAB} has no slider ${id}`); return [+m[1], +m[2]]; };
+    const ends = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#logo input')].map((el) => [el.type === 'range' ? el.id : el.name, el.type === 'range' ? [+el.min, +el.max]
+      : [...document.getElementsByName(el.name)].map((r) => (/^\d+$/.test(r.value) ? +r.value : r.value))])));
+    const every = (sides) => Object.entries(sides).reduce((all, [k, vs]) => all.flatMap((o) => vs.map((v) => ({ ...o, [k]: v }))), [{}]);
+    const pick = (...ks) => Object.fromEntries(ks.map((k) => [k, ends[k]]));
+    const cases = [
+      ...Object.entries(ends).flatMap(([k, vs]) => vs.map((v) => [{}, { [k]: v }])),
+      ...every(pick('logoSteamHeight', 'logoSteamAmp', 'logoSteamCycles', 'logoSteamWeight', 'logoSteamEnd')).map((o) => [{}, o]),
+      ...every(Object.fromEntries(['weight', 'width', 'xheight', 'squareness', 'join'].map((k) => [k, range(k)]))).flatMap((s) => ends.logoBowl.map((logoBowl) => [s, { logoBowl, logoCup: ends.logoCup[0], logoHandle: 'on' }])),
+    ];
+    for (const [s, o] of cases) {
+      const S = { ...letters, ...s }, L = { ...take, ...o };
+      const got = await page.evaluate(async ([S, L]) => {
+        const logo = await logoIn(S, L), { gs, xs, dyOf, waves } = logo.layout('sauuna');
+        return { svg: logo.svg(), drawn: { gs: gs.map(({ d, c }) => ({ d, c })), xs, dy: gs.map((_, i) => dyOf(i)), waves, frame: logo.frame() } };
+      }, [S, L]);
+      const { wrong } = smoothness(got.svg, got.drawn, { ...S, ...L }, got.drawn.frame.heat);
+      if (wrong.length) problems.push(`with ${JSON.stringify({ ...s, ...o })}: ${wrong[0]}${wrong.length > 1 ? `, and ${wrong.length - 1} more` : ''}`);
+    }
+    // And the check sees what it is for: a square put on the s, a corner cut into a wave, a wave a little too wide.
+    const drawn = { ...out.drawn, frame: out.frame }, S = { ...letters, ...take };
+    const [, end] = out.svg.match(/<path d="[^"]*?([\d.]+ [\d.]+)"/), [ex, ey] = end.split(' ').map(Number);
+    const wave = out.svg.lastIndexOf('<path d="M'), foot = out.svg.slice(wave).match(/M([\d.]+) ([\d.]+)/);
+    for (const [what, broken, says] of [
+      ['a square on the s', out.svg.replace(`${end}"`, `${end}L${ex + 100} ${ey}L${ex + 100} ${ey + 100}L${ex} ${ey + 100}L${end}"`), 'strays'],
+      ['a corner in a wave', `${out.svg.slice(0, wave)}${out.svg.slice(wave).replace(foot[0], `${foot[0]}L${+foot[1] + 3} ${foot[2]}L${foot[1]} ${foot[2]}`)}`, 'an angle of'],
+      ['waves too wide', out.svg, "the steam's edge", { logoSteamWeight: take.logoSteamWeight + 0.01 }],
+    ].map(([what, svg, says, o]) => [what, smoothness(svg, drawn, { ...S, ...o }, out.frame.heat).wrong, says])) if (!broken.some((w) => w.includes(says))) problems.push(`the check does not see ${what}`);
+    if (!problems.length) console.log(`logo: its edges are as smooth in ${cases.length} other settings, at the ends of the controls`);
   }
   await noProblem();
 } catch (e) {

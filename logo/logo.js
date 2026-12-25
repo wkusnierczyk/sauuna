@@ -31,9 +31,10 @@ const FAVICON={heat:['#fff','#d2541a'],orange:['#000','#FF8A3D'],ink:['#fff','#1
 
 /* The lab gives a curve as points joined by straight lines, which show as facets on a large logo (#49). `curved` draws the
    same path with real curves: cubics through or within NEAR of the points, in the direction the curve has at each end of a
-   piece, so they join without a kink. A corner (a turn of more than 8°) stays one, and a segment of LONG or more is a
+   piece, so they join without a kink. A corner stays one: the letters' are right angles, where the points of the tightest
+   round the settings allow turn by half that. A segment of LONG or more is a
    straight line. Lengths are in cap heights */
-const NEAR=1e-4,LONG=0.1,TURN=Math.cos(8*Math.PI/180);
+const NEAR=1e-4,LONG=0.1,TURN=Math.cos(65*Math.PI/180);
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.sqrt(dot(a,a)),unit=a=>{const l=len(a);return [a[0]/l,a[1]/l];};
 const along=(a,d,k)=>[a[0]+d[0]*k,a[1]+d[1]*k];
 const bezier=([a,b,c,d],t)=>{const u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i]);};

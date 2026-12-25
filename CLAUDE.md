@@ -155,9 +155,11 @@ distributions install them themselves), then:
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
   and leaves the whole page redrawn, ink on every canvas and nothing on its problem line; and the controls are
-  the settings file's keys. And the logo's edges are smooth (#49): no path of the SVG turns by 1° or more but at a corner, its letters'
-  lines are the lab's points' and each wave is one outline, that of a pen thinning evenly along a sine, reckoned apart from `logo.js`,
-  both to 0.03 of a unit (742 to the logo's width).
+  the settings file's keys. And the logo's edges are smooth (#49): no path of the SVG turns by 1° or more but at a corner of
+  the lab's, its letters' lines are the lab's, compared both ways, and each wave is one outline, that of a pen thinning evenly along a sine
+  (or that pen itself, in pieces, where a bend is tighter than it), reckoned apart from `logo.js`, both to 0.03 of a unit (742 to the
+  logo's width); so too at the ends of the logo's controls and of the lab's that shape its letters; and a square put on a letter, a corner in a
+  wave and waves too wide are seen.
   The site check, `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
   `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
   ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
