@@ -42,6 +42,8 @@ const bezier=([a,b,c,d],t)=>{const u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*
    squares', where it is NEAR enough; else two, cut at the point `way` (the direction there) that it misses most */
 function fit(p,a,b,way){const n=p.length-1,A=p[0],D=p[n],far=len(sub(D,A));
   let at=[0];for(let i=1;i<=n;i++)at.push(at[i-1]+len(sub(p[i],p[i-1])));at=at.map(v=>v/at[n]);
+  /* no handle reaches past the box of the two ends, so a curve never passes a round's top or side, where one always ends */
+  const most=v=>Math.min(...[0,1].map(i=>v[i]?Math.abs((D[i]-A[i])/v[i]):Infinity));
   let c,miss,worst;
   for(let round=0;round<8;round++){
     let aa=0,ab=0,bb=0,xa=0,xb=0;
@@ -49,7 +51,7 @@ function fit(p,a,b,way){const n=p.length-1,A=p[0],D=p[n],far=len(sub(D,A));
       aa+=f*f;ab-=f*g*dot(a,b);bb+=g*g;xa+=f*dot(e,a);xb-=g*dot(e,b);}
     const det=aa*bb-ab*ab;let h=far/3,k=far/3;
     if(n>2&&det>1e-12){const H=(xa*bb-xb*ab)/det,K=(xb*aa-xa*ab)/det;if(H>far/50&&K>far/50&&H<2*far&&K<2*far){h=H;k=K;}}
-    c=[A,along(A,a,h),along(D,b,-k),D];miss=0;worst=0;
+    c=[A,along(A,a,Math.min(h,most(a))),along(D,b,-Math.min(k,most(b))),D];miss=0;worst=0;
     /* each point's nearest place on the curve, by a step of Newton's, for the next round */
     at=at.map((t,i)=>{const e=sub(bezier(c,t),p[i]),d=1e-4,v=sub(bezier(c,t+d),bezier(c,t-d)).map(x=>x/(2*d));
       const m=len(e);if(m>miss){miss=m;worst=i;}return i&&i<n?Math.min(1,Math.max(0,t-dot(e,v)/dot(v,v))):t;});
