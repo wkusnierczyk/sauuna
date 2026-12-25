@@ -6,7 +6,7 @@ The outlines are read back from the TTF and compared with the spec by the ink ru
 compares shares nothing with the generator's, the reading of the spec included; the generator is only asked, at the end, to draw
 a few hard glyphs and to refuse what it must. That the spec is what the glyph lab draws is `make check-spec`'s to say.
 
-A glyph that is not the ink of the spec is drawn into build/differences/font/, both laid over each other; a character the font
+A glyph that is not the ink of the spec, or not as smooth, is drawn into build/differences/font/, both laid over each other; a character the font
 lacks, beside an empty box.
 """
 
@@ -27,14 +27,15 @@ from fontTools.ttLib import TTFont
 from characters import ALSO, CHARACTERS
 from font import build, outlines
 from ink import SMALLEST, THINNEST, InkError
+from smoothness import roughness
 from spec import SpecError, read_spec
 
 ROOT = Path(__file__).resolve().parents[2]
-TOLERANCE = 0.0015  # cap heights an outline may be off the ink of the spec, rounding to whole units included
+TOLERANCE = 0.0007  # cap heights an outline may be off the ink of the spec, rounding to whole units included
 SEEN = 0.5  # units: a part or a hole counts if it has a point further than this from its edge
-CAP, EM = 700, 1000
+CAP, EM = 1400, 2000
 DIFFERENCES = ROOT / "build" / "differences" / "font"
-LINE = 1200  # units from one baseline to the next
+LINE = 2400  # units from one baseline to the next
 
 problems = []
 
@@ -337,7 +338,9 @@ def check_outline(glyph, weight, contours):
             problems.append(f"has contour {i + 1} wound the wrong way")
     for contour in contours:
         for k in (0, 1):
-            on, every = [p[k] for p in contour if p[2]], [p[k] for p in contour]
+            # on the curve is also what TrueType puts there, halfway between two points off it
+            on = [p[k] for p in contour if p[2]] + [(p[k] + q[k]) / 2 for p, q in zip(contour, contour[1:] + contour[:1]) if not p[2] and not q[2]]
+            every = [p[k] for p in contour]
             if min(on) != min(every) or max(on) != max(every):
                 problems.append("has an extreme with no point on the curve")
     return problems, off
@@ -360,12 +363,13 @@ def picture(glyph, weight, contours):
     segments = skeleton(glyph, weight)
     xs = [0, glyph["advance"] * CAP] + [x for c in contours for x, _, _ in c] + [x + s * r for ax, _, bx, _, r in segments for x in (ax, bx) for s in (-1, 1)]
     ys = [0, CAP] + [y for c in contours for _, y, _ in c] + [y + s * r for _, ay, _, by, r in segments for y in (ay, by) for s in (-1, 1)]
-    left, top, width, height = min(xs) - 40, -max(ys) - 40, max(xs) - min(xs) + 80, max(ys) - min(ys) + 80
+    room = EM / 25
+    left, top, width, height = min(xs) - room, -max(ys) - room, max(xs) - min(xs) + 2 * room, max(ys) - min(ys) + 2 * room
     said, box = "blue, the ink of the spec; red, the font; purple, both", ""
     if lacking:
         said, side = "blue, the ink of the spec; the empty box, the font, which lacks the character", max(xs) - min(xs)
-        box = f'\n<rect x="{number(left + width)}" y="{number(top + 40)}" width="{number(side)}" height="{number(height - 80)}" fill="none" stroke="#f00" stroke-width="4"/>'
-        width += side + 40
+        box = f'\n<rect x="{number(left + width)}" y="{number(top + room)}" width="{number(side)}" height="{number(height - 2 * room)}" fill="none" stroke="#f00" stroke-width="{number(room / 10)}"/>'
+        width += side + room
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{number(left)} {number(top)} {number(width)} {number(height)}" height="900">
 <title>U+{ord(glyph["char"]):04X}: {said}</title>
 <rect x="{number(left)}" y="{number(top)}" width="100%" height="100%" fill="#fff"/>
@@ -379,7 +383,7 @@ def picture(glyph, weight, contours):
 
 def check_shapes(font, spec, workers):
     weight, cmap, glyf = spec["pen"]["weight"], font.getBestCmap(), font["glyf"]
-    points, shortest, tops, bottoms, jobs, drawn = {}, (1e9, ""), [], [], {}, {}
+    points, shortest, tops, bottoms, jobs, looks, drawn = {}, (1e9, ""), [], [], {}, {}, {}
     for glyph in spec["glyphs"]:
         char, name = glyph["char"], cmap.get(ord(glyph["char"]))
         if name is None:
@@ -393,6 +397,7 @@ def check_shapes(font, spec, workers):
         segments = skeleton(glyph, weight)
         if not segments or not contours:
             continue
+        looks[char] = workers.submit(roughness, glyph, weight, contours, CAP)
         points[char] = sum(map(len, contours))
         for contour in contours:
             on = [p for p in contour if p[2]]
@@ -401,9 +406,14 @@ def check_shapes(font, spec, workers):
         bottoms.append((min(min(s[1], s[3]) - s[4] for s in segments), glyf[name].yMin, char))
     found = {char: job.result() for char, job in jobs.items()}
     problems.extend(f'"{char}" {what}' for char, (wrong, _) in found.items() for what in wrong)
+    rough = {char: job.result() for char, job in looks.items()}
+    problems.extend(f'"{char}" {what}' for char, (wrong, *_) in rough.items() for what in wrong)
+    side, bend = [max(rough, key=lambda char: rough[char][k]) for k in (2, 1)]
+    tell(f'the outlines run as the ink does, to {rough[side][2]:.1f} degrees along its sides ("{side}") and {rough[bend][1]:.1f} in its bends ("{bend}"), '
+         "with no kink and no wave of their own, and are alike where it is")
     for glyph in spec["glyphs"]:
         contours = drawn[glyph["char"]]
-        if contours is None or found[glyph["char"]][0]:
+        if contours is None or found[glyph["char"]][0] or rough.get(glyph["char"], [()])[0]:
             DIFFERENCES.mkdir(parents=True, exist_ok=True)
             (DIFFERENCES / f'U+{ord(glyph["char"]):04X}.svg').write_text(picture(glyph, weight, contours), encoding="utf-8")
 
@@ -411,11 +421,11 @@ def check_shapes(font, spec, workers):
     for what, ends in (("tops", tops), ("bottoms", bottoms)):
         ends.sort()
         for (y, unit, char), (z, other, next_char) in zip(ends, ends[1:]):
-            if z - y < 0.003:
+            if z - y < 0.006:
                 expect(unit == other, f'the {what} of "{char}" and "{next_char}" are level in the spec, and at {unit} and {other} in the font')
     for name, line, ends in (("baseline", 0, bottoms), ("x-height", spec["metrics"]["xHeight"] * CAP, tops), ("cap height", CAP, tops)):
-        on = [(unit, char) for y, unit, char in ends if abs(y - line) < 0.003]
-        unit = floor(line + 0.502)
+        on = [(unit, char) for y, unit, char in ends if abs(y - line) < 0.006]
+        unit = floor(line + 0.504)
         for got, char in on:
             expect(got == unit, f'"{char}" ends at {got}, not on the {name}, {unit}')
         tell(f"{len(on)} characters end exactly on the {name}, {unit}")
@@ -430,7 +440,7 @@ def check_tables(font, spec, version):
     ink = [font["glyf"][n] for n in font.getGlyphOrder() if font["glyf"][n].numberOfContours]
     top, bottom = max(g.yMax for g in ink), min(g.yMin for g in ink)
     hhea, os2, head = font["hhea"], font["OS/2"], font["head"]
-    expect(head.unitsPerEm == EM, "the em is not 1000 units")
+    expect(head.unitsPerEm == EM, f"the em is not {EM} units")
     expect((hhea.ascent, hhea.descent) == (top, bottom), "hhea's ascent and descent are not the ink's")
     expect((os2.sTypoAscender, os2.sTypoDescender) == (top, bottom), "OS/2's typo metrics are not the ink's")
     expect((os2.usWinAscent, os2.usWinDescent) == (top, -bottom), "OS/2's win metrics are not the ink's")
@@ -442,11 +452,11 @@ def check_tables(font, spec, version):
         left = getattr(font["glyf"][name], "xMin", 0) if font["glyf"][name].numberOfContours else 0
         expect(font["hmtx"][name][1] == left, f'the glyph "{name}" has the side bearing {font["hmtx"][name][1]}, its ink begins at {left}')
     box, space = font["glyf"][".notdef"], font["hmtx"][".notdef"]
-    expect(space[0] == 420 and space[0] - box.xMax == box.xMin == 35 and (box.yMin, box.yMax) == (0, CAP),
-           ".notdef is not a box as tall as the capitals, in the middle of 420 units")
+    expect(space[0] == 840 and space[0] - box.xMax == box.xMin == 70 and (box.yMin, box.yMax) == (0, CAP),
+           ".notdef is not a box as tall as the capitals, in the middle of 840 units")
     expect(os2.fsType == 0, "the font is not installable")
     expect((os2.usWeightClass, os2.fsSelection & 0x61) == (400, 0x40), "the font is not a Regular")
-    expect((os2.sCapHeight, os2.sxHeight) == (CAP, floor(spec["metrics"]["xHeight"] * CAP + 0.502)), "OS/2's heights are not the spec's")
+    expect((os2.sCapHeight, os2.sxHeight) == (CAP, floor(spec["metrics"]["xHeight"] * CAP + 0.504)), "OS/2's heights are not the spec's")
     wanted = set(map(ord, CHARACTERS)) | set(map(ord, ALSO))
     for table in font["cmap"].tables:
         expect(set(table.cmap) == wanted, "the font maps other characters than design.md 12.1's: "
@@ -560,6 +570,36 @@ def check_hard_glyphs(spec):
         tell(f"{len(cases)} hard glyphs are drawn right, a lost hole is seen, and what cannot be drawn or is not the character set is refused")
 
 
+def check_rough_outlines(font, spec):
+    """The smoothness check sees the faults a round had once: a flat that rises to a peak in its middle, a side unlike the
+    other, a wave along a side, and a kink."""
+    before = len(problems)
+    glyph = next(g for g in spec["glyphs"] if g["char"] == "O")
+    contours = contours_of(font, font.getBestCmap()[ord("O")])
+    shape = max(contours, key=lambda c: max(p[1] for p in c))
+    others = [c for c in contours if c is not shape]
+    top = [i for i, p in enumerate(shape) if p[1] == CAP and p[2]]
+    side = [i for i, p in enumerate(shape) if p[0] == max(q[0] for q in shape) and p[2]]
+    expect(len(top) == len(side) == 2, "the O has no flat top or no straight side")
+    if len(top) == len(side) == 2:
+        (x, y, _), (z, _, _) = shape[top[0]], shape[top[1]]
+        (at, p, _), (_, q, _) = shape[side[0]], shape[side[1]]
+        n = side[1] if side[1] == side[0] + 1 else side[0]  # the last of the side's two ends, one after the other or around the start
+        k = top[1] if top[1] == top[0] + 1 else top[0]
+        cases = {
+            "a peak in the middle of the top": (shape[:k] + [((x + z) // 2, y + 4, True)] + shape[k:], "degrees off"),
+            "one point a unit off its mirror image": ([(a + (i == (k + 3) % len(shape)), b, on) for i, (a, b, on) in enumerate(shape)], "not alike"),
+            "a wave in a side": (shape[:n] + [(at - 3, (3 * p + q) // 4 if n == side[1] else (3 * q + p) // 4, False),
+                                              (at + 3, (p + 3 * q) // 4 if n == side[1] else (q + 3 * p) // 4, False)] + shape[n:], "turns back"),
+            "a kink at the end of a side": (shape[:n] + [(at + 9, (p + q) // 2, True)] + shape[n:], "kink"),
+        }
+        for what, (rough, wants) in cases.items():
+            wrong = roughness(glyph, spec["pen"]["weight"], [rough, *others], CAP)[0]
+            expect(any(wants in w for w in wrong), f"{what} of an O is not seen: {wrong}")
+    if len(problems) == before:
+        tell("a peak, a wave, a kink and an uneven side of an O are seen")
+
+
 def check_sanitizer(paths):
     try:
         import ots
@@ -604,6 +644,7 @@ def main():
     check_tables(font, spec, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
     check_refusals(spec)
     check_hard_glyphs(spec)
+    check_rough_outlines(font, spec)
     check_sanitizer(files[0])
     if problems:
         for problem in problems:

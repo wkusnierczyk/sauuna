@@ -8,7 +8,7 @@ with the exact direction of the edge there.
 Only + - * / and the square root are used, here and in fit.py, all of which IEEE 754 rounds in one way: the same spec
 gives the same bits on every platform and Python. No sine, no power, no `sum` (Python 3.12 changed it).
 
-Lengths are in font units.
+Lengths are in thousandths of the em, 700 to the cap height, whatever the units of the font (font.py, EM).
 """
 
 from math import floor, sqrt
@@ -18,7 +18,7 @@ class InkError(ValueError):
     """Ink whose edge this generator cannot draw."""
 
 
-class _Lost(Exception):
+class Lost(Exception):
     """The edge cannot be told apart: strokes only just touch."""
 
 
@@ -41,31 +41,34 @@ ROUND = [(0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 0.0)]  # the four direction
 
 
 class Ink:
-    """The ink of one glyph: `capsules` as (ax, ay, dx, dy, length squared, radius), and `arcs`, the round parts of their
+    """The ink of one glyph: `strokes`, each its points and whether it is closed (a dot is a stroke of one point); `capsules` as
+    (ax, ay, dx, dy, length squared, radius, which stroke, which segment of it), and `arcs`, the round parts of their
     edges that the strokes' own segments leave bare, as (x, y, radius, from direction, to direction). `grown` is added to
     every radius."""
 
     def __init__(self, glyph, weight, scale, grown=0.0):
         half = weight * scale / 2 + grown
-        self.capsules, self.arcs, self.grown, self.cells = [], [], grown, {}
+        self.strokes, self.capsules, self.arcs, self.grown, self.cells = [], [], [], grown, {}
         for line in glyph["open"]:
             self._stroke(line, half, scale, False)
         for line in glyph["closed"]:
             self._stroke(line + line[:1], half, scale, True)
         for x, y, r in glyph["dots"]:
-            self.capsules.append((x * scale, y * scale, 0.0, 0.0, 0.0, r * scale + grown))
+            self.capsules.append((x * scale, y * scale, 0.0, 0.0, 0.0, r * scale + grown, len(self.strokes), 0))
+            self.strokes.append(([(x * scale, y * scale)], False))
             for a, b in zip(ROUND, ROUND[1:] + ROUND[:1]):
                 self.arcs.append((x * scale, y * scale, r * scale + grown, a, b))
 
         self.step = min([STEP, *(c[5] / 9 for c in self.capsules)])  # at most 6.4 degrees around an end: no corner
 
     def _stroke(self, line, half, scale, closed):
-        ways = []
-        for (ax, ay), (bx, by) in zip(line, line[1:]):
+        ways, which = [], len(self.strokes)
+        self.strokes.append(([(x * scale, y * scale) for x, y in (line[:-1] if closed else line)], closed))
+        for i, ((ax, ay), (bx, by)) in enumerate(zip(line, line[1:])):
             ax, ay, bx, by = ax * scale, ay * scale, bx * scale, by * scale
             dx, dy = bx - ax, by - ay
             n = dx * dx + dy * dy
-            self.capsules.append((ax, ay, dx, dy, n, half))
+            self.capsules.append((ax, ay, dx, dy, n, half, which, i))
             ways.append((dx / sqrt(n), dy / sqrt(n)))
         # at a point, the outer side of the turn is bare; at an end, the half circle
         for i, (x, y) in enumerate(line):
@@ -87,7 +90,7 @@ class Ink:
         """How far (x, y) is outside the ink (below 0: inside), and the point of the skeleton and the capsule that say so."""
         best, found = 1e9, None
         for capsule in capsules:
-            ax, ay, dx, dy, n, r = capsule
+            ax, ay, dx, dy, n, r, _, _ = capsule
             if n:
                 t = ((x - ax) * dx + (y - ay) * dy) / n
                 if t <= 0:
@@ -125,7 +128,7 @@ class Ink:
                 if not edge:
                     edge = self._follow(x, y)
                     if edge is None:
-                        raise _Lost
+                        raise Lost
                     edges.append(edge)
                 for s in edge:
                     passed.setdefault((floor(s.x / 8), floor(s.y / 8)), []).append(s)
@@ -145,13 +148,13 @@ class Ink:
             _, (cx, cy, _) = self.nearest(x, y, self.cells[floor(x / 16), floor(y / 16)])
             mx, my = x - cx, y - cy
             if mx * nx + my * ny < -0.9999 * sqrt(mx * mx + my * my):
-                raise _Lost
+                raise Lost
 
     def _small(self, x, y):
         """The whole edge at (x, y) if it is that of a tiny hole; refuses a tiny spot of ink."""
         try:
             edge = self._follow(x, y, TINY / 200, 220)
-        except _Lost:
+        except Lost:
             return None
         if not edge:
             return None
@@ -167,7 +170,7 @@ class Ink:
 
     def _places(self):
         """Points of the capsules' own edges, one every SEED or closer."""
-        for ax, ay, dx, dy, n, r in self.capsules:
+        for ax, ay, dx, dy, n, r, _, _ in self.capsules:
             if n:
                 length = sqrt(n)
                 nx, ny = -dy / length, dx / length
@@ -184,7 +187,7 @@ class Ink:
     def _hidden(self):
         """The rest of the capsules' own edges: a point in every part of them that no other capsule covers. A piece is halved
         until its middle is bare, or is covered deeper than the piece reaches, or nothing worth drawing is left of it."""
-        for ax, ay, dx, dy, n, r in self.capsules:
+        for ax, ay, dx, dy, n, r, _, _ in self.capsules:
             if n:
                 length = sqrt(n)
                 nx, ny = -dy / length, dx / length
@@ -224,7 +227,7 @@ class Ink:
         ex, ey = x - cx, y - cy
         length = sqrt(ex * ex + ey * ey)
         if not length:
-            raise _Lost
+            raise Lost
         nx, ny = ex / length, ey / length
         r = capsule[5]
         return Sample(cx + r * nx, cy + r * ny, nx, ny, cx, cy, capsule)
@@ -278,7 +281,7 @@ class Ink:
             else:
                 high, after = middle, s
         if before.nx * after.nx + before.ny * after.ny < CORNER:
-            x, y = _crossing(before, after)
+            x, y = crossing(before, after)
             before = before.moved(x, y)
             after = after.moved(x, y)
             before.corner = after.corner = True
@@ -301,8 +304,8 @@ class Sample:
         return Sample(x, y, self.nx, self.ny, self.cx, self.cy, self.capsule)
 
 
-def _crossing(a, b):
-    """Where the edges of two samples' capsules cross, from the samples, which are almost there."""
+def crossing(a, b, near=3.0):
+    """Where the edges of two samples' capsules cross, from the samples, which are at most `near` from there."""
     x, y = (a.x + b.x) / 2, (a.y + b.y) / 2
     for i in range(40):
         rows = []
@@ -315,23 +318,24 @@ def _crossing(a, b):
             break
         d = ax * by - ay * bx
         if -1e-6 < d < 1e-6:
-            raise _Lost
+            raise Lost
         x -= (ao * by - ay * bo) / d
         y -= (ax * bo - ao * bx) / d
-    if (x - a.x) * (x - a.x) + (y - a.y) * (y - a.y) > 9:
-        raise _Lost
+    if (x - a.x) * (x - a.x) + (y - a.y) * (y - a.y) > near * near:
+        raise Lost
     return x, y
 
 
 def edges_of(glyph, weight, scale):
-    """The edges of a glyph's ink (`Ink.edges`). Where strokes only just touch, sharing a side or a point, all are drawn
+    """The ink of a glyph and its edges (`Ink.edges`). Where strokes only just touch, sharing a side or a point, all are drawn
     a thousandth of a unit wider, so that they meet."""
     for _, _, r in glyph["dots"]:
         if r < SMALLEST:
             raise InkError(f"has a dot of radius {r} of the cap height; the smallest this generator draws is {SMALLEST}")
     for grown in (0.0, SKIN):
         try:
-            return Ink(glyph, weight, scale, grown).edges()
-        except _Lost:
+            ink = Ink(glyph, weight, scale, grown)
+            return ink, ink.edges()
+        except Lost:
             pass
     raise InkError("has strokes or dots that touch in a way this generator cannot follow")
