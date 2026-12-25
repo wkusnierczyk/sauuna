@@ -8,7 +8,8 @@
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
 // baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. And
-// a saved state from before the logo left the lab (#21) loads with its logo settings dropped.
+// a saved state from before the logo left the lab (#21) loads with its logo settings dropped. And the bar that saves
+// the owner's choices (#33) sends them when asked, and only then, to a stand-in for the artifact's database.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
@@ -28,6 +29,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const labPath = resolve(process.argv[2] ?? 'design/mocks/glyphs.html');
 if (!existsSync(labPath)) {
@@ -61,6 +63,8 @@ const SETTLE_MS = 1500;
 const CLICK_MS = 2000;
 const REDRAW_MS = 5000;
 const POLL_MS = 100;
+// Past the lab's delay before an auto-save (800 ms), so that what it would send has been sent.
+const QUIET_MS = 1000;
 
 const problems = [];
 const report = [];
@@ -91,28 +95,31 @@ const firstLine = (e) => String(e?.message ?? e).split('\n')[0];
 
 try {
   // A fixed light scheme and viewport, so the ink colour and the layout do not depend on the machine.
-  const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 900 } });
-  const page = await context.newPage();
-
-  await page.route(/^(?!file:)/, (route) => {
-    const url = route.request().url();
-    if (url.startsWith('https://fonts.googleapis.com/')) {
-      return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
-    }
-    external.add(url);
-    return route.abort('blockedbyclient');
-  });
-
-  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  page.on('console', (m) => {
-    if (m.type() === 'error') {
-      const at = m.location();
-      problems.push(`console error: ${m.text()}${at?.url ? ` (${at.url.split('/').pop()}:${at.lineNumber + 1})` : ''}`);
-    }
-  });
-  page.on('requestfailed', (r) => {
-    if (!external.has(r.url())) problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
-  });
+  const newContext = () => browser.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 900 } });
+  // A page of a context, with the network refused and every error reported.
+  const newPage = async (context) => {
+    const page = await context.newPage();
+    await page.route(/^(?!file:)/, (route) => {
+      const url = route.request().url();
+      if (url.startsWith('https://fonts.googleapis.com/')) {
+        return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+      }
+      external.add(url);
+      return route.abort('blockedbyclient');
+    });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') {
+        const at = m.location();
+        problems.push(`console error: ${m.text()}${at?.url ? ` (${at.url.split('/').pop()}:${at.lineNumber + 1})` : ''}`);
+      }
+    });
+    page.on('requestfailed', (r) => {
+      if (!external.has(r.url())) problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
+    });
+    return page;
+  };
+  const page = await newPage(await newContext());
 
   await page.goto(pathToFileURL(labPath).href, { waitUntil: 'load' });
   await page.waitForTimeout(SETTLE_MS);
@@ -553,6 +560,95 @@ try {
       if (kept.length) problems.push(`design/takes/${f} carries logo settings, which belong in logo/: ${kept.join(' ')}`);
     }
     report.push('logo: a saved state with logo* keys loads without them; neither the lab nor a take has any; the head and both dials, on each page, show the artwork');
+  })();
+  // The bar that sends the owner's choices to the published artifact's database (#33), with a stand-in for
+  // `claude.use('db')` that lists each set() and, while `hold` is true, keeps it waiting as a slow save would.
+  await (async () => {
+    let rules = 0;
+    const ok = (rule, good, got) => {
+      rules++;
+      if (!good) problems.push(`saving choices: ${rule}${got === undefined ? '' : ` (got ${JSON.stringify(got)})`}`);
+    };
+    const open = async (context, db = true) => {
+      const p = await newPage(context);
+      if (db) {
+        await p.addInitScript(() => {
+          const D = window.__db = { writes: [], hold: false, held: [] };
+          const doc = (path) => ({ set: async (data) => {
+            D.writes.push({ path, ...structuredClone(data) });
+            if (D.hold) await new Promise((r) => { D.held.push(r); });
+          } });
+          window.claude = { use: async (name) => (name === 'db' ? { doc } : null) };
+        });
+      }
+      await p.goto(pathToFileURL(labPath).href, { waitUntil: 'load' });
+      return {
+        p,
+        quiet: () => p.waitForTimeout(QUIET_MS),
+        weight: (v) => p.evaluate((v) => {
+          const el = document.getElementById('weight');
+          el.value = v;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, v),
+        press: () => p.locator('#savePicks').click({ timeout: CLICK_MS }),
+        auto: (on) => p.locator('#auto').setChecked(on, { timeout: CLICK_MS }),
+        hold: (on) => p.evaluate((on) => { window.__db.hold = on; if (!on) window.__db.held.splice(0).forEach((f) => f()); }, on),
+        writes: () => p.evaluate(() => window.__db.writes),
+        // what the lab keeps as its settings, without those that only change the view
+        settings: () => p.evaluate(() => {
+          const { fog, dialPixels, dialPage, ...s } = JSON.parse(localStorage.getItem('sauuna-lab-v1'));
+          return s;
+        }),
+      };
+    };
+    const brief = (ws) => ws.map((w) => `${w.by} ${w.settings.weight}`);
+
+    const disk = await open(await newContext(), false);
+    ok('opened from disk, the bar is hidden', !(await disk.p.locator('#saver').isVisible()));
+
+    const context = await newContext(), a = await open(context);
+    await a.quiet();
+    ok('Auto-save is off at first', !(await a.p.locator('#auto').isChecked()));
+    ok('opening sends nothing', (await a.writes()).length === 0, brief(await a.writes()));
+    await a.weight(0.12);
+    await a.quiet();
+    ok('trying things with Auto-save off sends nothing', (await a.writes()).length === 0, brief(await a.writes()));
+
+    // A slow press at 0.12; then Auto-save on, sending 0.13, with 0.14 waiting for it; then Auto-save off.
+    await a.hold(true);
+    const atPress = await a.settings();
+    await a.press();
+    await a.weight(0.13);
+    await a.auto(true);
+    await a.weight(0.14);
+    await a.quiet();
+    await a.auto(false);
+    await a.hold(false);
+    await a.quiet();
+    const ws = await a.writes(), [press, auto] = ws;
+    ok('a press sends once, whatever follows it, and Auto-save switched off drops what waits', isDeepStrictEqual(brief(ws), ['button 0.12', 'auto-save 0.13']), brief(ws));
+    ok('a press sends the whole settings at the press', isDeepStrictEqual(press?.settings, atPress), press?.settings);
+    await a.press();
+    const paths = (await a.writes()).map((w) => w.path);
+    ok('each press has a document of its own', paths.length === 3 && new Set(paths).size === 3 && paths.every((x) => /^picks\/[\w.:-]+$/.test(x)), paths);
+    await a.weight(0.15);
+    ok('the bar says there are unsaved changes', (await a.p.locator('#shared').textContent()).startsWith('Unsaved changes'));
+
+    // Auto-save on, and a second tab of the same browser that switches it off while the first has a change waiting.
+    await a.auto(true);
+    await a.quiet();
+    await a.weight(0.16);
+    await a.quiet();
+    const autos = (await a.writes()).slice(3);
+    ok('Auto-save saves each change, to one document', isDeepStrictEqual(brief(autos), ['auto-save 0.15', 'auto-save 0.16']) && autos.every((w) => w.path === auto?.path), brief(autos));
+    const b = await open(context);
+    await b.quiet();
+    ok('opening with Auto-save on sends nothing', (await b.p.locator('#auto').isChecked()) && (await b.writes()).length === 0, brief(await b.writes()));
+    await a.weight(0.17);
+    await b.auto(false);
+    await a.quiet();
+    ok('Auto-save switched off in another tab stops this one', (await a.writes()).length === 5 && !(await a.p.locator('#auto').isChecked()), brief((await a.writes()).slice(5)));
+    report.push(`saving choices: ${rules} rules checked, with a stand-in for the artifact's database`);
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {
