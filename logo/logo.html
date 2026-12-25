@@ -148,14 +148,15 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({base,logo:L}));}cat
 
 /* ---------- the glyph lab, in a hidden frame, asked by message ---------- */
 const lab=(()=>{const frame=document.createElement('iframe'),waiting=new Map();let n=0,listening;
-  const ready=new Promise((res,rej)=>{listening=res;setTimeout(()=>rej(new Error('no answer')),20000);});
+  const ready=new Promise((res,rej)=>{listening=res;setTimeout(()=>rej(new Error('the glyph lab did not answer. The logo takes its letters from it: open this page inside the repository, with design/mocks/glyphs.html in its place')),20000);});
   addEventListener('message',e=>{const m=e.data;if(e.source!==frame.contentWindow||!m)return;
     if(m.sauunaLab==='ready')listening();
     else if(m.sauunaLab==='reply'){const w=waiting.get(m.id);waiting.delete(m.id);if(w)m.error?w.rej(new Error(m.error)):w.res(m.value);}});
   frame.hidden=true;frame.title='The glyph lab';frame.src='../design/mocks/glyphs.html';document.body.append(frame);
   const ask=async(what,...args)=>{await ready;return new Promise((res,rej)=>{const id=++n;waiting.set(id,{res,rej});frame.contentWindow.postMessage({sauunaLab:what,id,args},'*');});};
   return {settings:()=>ask('settings'),shapes:(S,list)=>ask('shapes',S,list)};})();
-const failed=e=>{$('problem').textContent=`The glyph lab did not answer (${e.message}). The logo takes its letters from it: open this page inside the repository, with design/mocks/glyphs.html in its place.`;$('problem').hidden=false;};
+/* a failure stays on the page's problem line until a reload; tools/logo.mjs fails on it */
+const failed=(e,what='drawn')=>{$('problem').textContent=`The logo could not be ${what}: ${e.message}.`;$('problem').hidden=false;};
 
 /* the lab's settings for the letters, by the name picked */
 let labSettings=null;
@@ -201,18 +202,20 @@ $('looks').addEventListener('click',e=>{const b=e.target.closest('[data-look]');
 $('reset').addEventListener('click',()=>{base=TAKE_BASE;for(const r of document.getElementsByName('base'))r.checked=r.value===base;load(TAKE);});
 $('copy').addEventListener('click',()=>{const text=JSON.stringify({copyright,...L},null,2)+'\n',st=$('copied');
   navigator.clipboard.writeText(text).then(()=>{st.textContent='Copied.';},()=>{st.textContent='Copy refused here: '+text.replace(/\s+/g,' ');});});
-const current=()=>logoIn(letters(),L);
 function offer(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('dlSvg').addEventListener('click',async()=>offer('sauuna-logo.svg',new Blob([(await current()).svg()],{type:'image/svg+xml'})));
-$('dlPng').addEventListener('click',async()=>{const u=await (await current()).png(),b=atob(u.slice(u.indexOf(',')+1));
+const download=(id,save)=>$(id).addEventListener('click',()=>current().then(save).catch(e=>failed(e,'saved')));
+download('dlSvg',logo=>offer('sauuna-logo.svg',new Blob([logo.svg()],{type:'image/svg+xml'})));
+download('dlPng',async logo=>{const u=await logo.png(),b=atob(u.slice(u.indexOf(',')+1));
   offer('sauuna-logo.png',new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type:'image/png'}));});
 sync();
 /* the lab's own settings may have moved while this page was away */
 addEventListener('focus',()=>{if(labSettings)readLab().then(()=>{if(base===SAVED)schedule();},failed);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',schedule);
-/* for tools/logo.mjs: the logo in the page's settings, once the lab has answered; load puts settings into the controls */
 const opened=readLab();opened.then(schedule,failed);
-window.sauunaLogo={load,current:()=>opened.then(current)};
+/* the logo in the page's settings, once the lab has answered */
+const current=()=>opened.then(()=>logoIn(letters(),L));
+/* for tools/logo.mjs: load puts settings into the controls; drawn redraws the whole page in them, now, and fails if it cannot */
+window.sauunaLogo={load,current,drawn:async()=>{await opened;cancelAnimationFrame(raf);raf=0;await redraw();}};
 </script>
 </body>
 </html>

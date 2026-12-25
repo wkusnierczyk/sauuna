@@ -8,13 +8,14 @@
 //   design/mocks/glyphs.html             its copy of sauuna-logo.svg (the block "wordmark"), which the lab's dials
 //                                        and head show, and where the wordmark lies in it
 //
-//   node tools/logo.mjs            `make logo`: write them, after a deliberate change to the logo
+//   node tools/logo.mjs            `make logo`: write them, after a deliberate change to the logo; all are drawn
+//                                  first, and none is written when anything failed
 //   node tools/logo.mjs --check    `make check`: the page as committed draws the committed files, byte for byte,
 //                                  and its controls still change the drawing; nothing is written
 //
 // Like tools/check-lab.mjs it needs no network: the lab's Google Fonts stylesheet is answered with an empty one, any
 // other request that is not a local file fails the run, and Chromium resolves no host names. Any page error or console
-// error, on the page or in the lab it embeds, fails it too.
+// error, on the page or in the lab it embeds, fails it too, and so does anything on the page's problem line.
 //
 // Exit status: 0 when the files are written (with --check, when they match), 1 when the page cannot draw them or they
 // differ, 2 when the tool cannot run.
@@ -66,10 +67,9 @@ try {
 const problems = [];
 let files = null;
 try {
-  // The page reads its copy of the settings as it loads, so that copy is brought up to date first.
-  const html = withTake(text(PAGE));
-  if (!check) writeFileSync(resolve(ROOT, PAGE), html);
-  else if (html !== text(PAGE)) problems.push(`${PAGE}'s copy of the settings is not ${SETTINGS}`);
+  // The page with its copy of the settings brought up to date.
+  const html = withTake(text(PAGE)), pageUrl = pathToFileURL(resolve(ROOT, PAGE)).href;
+  if (check && html !== text(PAGE)) problems.push(`${PAGE}'s copy of the settings is not ${SETTINGS}`);
 
   const page = await (await browser.newContext({ colorScheme: 'light' })).newPage();
   await page.route(/^(?!file:)/, (route) => {
@@ -80,18 +80,28 @@ try {
   });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
-  await page.goto(pathToFileURL(resolve(ROOT, PAGE)).href, { waitUntil: 'load' });
+  // `make logo` draws from that page without writing it yet; the check opens the committed one, from disk.
+  if (!check) await page.route(pageUrl, (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
+  await page.goto(pageUrl, { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.dataset.drawn || !document.getElementById('problem').hidden, null, { timeout: 30000 });
+  // Every picture on the page must have been drawn: a failed one is on the problem line, which stays.
+  const noProblem = async () => {
+    const said = await page.evaluate(() => (document.getElementById('problem').hidden ? null : document.getElementById('problem').textContent));
+    if (said !== null) throw new Error(`${PAGE} says: ${said}`);
+  };
+  await noProblem();
 
   // The settings from the file, whatever the page's copy says, so a change to either shows.
   const take = JSON.parse(text(SETTINGS));
   const out = await page.evaluate(async ({ take, DARK, PNG_WIDTH }) => {
     window.sauunaLogo.load(take);
+    await window.sauunaLogo.drawn();
     const logo = await window.sauunaLogo.current();
     return { svg: logo.svg(), png: await logo.png(PNG_WIDTH), darkSvg: logo.svg(...DARK), darkPng: await logo.png(PNG_WIDTH, ...DARK), frame: logo.frame() };
   }, { take, DARK, PNG_WIDTH });
   const bytes = (dataUrl) => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
   files = [
+    ...(check ? [] : [[PAGE, Buffer.from(html)]]),
     ['logo/sauuna-logo.svg', Buffer.from(out.svg)],
     ['logo/sauuna-logo.png', bytes(out.png)],
     ['logo/sauuna-logo-on-dark.svg', Buffer.from(out.darkSvg)],
@@ -103,10 +113,11 @@ try {
     for (const [f, data] of files) {
       if (!read(f).equals(data)) problems.push(f === LAB ? `${f}'s copy of the logo is not what ${PAGE} draws` : `${f} is not what ${PAGE} draws from ${SETTINGS}`);
     }
-    // The controls: each slider moved to an end, each choice to another, and other letters, must change the drawing;
-    // Back to the logo must bring it back. (Not when the drawing itself is wrong, which says enough.)
+    // The controls: each slider moved to an end, each choice to another, and other letters, must change the drawing,
+    // the whole page redrawing each time; Back to the logo must bring it back. (Not when the drawing itself is
+    // wrong, which says enough.)
     const dead = problems.length ? [] : await page.evaluate(async (svg) => {
-      const now = async () => (await window.sauunaLogo.current()).svg(), dead = [];
+      const now = async () => { await window.sauunaLogo.drawn(); return (await window.sauunaLogo.current()).svg(); }, dead = [];
       const reset = async (after) => { document.getElementById('reset').click(); if (await now() !== svg) dead.push(`Back to the logo does not undo ${after}`); };
       for (const el of document.querySelectorAll('#logo input[type=range]')) {
         el.value = +el.value - el.min > el.max - el.value ? el.min : el.max;
@@ -124,6 +135,7 @@ try {
     }, out.svg);
     for (const d of dead) problems.push(`the controls of ${PAGE}: ${d}`);
   }
+  await noProblem();
 } catch (e) {
   problems.push(`the run stopped: ${firstLine(e)}`);
 } finally {
