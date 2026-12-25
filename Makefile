@@ -48,8 +48,8 @@ check-font: .venv/.requirements
 spec: node_modules/.package-lock.json
 	node tools/font-spec.mjs
 
-# The committed spec is what the lab exports now, byte for byte, and is complete: inked from the file alone, every
-# character is what the lab's glyph sheet shows.
+# The committed spec is what the lab exports now, byte for byte; its numbers are the lab's own; and it is complete: inked from the file alone, every
+# character is what the lab draws.
 check-spec: node_modules/.package-lock.json
 	node tools/font-spec.mjs --check
 

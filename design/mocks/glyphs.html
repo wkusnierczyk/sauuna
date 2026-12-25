@@ -827,7 +827,6 @@ function drawGlyphCell(cv,ch,fr){
   if(ch===' '){const a=Math.round(x0+P.spacing*cap),b=Math.round(x0+(P.spacing+g.w)*cap),y=Math.round(base),h=Math.round(cap*0.12);
     ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y-h);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y-h);ctx.stroke();}
 }
-let sheetFrame=null;   /* the frame the sheet was last drawn in */
 function buildSheet(){
   const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c===' '?'space':esc(c)}"></canvas>${c===' '?'<span>space</span>':''}</div>`).join('');}
   const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['ä','steam'],['ö','steam'],['ü','steam']];
@@ -835,7 +834,7 @@ function buildSheet(){
   /* ä ö ü (no value): drawn in the current settings, so the waves the Steam controls set are shown */
   if(!ae.childElementCount)ae.innerHTML=alts.map(([c,k,v],i)=>`<div class="cell"><canvas id="a${i}" width="172" height="172" aria-label="${c} ${k} ${v??''}"></canvas><span>${c}${v==null?'':' · '+String(v)}</span></div>`).join('');
   const alt=([,k,v],fn)=>v==null?fn():withP({[k]:v},fn);
-  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);sheetFrame=fr;
+  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);
   sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c,fr));
   alts.forEach((a,i)=>alt(a,()=>drawGlyphCell(document.getElementById('a'+i),a[0],fr)));
 }
@@ -1002,10 +1001,9 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
    pen and the lines. Not the export: that is window.sauunaLab.spec (design.md §8, #3) */
 window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
   pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
-  /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), and the rounds' exponent */
-  metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness}),
-  /* where a cell of the glyph sheet, as last drawn, has its cap height (cap) and baseline (base), in its pixels */
-  sheetFrame:()=>({...sheetFrame}),
+  /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), the rounds' exponent, and the
+     space on each side of a glyph */
+  metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness,spacing:P.spacing}),
   /* the lowest and highest y of each stroke's ink, as strokeG draws it with round joins (exact there): an open stroke's
      from strokeYs (caps, butt corners, taper), a closed one (never capped or tapered) half a weight past its skeleton.
      Flat terminals draw mitred joins, which neither models: a polyline's vertex there passes these by under 3e-7 */

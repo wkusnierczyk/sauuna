@@ -115,8 +115,11 @@ distributions install them themselves), then:
   owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The spec check,
   `node tools/font-spec.mjs --check`: the lab, in `design/takes/take-a.json`, exports `font/sauuna.json` byte for byte (it did
   on macOS, Linux arm64 and Linux amd64), so a change to the shapes fails until `make spec` is run and its output committed; and
-  the committed file alone, read and inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's glyph
-  sheet in the file's own settings, every character, to 0.4 of a pixel (0.004 of the cap height). `--spec <file>` checks
+  so that a fault in the export cannot vouch for itself, the file's metrics, pen, settings, advances and points are those the lab
+  gives elsewhere (`window.sauunaGeometry`, the take's settings loaded) to 1e-6 of the cap height, and the file alone, read and
+  inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's drawing (its `strokeG`, 8 times finer and averaged),
+  every character, to 0.15 of a pixel at 100 to the cap height, so an edge 0.002 of the cap height off shows; and the curves turn no
+  more at a point than `font/README.md` says. `--spec <file>` checks
   another copy, `--take <file>` exports another take. The generator check, `make check-font` (`tools/generator/check.py`): the
   font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0015 of the cap height, by the rule of
   `font/README.md` and code apart from the generator's; no contour crosses another or itself, each is wound right and has points at
