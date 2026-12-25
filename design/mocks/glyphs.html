@@ -500,8 +500,9 @@ const ARCH=0.5;
 const R_ARM=0.22;
 /* the angle r's arm ends at, as the s's upper end: 0 is a quarter turn down, higher is more open. In a box b it is no
    higher than keeps the arm's end clear of the stem by half the space between the stem and the box's right side: where
-   r is as wide as n (rWidth), half of n's counter, so the arm is clear of the stem wherever n's counter is open. No
-   preset comes near it */
+   r is as wide as n (rWidth), half of n's counter, so the arm is clear of the stem wherever n's counter is open. At
+   a low squareness with a wide aperture it can turn the end down a little in a narrower r too, which leaves the end
+   clearer of the stem than rWidth() asks. No preset comes near it */
 const rEnd=b=>Math.min(P.aperture*60,b?Math.acos(Math.min(1,P.weight/(b.R-b.L))**(P.squareness/2))*180/Math.PI:90);
 /* r's width: 0.62 of the width, unless that leaves the end of its arm less than a quarter of a weight clear of the stem
    (ink to ink; heavy or narrow settings, Softer and Heavy among the presets): then just that much wider, but never
