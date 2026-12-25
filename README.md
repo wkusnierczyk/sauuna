@@ -15,7 +15,7 @@ Made first for the sauna watch app, [garmin-sauna-app](https://github.com/wkusni
 and free for anyone to use under the SIL Open Font License.
 
 The logo above is artwork, drawn once: its steaming u's are the logo's, not the font's. In the font,
-`u` is always plain, and the steam is on `ä ö ü`.
+`u` is always plain, and `ä ö ü` carry plain dots.
 
 ## Status
 
@@ -24,7 +24,7 @@ set of the release. The export and the generator that turn the shapes into font 
 
 Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
-`ä ö ü` with heat waves, `0`–`9`, the space, and the punctuation the sauna app shows (`: · - + / % °` and
+`ä ö ü`, `0`–`9`, the space, and the punctuation the sauna app shows (`: · - + / % °` and
 thirteen more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
 the capital umlauts `Ä Ö Ü`, a Bold, kerning.
 
@@ -46,21 +46,13 @@ Every choice answers to small, blurred text read in a hurry ([`design.md`](desig
 - shared heights that line up exactly, by rule: the middles of `a e s`, of the capitals and of the
   figures, every round on the baseline and the x-height without overshoot.
 
-## Heat waves on ä ö ü
-
-The umlauts always carry two short heat waves where the dots would be, rising no higher than the
-ascenders ([`design.md`](design/design.md) §5). Small, they read as a diaeresis, which is what they
-stand for; large, they read as steam, so "löyly" carries its steam. The plain `u` never has waves, and
-neither do the figures. An app asks for a steamy letter by writing the umlaut: no OpenType feature is
-involved, so the waves survive conversion to the bitmap fonts a watch draws.
-
 ## Try the shapes
 
 [`design/mocks/glyphs.html`](design/mocks/glyphs.html) is the glyph lab, a single HTML file: download
 it or clone the repository, open it in a browser and move the controls (weight, width, x-height,
-squareness, apertures, figure details, the heat waves on `ä ö ü`, fog and pixel previews at watch
-sizes). Its glyph sheet shows the whole 0.1.0 character set. It is also the source of the shapes the font
-is built from. [`design/takes/`](design/takes/) holds saved settings, also presets in the lab; Take A is
+squareness, apertures, figure details, fog and pixel previews at watch sizes; also heat waves in place
+of the dots on `ä ö ü`, which the font does not have). Its glyph sheet shows the whole 0.1.0 character
+set. It is also the source of the shapes the font is built from. [`design/takes/`](design/takes/) holds saved settings, also presets in the lab; Take A is
 the one 0.1.0 is built from.
 
 ## Build

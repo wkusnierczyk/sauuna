@@ -19,9 +19,9 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). |
+| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Plain dots on `ä ö ü`, a hair wider, and `P` and `R` with a deeper bowl from 2026-12-25 (below). |
 
-From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do).
+From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam, if it has any, on `ä ö ü` in place of the dots (`design.md` §5; Take A has none since 2026-12-25, below). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The waves are always two: a take with `steam` 1 loads as 2. The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's would, if its `steam` were on).
 
 From 2026-12-23 (#2), the marks between figures sit in the figures' geometry (`design.md` §12.1): `-` `–` `+` `×` `·`
 centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and the ink of `°` `′`
@@ -54,7 +54,7 @@ kinds of change:
   weight below it); the arches of `m` and the bowl of `y` spring from their stems at `n`'s height, half the x-height
   box (they were at 0.52 and 0.45 of it); the comma's ink ends at the parentheses' depth, -0.16 with round ends (it
   ended half a weight deeper); `R` draws `P`'s bowl, so its own Waists row is retired (`waist_R` and `waistFrom_R` stay in a
-  take so it loads; Take A's two rows were equal, and no saved take has them apart); `P`'s (and so `R`'s) bowl is held by
+  take so it loads; Take A's two rows were equal then); `P`'s (and so `R`'s) bowl is held by
   a floor, at least 0.01 of the cap height taller than both of `B`'s bowls, so a take whose `P` bowl is not is redrawn
   with it (Take A's lies above the floor, before and after its new settings, and moves not at all). And every round's skeleton now has its top, bottom and sides as points, placed
   exactly: a point at a quadrant angle had landed off its height by the rounding of a near-zero sine raised to a power,
@@ -83,8 +83,8 @@ before the change of settings below (weight 0.115):
 | `y`: where the bowl springs | 0.366 | 0.400, as `n` |
 | `,` `;`: the tail's ink bottom | −0.218 | −0.160, as `(` `)` |
 
-`P` and `R` keep their bowls (0.615 tall, against 0.531 for `B`'s lower bowl and 0.354 for its upper), larger than
-`B`'s lower bowl on purpose and above the floor (owner, 2026-12-24). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
+`P` and `R` kept their bowls that day (0.615 tall, against 0.531 for `B`'s lower bowl and 0.354 for its upper), larger
+than `B`'s lower bowl on purpose and above the floor (deeper from 2026-12-25, below). The `s`, the figures, the other capitals and every line (baseline, x-height, cap height) do not move. The logo
 (`logo/`) is redrawn: its `a` changed.
 
 Also from 2026-12-24 (#26), Take A takes the owner's new settings, in its preset and in `take-a.json`:
@@ -99,3 +99,17 @@ The heights that follow the weight move with it: the 8's waist and the capital m
 middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
 to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
 (`logo/`) and the product page are redrawn from it, with new logo settings too (`logo/README.md`).
+
+From 2026-12-25 (#34, design 0.5), Take A takes the settings the owner saved in the lab, in its preset and in
+`take-a.json`; every glyph is drawn as those settings drew it in the lab they were saved in:
+
+| Setting | Before | From 2026-12-25 | What it changes |
+|:--|:--|:--|:--|
+| `steam` | 2 | 0 | `ä ö ü` carry plain dots, not heat waves (`design.md` §5); the other `steam*` settings stay and change nothing |
+| `width` | 0.64 | 0.65 | every glyph whose width follows it 1.6% wider |
+| `waistFrom_P` | `follow` | `own` | the bowl of `P` and `R` at its own height, 0.245, not 0.305: 0.680 tall, not 0.626 (`B`'s lower bowl 0.540) |
+| `waistFrom_X` | `match` | `follow` | nothing: `waist_X` is 0.54, so `X` crosses on the 8's waist either way |
+
+The owner's saved state had `waistFrom_P` at `B`, a mode the lab no longer offers and drew at `P`'s own height. From
+the same day, a take or saved state with a mode its Waists row does not offer loads with that row at Own, which draws
+the same, and the controls show it. The logo (`logo/`) and the product page are redrawn.

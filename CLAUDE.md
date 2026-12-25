@@ -23,9 +23,9 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   letters and the pen asked of the lab (`window.sauunaLab`); no logo drawing code or `logo*` setting goes
   under `design/`, where the lab only shows a copy of the finished SVG. Regenerate it (`make logo`, then
   `make site`) only when the logo is meant to change, or a shape of `s a n` was. The logo is artwork, not
-  text: its three waves are not the umlauts' waves.
-- Legibility comes first (`design.md` §4): no decoration on the figures; `u` is always plain; the heat
-  waves are on `ä ö ü` only (§5).
+  text: its three waves of steam are its own, not the font's.
+- Legibility comes first (`design.md` §4): no decoration on the figures; `u` is always plain; `ä ö ü`
+  carry plain dots, and the font has no heat waves, which are an option of the lab only (§5).
 - Sizes as shares of the cap height, never pixels; pixel sizes appear only in previews.
 - Fonts are rasterised for the watch by the app, with the Garmin playbook's pipeline
   (`wkusnierczyk/garmin-playbook`, `reference/fonts.md`). This repository ships TTF and WOFF2.
@@ -89,9 +89,9 @@ distributions install them themselves), then:
   error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
   §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
   bracket for its width); and so does every cell of the sheet again after the Take A preset is loaded
-  (the settings the font is exported from), once the sheet has changed and settled and the sliders
-  show `design/takes/take-a.json`. Under every preset, and three settings made through the controls (a
-  short strong taper, flat terminals, marks at Own and Follow), the punctuation off the baseline sits
+  (the settings the font is exported from), once the sheet has changed and settled, every setting is
+  `design/takes/take-a.json`'s and the controls show it. Under every preset, and three settings made
+  through the controls (a short strong taper, flat terminals, marks at Own and Follow), the punctuation off the baseline sits
   where §12.1 says: positions in the skeletons to 1e-9 of the cap height, the hanging marks' ink as
   drawn to a pixel at 2000 px a cap height (both read through `window.sauunaGeometry`, read-only). Under
   every preset and more settings (Take A at another weight, x-height, squareness and waist, at the
@@ -103,12 +103,14 @@ distributions install them themselves), then:
   stroke's ink short of the line by taper × w/2 at most; flat terminals: the centre lines only); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
   depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dot of `j` and the
-  umlauts' dots (Waves: None) at the height of the `i`'s. It
+  umlauts' dots at the height of the `i`'s (in Take A as it loads, two dots and no waves; elsewhere with
+  Waves set to None). It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab. It also loads a saved state that still
-  carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and the logo's
+  carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and one with a
+  Waists mode its row does not offer (`waistFrom_P` `B`, once in the lab), which must load as Own; and the logo's
   artwork is in its place at the lab's head and on both dials. And the bar that saves the
   owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of

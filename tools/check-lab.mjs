@@ -2,13 +2,15 @@
 // Checks that the glyph lab loads and draws: opens it from disk in headless Chromium, fails on any page
 // error, console error or failed request, checks that the glyph sheet holds the 0.1.0 character set in
 // the order of design.md §12.1, and that every cell of the sheet and of the alternates has ink in it. Then
-// it loads the Take A preset, the settings the font is exported from, and checks the glyph sheet again, so
-// a glyph that only Take A draws (the curved 7, say) cannot break unseen. Last, under every preset and three
+// it loads the Take A preset, the settings the font is exported from, checks that every setting is the saved take's
+// and that the controls show it, and checks the glyph sheet again, so a glyph that only Take A draws (the curved 7,
+// say) cannot break unseen. Last, under every preset and three
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
 // baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. And
-// a saved state from before the logo left the lab (#21) loads with its logo settings dropped. And the bar that saves
+// a saved state from before the logo left the lab (#21) loads with its logo settings dropped, and one with a Waists mode
+// its row does not offer loads it as Own (#34). And the bar that saves
 // the owner's choices (#33) sends them when asked, and only then, to a stand-in for the artifact's database.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
@@ -205,16 +207,24 @@ try {
     }
     check(`glyph sheet in ${TAKE}`, await cellsOf('#sheet canvas'), { set: true });
 
-    // Each slider whose id is a setting of the saved take shows that setting, within half its step.
+    // Every setting the lab now has, but for those that only change the view, is the saved take's: none differs, none
+    // is missing from either. And each control of a setting shows it: a slider within half its step, a choice by its
+    // checked button.
     const saved = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
-    const sliders = await page.evaluate((keys) => keys.map((k) => {
+    const { fog, dialPixels, dialPage, ...now } = await page.evaluate(() => JSON.parse(localStorage.getItem('sauuna-lab-v1')));
+    const keys = [...new Set([...Object.keys(saved), ...Object.keys(now)])];
+    const differ = keys.filter((k) => !isDeepStrictEqual(now[k], saved[k]));
+    for (const k of differ) problems.push(`the ${TAKE} preset is not design/takes/take-a.json: ${k} is ${now[k]}, the file has ${saved[k]}`);
+    const controls = await page.evaluate((keys) => keys.map((k) => {
       const el = document.getElementById(k);
-      return el && el.type === 'range' ? { k, v: +el.value, step: +el.step || 0.001 } : null;
-    }).filter(Boolean), Object.keys(saved).filter((k) => typeof saved[k] === 'number'));
-    const off = sliders.filter(({ k, v, step }) => Math.abs(v - saved[k]) > step / 2 + 1e-9);
-    if (sliders.length === 0) problems.push(`no slider of the lab matches a setting of ${TAKE}`);
+      if (el?.type === 'range') return { k, v: +el.value, step: +el.step || 0.001 };
+      const radios = [...document.getElementsByName(k)];
+      return radios.length ? { k, v: radios.find((r) => r.checked)?.value } : null;
+    }).filter(Boolean), Object.keys(saved));
+    const off = controls.filter(({ k, v, step }) => (step ? !(Math.abs(v - saved[k]) <= step / 2 + 1e-9) : v !== String(saved[k])));
+    if (controls.length === 0) problems.push(`no control of the lab matches a setting of ${TAKE}`);
     for (const { k, v } of off) problems.push(`the controls do not show ${TAKE}: ${k} is ${v}, ${TAKE} has ${saved[k]}`);
-    report.push(`controls in ${TAKE}: ${sliders.length - off.length}/${sliders.length} sliders match design/takes/take-a.json`);
+    report.push(`settings in ${TAKE}: ${keys.length - differ.length}/${keys.length} are design/takes/take-a.json's, and ${controls.length - off.length}/${controls.length} controls show them`);
   })();
   // The punctuation off the baseline (design.md §12.1), from the lab's skeletons and its drawn ink, exposed read-only
   // as window.sauunaGeometry. A mark at Match: the colon's dots and the semicolon's upper dot at the centres of the
@@ -305,7 +315,8 @@ try {
   // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
   // - the comma's ink ends at the parentheses' depth, both as drawn (strokeInk), with any terminals and taper;
   // - the arches of n h m r and the bowls of u y spring from their stems at one height;
-  // - the dots: j's, and the umlauts' when they carry dots (Waves: None), at the height of the i's dot.
+  // - the dots: j's, and the umlauts', at the height of the i's dot: in Take A as it loads, two dots and no waves
+  //   (design.md §5), and in every other setting with Waves set to None.
   await (async () => {
     const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
     if (!(await page.evaluate(() => typeof window.sauunaGeometry?.metrics === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.metrics');
@@ -330,14 +341,14 @@ try {
       [`${TAKE}, taper 0.85 over 0.05 at both ends`, () => load({ taper: 0.85, taperLength: 0.05, taperAt: 'both' })],
       [`${TAKE}, taper 0.85 over 0.05 on the lower ends`, () => load({ taper: 0.85, taperLength: 0.05, taperAt: 'bottom' })],
       ['Heavy, taper 0.85 over 0.05 on the upper ends', async () => { await preset('Heavy'); await slider('taper', 0.85); await slider('taperLength', 0.05); await page.locator('label[for="taperAt_top"]').click({ timeout: CLICK_MS }); }],
-      // the waist's range ends: at 0.66, Take A's P (Follow) and the Proposal's (Own 0.44) would leave their bowls
-      // smaller than B's lower bowl, so the floor holds them 0.01 taller than it
+      // the waist's range ends: at 0.66, the Proposal's P (Own 0.44) would leave its bowl smaller than B's lower bowl,
+      // so the floor holds it 0.01 taller than it (Take A's, at Own 0.245, stays above the floor)
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}`, async () => { await preset(TAKE); await slider('waist', v); }]),
       ['Proposal at waist 0.66', async () => { await preset('Proposal'); await slider('waist', 0.66); }],
       // P at Match at the waist's ends (its bowl like B's upper bowl at 0.46, like its lower at 0.66), and the
-      // heaviest weight at the highest waist, where a fixed fallback once closed P's bowl at the baseline
+      // heaviest weight at the highest waist, P at Follow, where a fixed fallback once closed its bowl at the baseline
       ...[0.46, 0.66].map((v) => [`${TAKE} at waist ${v}, P at Match`, () => load({ waist: v, waistFrom_P: 'match' })]),
-      [`${TAKE} at weight 0.26, waist 0.66`, () => load({ weight: 0.26, waist: 0.66 })],
+      [`${TAKE} at weight 0.26, waist 0.66, P at Follow`, () => load({ weight: 0.26, waist: 0.66, waistFrom_P: 'follow' })],
       ['Proposal at weight 0.26, waist 0.66', async () => { await preset('Proposal'); await slider('weight', 0.26); await slider('waist', 0.66); }],
       // R's retired row set apart from P's: R still draws P's bowl
       [`${TAKE}, R's retired row at Own 0.1`, () => load({ waistFrom_R: 'own', waist_R: 0.1 })],
@@ -459,15 +470,16 @@ try {
         at('dots', "j's dot at the i's height", g('j').dots[0][1], g('i').dots[0][1]);
         return res;
       });
-      // the umlauts' dots, drawn in place of the waves when Waves is None: at the i's dot, the same setting otherwise
+      // the umlauts' dots at the i's dot: Take A's as it loads, since the font carries them; elsewhere with Waves set to
+      // None, the same setting otherwise
       try {
-        await page.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
+        if (name !== TAKE) await page.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
         out.push(...await page.evaluate(() => {
           const G = window.sauunaGeometry, i = G.glyph('i').dots[0][1], res = [];
           for (const ch of 'äöü') {
-            const dots = G.glyph(ch).dots;
-            if (dots.length !== 2) res.push({ family: 'dots', rule: `${ch} with Waves None has ${dots.length} dots, not 2`, got: dots.length, want: 2 });
-            for (const d of dots) res.push({ family: 'dots', rule: `${ch}'s dot (Waves None) at the i's height`, got: d[1], want: i });
+            const { dots, waves } = G.glyph(ch);
+            res.push({ family: 'dots', rule: `${ch} carries two dots`, got: dots.length, want: 2 }, { family: 'dots', rule: `${ch} carries no waves`, got: waves.length, want: 0 });
+            for (const d of dots) res.push({ family: 'dots', rule: `${ch}'s dot at the i's height`, got: d[1], want: i });
           }
           return res;
         }));
@@ -515,6 +527,18 @@ try {
     const off = Object.keys(LEGACY).filter((k) => got[k] !== LEGACY[k]);
     for (const k of off) problems.push(`a saved state without waistFrom_${k} loads it as ${got[k]}, not ${LEGACY[k]} as before #26`);
     report.push(`legacy states: ${Object.keys(LEGACY).length - off.length}/${Object.keys(LEGACY).length} Waists rows load with their modes from before #26`);
+  })();
+  // A saved state whose Waists mode its row does not offer, as `B` for P, which the lab once had (#34), loads as Own, so
+  // the controls show what is drawn. (That it draws as it did before was proved once against dev-0.1.0's lab, #34.)
+  await (async () => {
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    const got = await page.evaluate((take) => {
+      window.sauunaLab.load({ ...take, waistFrom_P: 'match' });
+      window.sauunaLab.load({ ...take, waistFrom_P: 'B' });
+      return document.querySelector('input[name="waistFrom_P"]:checked')?.value;
+    }, take);
+    if (got !== 'own') problems.push(`a saved state with waistFrom_P B, which its row does not offer, shows it as ${got}, not own`);
+    report.push('retired Waists modes: a saved state with one its row does not offer loads it as Own');
   })();
   // The logo is not the lab's (#21, logo/): a saved state or take from before it that still carries logo* keys, or the
   // Logo panel, loads with them dropped, the rest as saved, and the lab opens on the watches. Nor does the lab's
