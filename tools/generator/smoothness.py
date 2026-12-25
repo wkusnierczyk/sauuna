@@ -11,17 +11,21 @@ the em, whatever the font's units; angles in degrees.
 
 from math import atan2, ceil, degrees, floor, hypot
 
-STEP = 1.5       # between two places looked at along an outline
-WINDOW = 5.0     # a direction is that of this much of the edge to either side: 5 px at 1000 px to the em
+STEP = 1.5       # between two places looked at along an outline, at most, ...
+FINE = 4.0       # ... and closer where the ink's edge, or the outline, turns by more than this from one to the next
+LEAST = 0.02     # where it still turns by BREAK between two places this close, the ink has a corner
+WINDOW = 5.0     # a direction is that of this much of the edge to either side: 5 px at 1000 px to the em; ...
+WIDE = 30.0      # ... of less, in a tight bend: of no more than turns by this
 CLEAR = 9.0      # how far from a corner of the ink the outline is looked at
 JOINT = 8.0      # a stroke that turns by more than this at a point has a corner or a round join there
-BREAK = 6.0      # and the ink's edge a corner, where its direction jumps by this
+BREAK = 6.0      # and the ink's edge a corner, where its direction jumps by this, however close one looks
 OFF = 1.8        # how far the direction may be off the ink's, ...
 SLIP = 0.5       # ... and besides, on a bend, by what this much of the way along it turns: a unit of the font
 SIDE = 0.9       # and how far along a side, where the ink turns by less than ...
 GENTLE = 0.4     # ... this much in a thousandth of the em ...
 AWAY = 12.0      # ... for so long to either side
 KINK = 2.5       # how much more than the ink an outline may turn about a point that is none of the ink's corners
+LEFT = 0.35      # how much of an outline may be so near the ink's corners that it is not looked at
 BACK = 0.35      # how far it may turn back where the ink bends one way only
 
 
@@ -114,8 +118,9 @@ class Ink:
         return degrees(atan2(-(x - px), y - py))
 
 
-def follow(contour, unit):
-    """A contour as places STEP or less apart, and the curve's points: [(x, y)], [(which place, turn there)]."""
+def follow(contour, unit, direction):
+    """A contour as places STEP or less apart, and closer where it bends, with the ink's `direction` at each; and the curve's points:
+    [(x, y)], [direction], [(which place, where, the direction before it, and after it)]."""
     full = []
     for (ax, ay, a), (bx, by, b) in zip(contour, contour[1:] + contour[:1]):
         full.append((ax * unit, ay * unit, a))
@@ -123,7 +128,7 @@ def follow(contour, unit):
             full.append(((ax + bx) / 2 * unit, (ay + by) / 2 * unit, None))
     first = next(i for i, p in enumerate(full) if p[2] is not False)
     full = full[first:] + full[:first + 1]
-    places, joints, last, i = [], [], None, 0
+    places, true, joints, last, i = [], [], [], None, 0
     while i < len(full) - 1:
         a = full[i]
         q = full[i + 1] if full[i + 1][2] is False else None
@@ -133,73 +138,93 @@ def follow(contour, unit):
         joints.append((len(places), a[:2], last, out))
         last = come
         size = hypot(b[0] - a[0], b[1] - a[1]) if not q else hypot(q[0] - a[0], q[1] - a[1]) + hypot(b[0] - q[0], b[1] - q[1])
-        count = ceil(size / STEP)
+
+        def look(t):
+            x, y = [(1 - t) ** 2 * a[c] + 2 * t * (1 - t) * q[c] + t * t * b[c] if q else a[c] + t * (b[c] - a[c]) for c in (0, 1)]
+            return t, x, y, direction(x, y)
+
+        count = max(ceil(size / STEP), ceil(abs(turn(out, come)) / FINE))
+        before = look(0)
         for k in range(count):
-            t = k / count
-            if q:
-                places.append(tuple((1 - t) ** 2 * a[c] + 2 * t * (1 - t) * q[c] + t * t * b[c] for c in (0, 1)))
-            else:
-                places.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+            wait = [look((k + 1) / count)]
+            while wait:
+                after = wait[-1]
+                if abs(turn(before[3], after[3])) > FINE and hypot(after[1] - before[1], after[2] - before[2]) > LEAST:
+                    wait.append(look((before[0] + after[0]) / 2))
+                    continue
+                places.append(before[1:3])
+                true.append(before[3])
+                before = wait.pop()
         i += 2 if q else 1
     joints[0] = (*joints[0][:2], last, joints[0][3])
-    return places, joints
-
-
-def ways_of(places, i):
-    """The direction from place i to the next."""
-    (ax, ay), (bx, by) = places[i], places[(i + 1) % len(places)]
-    return degrees(atan2(by - ay, bx - ax))
+    return places, true, joints
 
 
 def roughness(glyph, weight, contours, cap):
     """What is not smooth in a glyph's contours, in words; and the greatest error of direction and the greatest kink."""
     problems, unit, ink = [], 700 / cap, Ink(glyph, weight)
-    worst, sharpest, back, gentle = (0, None), (0, None), (0, None), (0, None)
+
+    def where(place):
+        return f"near [{place[0] / 700:.3f}, {place[1] / 700:.3f}]"
+
+    worst, sharpest, corner, back, gentle = [(0, None)] * 5
     for contour in contours:
-        places, joints = follow(contour, unit)
+        places, true, joints = follow(contour, unit, ink.direction)
         n = len(places)
         ways = [hypot(places[i][0] - places[i - 1][0], places[i][1] - places[i - 1][1]) for i in range(n)]  # to each from the one before
-        true = [ink.direction(x, y) for x, y in places]
         # where the ink has a corner, and what is near one
-        near = [False] * n
+        near, breaks = [False] * n, set()
         for i in range(n):
             if abs(turn(true[i - 1], true[i])) > BREAK:
+                breaks.add(i)
                 for step, at in ((1, i), (-1, i - 1)):
                     far = 0.0
                     while far < CLEAR:
                         near[at % n] = True
                         far += ways[at % n if step < 0 else (at + 1) % n]
                         at += step
+        left = sum(way for way, out in zip(ways, near) if out) / sum(ways)
+        if left > LEFT:
+            x, y = places[near.index(True)]
+            problems.append(f"has {left:.0%} of an outline too near the ink's corners to be looked at, {where((x, y))}")
+        # there the outline has no more corners than the ink: so it cuts none off
+        bent = {at % n: place for at, place, before, after in joints if abs(turn(before, after)) > KINK}
+        for i in [i for i in range(n) if near[i] and not near[i - 1]] or ([0] if near[0] else []):
+            run = [i]
+            while near[(run[-1] + 1) % n] and len(run) < n:
+                run.append((run[-1] + 1) % n)
+            drawn = [k for k in run if k in bent]
+            if len(drawn) > len(breaks.intersection(run)):
+                problems.append(f"has {len(drawn)} corners where the ink has {len(breaks.intersection(run))}, {where(bent[drawn[0]])}")
         # the direction of the outline, over WINDOW either side, against the mean of the ink's over the same
         found, wanted, offs, bends = [None] * n, [None] * n, [0.0] * n, [None] * n
         for i in range(n):
             if near[i]:
                 continue
-            ahead, behind, far, sums = i, i, 0.0, [(0.0, 1.0)]
-            while far < WINDOW:
-                far += ways[(ahead + 1) % n]
-                sums.append((turn(true[i], true[(ahead + 1) % n]), ways[(ahead + 1) % n]))
+            ahead, behind, sums, far = i, i, [], 0.0  # (a corner is further than this goes: CLEAR)
+            while far < WINDOW and (ahead == i or abs(turn(true[i], true[(ahead + 1) % n])) < WIDE):
+                way = ways[(ahead + 1) % n]
+                sums.append(((turn(true[i], true[ahead % n]) + turn(true[i], true[(ahead + 1) % n])) / 2, way))
+                far += way
                 ahead += 1
-            far = 0.0
-            while far < WINDOW:
-                far += ways[behind % n]
+            around, far = far, 0.0
+            while far < WINDOW and (behind == i or abs(turn(true[i], true[(behind - 1) % n])) < WIDE):
+                way = ways[behind % n]
+                sums.append(((turn(true[i], true[behind % n]) + turn(true[i], true[(behind - 1) % n])) / 2, way))
+                far += way
                 behind -= 1
-                sums.append((turn(true[i], true[behind % n]), ways[(behind + 1) % n]))
-            if any(near[k % n] for k in range(behind, ahead + 1)) and any(abs(a) > 60 for a, _ in sums):
-                continue
+            around += far
             (ax, ay), (bx, by) = places[behind % n], places[ahead % n]
             found[i] = degrees(atan2(by - ay, bx - ax))
             wanted[i] = true[i] + sum(a * w for a, w in sums) / sum(w for _, w in sums)
-            bend = abs(turn(true[(behind + 1) % n], true[(ahead - 1) % n])) / (2 * WINDOW)
+            bend = abs(turn(true[behind % n], true[ahead % n])) / around
             off = abs(turn(wanted[i], found[i])) - SLIP * bend
             if off > worst[0]:
                 worst = off, places[i]
             offs[i], bends[i] = off, bend
         # the same along the sides, away from every bend: there the least error shows
-        reach = ceil(AWAY / STEP)
         for i in range(n):
-            around = [bends[k % n] for k in range(i - reach, i + reach + 1)]
-            if offs[i] > gentle[0] and all(b is not None and b < GENTLE for b in around):
+            if offs[i] > gentle[0] and all(b is not None and b < GENTLE for b in _around(bends, ways, i, AWAY)):
                 gentle = offs[i], places[i]
         # it does not turn back where the ink bends one way
         for sign in (1, -1):
@@ -211,36 +236,64 @@ def roughness(glyph, weight, contours, cap):
                     height, high, held = 0.0, None, None
                     continue
                 height += sign * turn(a, b)
+                if high is not None:
+                    high = max(high, height)  # also where the ink runs straight: it may turn too far there, and back
                 if sign * turn(c, d) > 0.02:
-                    high = height if high is None else max(high, height)
+                    high = height if high is None else high
                     if held and held[0] > back[0]:
                         back = held
                     held = None
                 if high is not None and high - height > (held[0] if held else 0):
                     held = high - height, places[i % n]
-        # nor at a point
+        # nor does it turn at a point where the ink has no corner
         for at, place, before, after in joints:
-            if near[at % n] or abs(turn(before, after)) <= sharpest[0]:
+            if near[at % n]:
                 continue
-            ahead, behind = (at + 2) % n, (at - 2) % n
-            more = abs(turn(ways_of(places, behind), ways_of(places, (ahead - 1) % n)) - turn(true[behind], true[ahead]))
-            more -= SLIP * max(abs(turn(true[at % n], true[ahead])), abs(turn(true[behind], true[at % n]))) / (2 * STEP)
+            if abs(turn(before, after)) > corner[0]:
+                corner = abs(turn(before, after)), place
+            # and a little further to both sides, where the ink itself may turn: by how much more the outline does
+            (on, mean, bend), (off, start, other) = [_beyond(ways, true, at % n, step) for step in (1, -1)]
+            (ax, ay), (x, y), (bx, by) = places[off], places[at % n], places[on]
+            more = abs(turn(degrees(atan2(y - ay, x - ax)), degrees(atan2(by - y, bx - x))) - (mean - start)) - SLIP * max(bend, other)
             if more > sharpest[0]:
                 sharpest = more, place
-
-    def where(place):
-        return f"near [{place[0] / 700:.3f}, {place[1] / 700:.3f}]"
 
     if worst[0] > OFF:
         problems.append(f"runs {worst[0]:.1f} degrees off the ink's direction {where(worst[1])}")
     if gentle[0] > SIDE:
         problems.append(f"runs {gentle[0]:.1f} degrees off the ink's direction along a nearly straight side, {where(gentle[1])}")
+    if corner[0] > KINK:
+        problems.append(f"has a corner of {corner[0]:.1f} degrees, where the ink has none, {where(corner[1])}")
     if sharpest[0] > KINK:
         problems.append(f"has a kink of {sharpest[0]:.1f} degrees {where(sharpest[1])}")
     if back[0] > BACK:
         problems.append(f"turns back by {back[0]:.1f} degrees, where the ink bends one way, {where(back[1])}")
     problems += unlike(glyph, weight, contours, unit)
-    return problems, worst[0], gentle[0], sharpest[0], back[0]
+    return problems, worst[0], gentle[0], max(corner[0], sharpest[0]), back[0]
+
+
+def _around(values, ways, i, reach):
+    """The values at the places within reach of place i."""
+    n = len(values)
+    yield values[i]
+    for step in (1, -1):
+        far, k = 0.0, i
+        while far < reach:
+            far += ways[(k + 1) % n if step > 0 else k % n]
+            k += step
+            yield values[k % n]
+
+
+def _beyond(ways, true, at, step):
+    """The place a little along from place `at`, by STEP twice or as far as the ink turns by WIDE; the mean direction of the ink up
+    to there, against that at `at`; and how much the ink bends on the way."""
+    n, far, total, k = len(ways), 0.0, 0.0, at
+    while far < 2 * STEP and (k == at or abs(turn(true[at], true[(k + step) % n])) < WIDE):
+        way = ways[(k + 1) % n if step > 0 else k % n]
+        total += way * (turn(true[at], true[k % n]) + turn(true[at], true[(k + step) % n])) / 2
+        far += way
+        k += step
+    return k % n, total / far, abs(turn(true[at], true[k % n])) / far
 
 
 def unlike(glyph, weight, contours, unit):
