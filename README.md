@@ -19,9 +19,9 @@ The logo above is artwork, drawn once: its steaming u's are the logo's, not the 
 
 ## Status
 
-**Release 0.1.0 is in progress. There are no font files yet.** The glyph lab draws the whole character
-set of the release and exports it to the font's spec. The generator that turns the spec into font files is
-still to come.
+**Release 0.1.0 is in progress; there is nothing to download yet.** The glyph lab draws the whole character
+set of the release and exports it to the font's spec, and `make font` builds the font files from that
+([Build](#build)). Their shapes may still change before the release.
 
 Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
@@ -67,14 +67,25 @@ the one 0.1.0 is built from.
 
 ## Build
 
-Needs Node 22 or newer, on macOS or Linux. On Debian and Ubuntu, `make setup` also installs the
+On macOS or Linux. The font needs only Python 3.9 or newer (on Debian and Ubuntu with the package `python3-venv`):
+
+```sh
+make font    # build/Sauuna-Regular.ttf and .woff2, from the font's spec, font/sauuna.json, alone
+make clean   # remove what was built
+```
+
+The first run puts the pinned Python packages into `.venv/`, away from the system's. The same sources give the same files,
+byte for byte. The font's version is in [`VERSION`](VERSION).
+
+The checks, and the tools that draw, also need Node 22 or newer. On Debian and Ubuntu, `make setup` also installs the
 system libraries Chromium needs (with sudo); on other distributions, install them yourself.
 
 ```sh
-make setup   # once: npm ci and Playwright's headless Chromium
+make setup   # once: npm ci, Playwright's headless Chromium and the Python packages
 make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
              # that its marks and shared heights sit where design.md says, to 1e-9,
              # that font/sauuna.json is what the lab exports now, and is complete,
+             # that the font built from it is its ink, to 0.0015 of the cap height, and is sound,
              # that logo/ is what the logo's code and settings draw now,
              # and that the product page's pictures in site/ are what the lab and the logo draw now
 make spec    # export the font's spec, font/sauuna.json, from the lab, after a change to the shapes
@@ -84,9 +95,7 @@ make site    # redraw the product page's pictures from the lab, after a change t
 
 Planned for 0.1.0, not there yet:
 
-- `make font`: generate `build/Sauuna-Regular.ttf` and `.woff2` from the font's spec, without the lab
-  ([#4](https://github.com/wkusnierczyk/sauuna/issues/4));
-- more checks in `make check`: the character set, the outlines, the font against the lab's drawing
+- more checks in `make check`: the font against the lab's drawing
   ([#5](https://github.com/wkusnierczyk/sauuna/issues/5));
 - `make bundle`: the release's zip ([#7](https://github.com/wkusnierczyk/sauuna/issues/7)).
 
@@ -97,11 +106,12 @@ Planned for 0.1.0, not there yet:
 | [`design/`](design/) | the design ([`design.md`](design/design.md), authoritative on the font), the glyph lab (`mocks/glyphs.html`) and its saved takes (`takes/`) |
 | [`font/`](font/) | the font's spec (`sauuna.json`), everything the font is built from, exported from the lab, and its format |
 | [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its page with the controls (`logo.html`, opened in a browser), its drawing code (`logo.js`) and its settings (`take-a-logo.json`) |
-| [`tools/`](tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`) now, the generator later |
+| [`tools/`](tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`); in [`generator/`](tools/generator/), the generator that builds the font from its spec, its check and its pinned packages |
 | [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab and the logo's code (`make site`) |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
 | `.github/workflows/` | CI: `make check` on every pull request; the product page's deployment |
-| `Makefile`, `package.json` | the build: `make setup`, `make check`, `make spec`, `make logo`, `make site` |
+| `Makefile`, `package.json` | the build: `make setup`, `make font`, `make check`, `make spec`, `make logo`, `make site`, `make clean` |
+| `VERSION` | the font's version, the one place it is written |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |
 | `CLAUDE.md` | instructions for the AI assistant that works on this repository |
 
@@ -115,7 +125,7 @@ Copyright 2026 Wacław Kuśnierczyk.
   "Sauuna" as a Reserved Font Name: [`OFL.txt`](OFL.txt). Anyone may use the fonts, embed them in apps,
   paid ones included, change them and redistribute them, but not sell them by themselves; a changed
   version must take another name. [`FONTLOG.txt`](FONTLOG.txt) tells what the font is and what changed.
-- **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and
+- **All other code, wherever it lives** (`tools/`, the generator in it, the `Makefile`, the workflows), and
   **everything else** (the rest of `site/`, this README, `CLAUDE.md`, ...) are under the MIT licence:
   [`LICENSE`](LICENSE).
 - **Except the logo, wherever it appears** (`logo/`, the product page, the copy the glyph lab shows), with
