@@ -26,6 +26,8 @@
   "steamAmp": 0.074,
   "steamCycles": 1.05,
   "steamGap": 0.025,
+  "steamEnd": "taper",
+  "steamTip": 0.35,
   "steamMinPx": 18,
   "waist_2": 0.685,
   "waistFrom_2": "match",

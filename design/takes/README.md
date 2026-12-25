@@ -19,7 +19,7 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). |
+| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Its umlaut waves taper from 2026-12-25 (below). |
 
 From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do).
 
@@ -99,3 +99,17 @@ The heights that follow the weight move with it: the 8's waist and the capital m
 middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
 to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
 (`logo/`) and the product page are redrawn from it, with new logo settings too (`logo/README.md`).
+
+From 2026-12-25 (#28, design 0.5), the waves on `ä ö ü` can thin toward the top, and Take A's do, on purpose (`design.md` §5).
+Two new settings, in Take A's preset and in `take-a.json`; a take or saved state without them loads with even waves and
+draws as before (proved against the lab before the change, every glyph of the set identical):
+
+| Setting | Default, and the other presets | Take A | What it is |
+|:--|:--|:--|:--|
+| `steamEnd` | `even` | `taper` | one width, or thinner toward the top |
+| `steamTip` | 0.35 (unused while even) | 0.35 | the pen at the top, a share of the pen at the foot |
+
+In Take A only `ä ö ü` change. The pen is 0.06 at the foot, as before, and 0.021 at the tip. The wave's path keeps its
+length, a dot's diameter (0.124), and its ink still ends at the ascender (1.04), but the thinner tip reaches it with the
+path 0.0195 higher, so the foot's ink starts at 0.8755 instead of 0.856, a little further above the letter. The logo's
+steam does not change: its settings are its own (`logo/take-a-logo.json`).
