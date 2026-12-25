@@ -137,7 +137,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). A take holds no logo settings: Take A's are in `logo/take-a-logo.json`. `takes/README.md` lists the rules that keep a take reproducible.
 
-**The owner's choices** (owner, 2026-12-25, #33). The published lab hands them to the project: *Save my choices*, always in view, writes the parameters as they stand to the artifact's database, where Claude reads them before any work on the shapes. Auto-save, a switch, does it after every change; it is off at first and remembered, so that experiments are not taken for choices. The bar says whether there are unsaved changes and when the last save was. What only changes the view (the fog, the dials) is not saved. Opened from disk, the lab has no database and hides the bar; *Copy settings* gives the same parameters as JSON. A saved choice is not a take: it becomes one, or a new default, by a change to this repository.
+**The owner's choices** (owner, 2026-12-25, #33). In the published lab, *Save my choices* sends the parameters as they stand to the artifact's database, for Claude to read before any work on the shapes. Auto-save, a switch, does it after every change; it is off at first, so that experiments are not taken for choices. Opened from disk, the lab hides the bar, and *Copy settings* gives the same parameters.
 
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 

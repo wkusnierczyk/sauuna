@@ -10,11 +10,9 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   for the owner, https://claude.ai/artifact/G7GPKQhjvM3BMLvQ395N4n; change both in one step, republishing
   the same artifact so its link stays. From a Claude Code session without the artifact tools, commit the
   file and say in the PR that the artifact needs republishing.
-- **Read the owner's saved choices before any work on the shapes** (#33). *Save my choices* in the published lab
-  (or its Auto-save switch, off at first) writes them to the artifact's database, collection `picks`, one document
-  per browser: `settings` (the lab's parameters, without the view-only ones), `saved` (the time) and `by` (`button`
-  or `auto-save`). List `picks` with the `ArtifactData` tool and the artifact's link; the latest `saved` counts.
-  What the owner tries in the lab without saving is not there: ask, never assume.
+- **Read the owner's saved choices before any work on the shapes** (#33): list the collection `picks` in the
+  published lab's database with the `ArtifactData` tool. Each press of *Save my choices* is a document of its own,
+  Auto-save one per opened page; the latest `saved` counts, and the earlier ones are history.
 - **The lab is the source of the shapes.** The generator reads the skeletons from the lab
   (`window.sauunaModel`, `design.md` §8), so a shape is changed in the lab, never in the generator. Keep
   the lab's parameter names and the generator's the same, so a setting copied from the lab is a valid
@@ -111,13 +109,8 @@ distributions install them themselves), then:
   connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab. It also loads a saved state that still
   carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and the logo's
-  artwork is in its place at the lab's head and on both dials. And it checks the bar that saves the owner's
-  choices (#33), with a stand-in for `claude.use('db')`, so nothing is sent anywhere: opened from disk the bar is
-  hidden; with Auto-save off, nothing is sent on opening or while trying things, and the button, always in view, saves
-  once, to this browser's document in `picks`, a take's settings without the view-only ones; Auto-save is off at first
-  and remembered, and saves each change while on, but nothing on opening; the bar says what is unsaved, when the last
-  save was, and when a save failed; a change made while a save is running is neither lost nor sent unasked; two
-  browsers save to two documents. The logo check,
+  artwork is in its place at the lab's head and on both dials. And the bar that saves the
+  owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing

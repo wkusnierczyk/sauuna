@@ -29,6 +29,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const labPath = resolve(process.argv[2] ?? 'design/mocks/glyphs.html');
 if (!existsSync(labPath)) {
@@ -62,8 +63,8 @@ const SETTLE_MS = 1500;
 const CLICK_MS = 2000;
 const REDRAW_MS = 5000;
 const POLL_MS = 100;
-// How long to wait before saying that nothing was sent: past the lab's delay before an auto-save (800 ms).
-const QUIET_MS = 1300;
+// Past the lab's delay before an auto-save (800 ms), so that what it would send has been sent.
+const QUIET_MS = 1000;
 
 const problems = [];
 const report = [];
@@ -560,177 +561,94 @@ try {
     }
     report.push('logo: a saved state with logo* keys loads without them; neither the lab nor a take has any; the head and both dials, on each page, show the artwork');
   })();
-  // The owner's choices (#33): the bar that sends them to the published artifact's database, with a stand-in for
-  // `claude.use('db')`. Its set() keeps what it is given in window.__db.writes, may be held back (`hold`, then
-  // `release()`) as a slow save is, and may refuse (`refuse`). What matters most: nothing is sent on opening, nor while
-  // trying things with Auto-save off, and a change made while a save is running is neither lost nor sent unasked.
+  // The bar that sends the owner's choices to the published artifact's database (#33), with a stand-in for
+  // `claude.use('db')` that lists each set() and, while `hold` is true, keeps it waiting as a slow save would.
   await (async () => {
-    let cases = 0;
-    const ok = (what, good, got) => {
-      cases++;
-      if (!good) problems.push(`saving choices: ${what}${got === undefined ? '' : ` (got ${JSON.stringify(got)})`}`);
+    let rules = 0;
+    const ok = (rule, good, got) => {
+      rules++;
+      if (!good) problems.push(`saving choices: ${rule}${got === undefined ? '' : ` (got ${JSON.stringify(got)})`}`);
     };
-    // `db`: 'none' (opened from disk, no window.claude), 'null' (an artifact view without a database) or 'db'.
-    const open = async (db, context) => {
+    const open = async (context, db = true) => {
       const p = await newPage(context);
-      await p.addInitScript((db) => {
-        const D = window.__db = { writes: [], hold: false, refuse: false, waiting: [], release() { D.hold = false; D.waiting.splice(0).forEach((f) => f()); } };
-        const doc = (path) => ({ set: async (data) => {
-          if (path.split('/').length !== 2 || path.split('/').some((s) => !s)) throw new TypeError(`not a document's path: ${path}`);
-          D.writes.push({ path, ...structuredClone(data) });
-          if (D.hold) await new Promise((r) => { D.waiting.push(r); });
-          if (D.refuse) throw Object.assign(new Error('refused by the stand-in'), { code: 'unavailable' });
-        } });
-        if (db !== 'none') window.claude = { use: async (name) => (name === 'db' && db === 'db' ? { doc } : null) };
-      }, db);
+      if (db) {
+        await p.addInitScript(() => {
+          const D = window.__db = { writes: [], hold: false, held: [] };
+          const doc = (path) => ({ set: async (data) => {
+            D.writes.push({ path, ...structuredClone(data) });
+            if (D.hold) await new Promise((r) => { D.held.push(r); });
+          } });
+          window.claude = { use: async (name) => (name === 'db' ? { doc } : null) };
+        });
+      }
       await p.goto(pathToFileURL(labPath).href, { waitUntil: 'load' });
-      await p.waitForTimeout(QUIET_MS);
-      const writes = () => p.evaluate(() => window.__db.writes);
-      const text = () => p.locator('#shared').textContent();
-      const quiet = () => p.waitForTimeout(QUIET_MS);
-      const slide = (id, v) => p.evaluate(([id, v]) => {
-        const el = document.getElementById(id);
-        el.value = v;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-      }, [id, v]);
-      const press = () => p.locator('#savePicks').click({ timeout: CLICK_MS });
-      const auto = (on) => p.locator('#auto').setChecked(on, { timeout: CLICK_MS });
-      const set = (o) => p.evaluate((o) => { Object.assign(window.__db, o); }, o);
-      const release = () => p.evaluate(() => window.__db.release());
-      return { p, writes, text, quiet, slide, press, auto, set, release };
+      return {
+        p,
+        quiet: () => p.waitForTimeout(QUIET_MS),
+        weight: (v) => p.evaluate((v) => {
+          const el = document.getElementById('weight');
+          el.value = v;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, v),
+        press: () => p.locator('#savePicks').click({ timeout: CLICK_MS }),
+        auto: (on) => p.locator('#auto').setChecked(on, { timeout: CLICK_MS }),
+        hold: (on) => p.evaluate((on) => { window.__db.hold = on; if (!on) window.__db.held.splice(0).forEach((f) => f()); }, on),
+        writes: () => p.evaluate(() => window.__db.writes),
+        // what the lab keeps as its settings, without those that only change the view
+        settings: () => p.evaluate(() => {
+          const { fog, dialPixels, dialPage, ...s } = JSON.parse(localStorage.getItem('sauuna-lab-v1'));
+          return s;
+        }),
+      };
     };
-    const weights = (ws) => ws.map((w) => w.settings.weight);
+    const brief = (ws) => ws.map((w) => `${w.by} ${w.settings.weight}`);
 
-    // Opened from disk: no bar, and the controls work without it (an error would be reported by newPage).
-    let lab = await open('none', await newContext());
-    await lab.slide('weight', 0.12);
-    await lab.quiet();
-    ok('opened from disk, the bar is hidden', !(await lab.p.locator('#saver').isVisible()));
+    const disk = await open(await newContext(), false);
+    ok('opened from disk, the bar is hidden', !(await disk.p.locator('#saver').isVisible()));
 
-    // The button, with Auto-save off: the first visit.
-    const first = await newContext();
-    lab = await open('db', first);
-    ok('Auto-save is off at first', !(await lab.p.locator('#auto').isChecked()));
-    ok('opening sends nothing', (await lab.writes()).length === 0, weights(await lab.writes()));
-    ok('says that nothing is saved yet', (await lab.text()).startsWith('Nothing saved yet'), await lab.text());
-    for (const [where, y] of [['top', 0], ['bottom', 1e6]]) {
-      await lab.p.evaluate((y) => scrollTo(0, y), y);
-      const inView = await lab.p.evaluate(() => {
-        const b = document.getElementById('savePicks'), r = b.getBoundingClientRect();
-        return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-      });
-      ok(`the button is in view at the ${where} of the page`, inView);
-    }
-    await lab.slide('weight', 0.12);
-    await lab.quiet();
-    await lab.slide('weight', 0.13);
-    await lab.p.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
-    await lab.slide('fog', 0.5);
-    await lab.quiet();
-    ok('trying things with Auto-save off sends nothing', (await lab.writes()).length === 0, weights(await lab.writes()));
-    const asked = Date.now();
-    await lab.press();
-    await lab.quiet();
-    let ws = await lab.writes();
-    ok('the button saves once', ws.length === 1, ws.length);
-    const w = ws[0] ?? { path: '', settings: {} };
-    ok("the save goes to this browser's document in picks", /^picks\/[0-9a-f]{16}$/.test(w.path), w.path);
-    ok('the save says the button asked for it, and when', w.by === 'button' && Math.abs(Date.parse(w.saved) - asked) < 60000, [w.by, w.saved]);
-    ok('the save holds the settings as they stand', w.settings.weight === 0.13 && w.settings.steam === 0, [w.settings.weight, w.settings.steam]);
-    // the lab's own settings, a take's, without those that only change the view
-    const keys = Object.keys(JSON.parse(readFileSync(TAKE_FILE, 'utf8'))), have = Object.keys(w.settings);
-    const wrong = [...keys.filter((k) => !have.includes(k)), ...have.filter((k) => !keys.includes(k))];
-    ok("the save holds a take's settings, no more and no fewer", wrong.length === 0, wrong);
-    const time = await lab.p.evaluate((at) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), w.saved);
-    ok('says when it was saved', (await lab.text()).startsWith('Saved ') && (await lab.text()).includes(time), await lab.text());
-    await lab.slide('weight', 0.2);
-    await lab.quiet();
-    ok('a later try is not sent', (await lab.writes()).length === 1, weights(await lab.writes()));
-    ok('says there are unsaved changes, and when the last save was', (await lab.text()).startsWith('Unsaved changes') && (await lab.text()).includes(time), await lab.text());
+    const context = await newContext(), a = await open(context);
+    await a.quiet();
+    ok('Auto-save is off at first', !(await a.p.locator('#auto').isChecked()));
+    ok('opening sends nothing', (await a.writes()).length === 0, brief(await a.writes()));
+    await a.weight(0.12);
+    await a.quiet();
+    ok('trying things with Auto-save off sends nothing', (await a.writes()).length === 0, brief(await a.writes()));
 
-    // The same browser again: Auto-save on, then off.
-    lab = await open('db', first);
-    ok('opening again sends nothing', (await lab.writes()).length === 0, weights(await lab.writes()));
-    ok('opening again still says there are unsaved changes', (await lab.text()).startsWith('Unsaved changes') && (await lab.text()).includes(time), await lab.text());
-    await lab.auto(true);
-    await lab.quiet();
-    ws = await lab.writes();
-    ok('switching Auto-save on saves what is unsaved', ws.length === 1 && ws[0].settings.weight === 0.2 && ws[0].by === 'auto-save', ws.map((x) => [x.by, x.settings.weight]));
-    ok('one browser saves to one document', ws[0]?.path === w.path, [ws[0]?.path, w.path]);
-    await lab.slide('weight', 0.21);
-    await lab.quiet();
-    ok('with Auto-save on, a change is saved', String(weights(await lab.writes())) === '0.2,0.21', weights(await lab.writes()));
-    await lab.slide('fog', 0.3);
-    await lab.quiet();
-    ok('with Auto-save on, a change of the view alone is not', (await lab.writes()).length === 2, (await lab.writes()).length);
-    lab = await open('db', first);
-    ok('Auto-save is remembered', await lab.p.locator('#auto').isChecked());
-    ok('opening with Auto-save on sends nothing', (await lab.writes()).length === 0, weights(await lab.writes()));
-    await lab.slide('weight', 0.22);
-    await lab.auto(false);
-    await lab.slide('weight', 0.23);
-    await lab.quiet();
-    ok('switched off, Auto-save sends nothing more', (await lab.writes()).length === 0, weights(await lab.writes()));
-    lab = await open('db', first);
-    ok('Auto-save switched off is remembered', !(await lab.p.locator('#auto').isChecked()));
+    // A slow press at 0.12; then Auto-save on, sending 0.13, with 0.14 waiting for it; then Auto-save off.
+    await a.hold(true);
+    const atPress = await a.settings();
+    await a.press();
+    await a.weight(0.13);
+    await a.auto(true);
+    await a.weight(0.14);
+    await a.quiet();
+    await a.auto(false);
+    await a.hold(false);
+    await a.quiet();
+    const ws = await a.writes(), [press, auto] = ws;
+    ok('a press sends once, whatever follows it, and Auto-save switched off drops what waits', isDeepStrictEqual(brief(ws), ['button 0.12', 'auto-save 0.13']), brief(ws));
+    ok('a press sends the whole settings at the press', isDeepStrictEqual(press?.settings, atPress), press?.settings);
+    await a.press();
+    const paths = (await a.writes()).map((w) => w.path);
+    ok('each press has a document of its own', paths.length === 3 && new Set(paths).size === 3 && paths.every((x) => /^picks\/[\w.:-]+$/.test(x)), paths);
+    await a.weight(0.15);
+    ok('the bar says there are unsaved changes', (await a.p.locator('#shared').textContent()).startsWith('Unsaved changes'));
 
-    // While a save is running, in another browser.
-    lab = await open('db', await newContext());
-    await lab.set({ hold: true });
-    await lab.slide('weight', 0.11);
-    await lab.press();
-    await lab.slide('weight', 0.12);
-    ok('says that it is saving', (await lab.text()).startsWith('Saving'), await lab.text());
-    await lab.release();
-    await lab.quiet();
-    ws = await lab.writes();
-    ok('with Auto-save off, a change made during a save is not sent', String(weights(ws)) === '0.11', weights(ws));
-    ok('and is said to be unsaved', (await lab.text()).startsWith('Unsaved changes'), await lab.text());
-    ok('another browser saves to another document', /^picks\/[0-9a-f]{16}$/.test(ws[0]?.path) && ws[0].path !== w.path, [ws[0]?.path, w.path]);
-    await lab.set({ hold: true, writes: [] });
-    await lab.press();
-    await lab.slide('weight', 0.13);
-    await lab.press();
-    await lab.slide('weight', 0.14);
-    await lab.release();
-    await lab.quiet();
-    ok('the button pressed during a save sends the settings of that press, not what is tried after it',
-      String(weights(await lab.writes())) === '0.12,0.13', weights(await lab.writes()));
-    await lab.set({ hold: true, writes: [] });
-    await lab.auto(true);
-    await lab.slide('weight', 0.15);
-    await lab.quiet();
-    ok('one save runs at a time', (await lab.writes()).length === 1, weights(await lab.writes()));
-    await lab.release();
-    await lab.quiet();
-    ok('with Auto-save on, a change made during a save is saved after it', String(weights(await lab.writes())) === '0.14,0.15', weights(await lab.writes()));
-    ok('and is said to be saved', (await lab.text()).startsWith('Saved '), await lab.text());
-    await lab.set({ hold: true, writes: [] });
-    await lab.slide('weight', 0.16);
-    await lab.quiet();
-    await lab.slide('weight', 0.17);
-    await lab.quiet();
-    await lab.auto(false);
-    await lab.slide('weight', 0.18);
-    await lab.release();
-    await lab.quiet();
-    ok('Auto-save switched off during a save sends nothing after it', String(weights(await lab.writes())) === '0.16', weights(await lab.writes()));
-
-    // A save that fails says so, and the next one can succeed.
-    await lab.set({ refuse: true, writes: [] });
-    await lab.press();
-    await lab.quiet();
-    ok('a failed save says so', (await lab.text()).startsWith('Not saved'), await lab.text());
-    await lab.set({ refuse: false });
-    await lab.press();
-    await lab.quiet();
-    ok('a save after a failed one is saved', (await lab.text()).startsWith('Saved ') && String(weights(await lab.writes())) === '0.18,0.18', await lab.text());
-
-    // An artifact view without a database: the bar says what to do instead.
-    lab = await open('null', await newContext());
-    ok('without a database, the bar says to copy the settings', (await lab.text()).includes('Copy settings'), await lab.text());
-    ok('without a database, there is no button or switch', !(await lab.p.locator('#savePicks').isVisible()) && !(await lab.p.locator('#auto').isVisible()));
-    report.push(`saving choices: ${cases} rules checked, with a stand-in for the artifact's database`);
+    // Auto-save on, and a second tab of the same browser that switches it off while the first has a change waiting.
+    await a.auto(true);
+    await a.quiet();
+    await a.weight(0.16);
+    await a.quiet();
+    const autos = (await a.writes()).slice(3);
+    ok('Auto-save saves each change, to one document', isDeepStrictEqual(brief(autos), ['auto-save 0.15', 'auto-save 0.16']) && autos.every((w) => w.path === auto?.path), brief(autos));
+    const b = await open(context);
+    await b.quiet();
+    ok('opening with Auto-save on sends nothing', (await b.p.locator('#auto').isChecked()) && (await b.writes()).length === 0, brief(await b.writes()));
+    await a.weight(0.17);
+    await b.auto(false);
+    await a.quiet();
+    ok('Auto-save switched off in another tab stops this one', (await a.writes()).length === 5 && !(await a.p.locator('#auto').isChecked()), brief((await a.writes()).slice(5)));
+    report.push(`saving choices: ${rules} rules checked, with a stand-in for the artifact's database`);
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {

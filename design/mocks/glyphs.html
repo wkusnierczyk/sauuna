@@ -291,36 +291,41 @@ let P = savedState()??{...PROPOSAL,...PRESETS['Proposal']};
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}share.changed();};
 /* The owner's choices, sent to the project. In the published artifact, Save my choices writes the settings as they stand
-   to its database (picks/<this browser>), where Claude reads them. Nothing is sent otherwise, so the controls are free to
-   try things with, unless Auto-save is switched on (off at first, and remembered), which saves after every change. What
-   only changes the view (VIEW_KEYS: fog, the dials) is not a choice and is left out, as Copy settings leaves it out.
-   Opened as a plain file there is no database, and the bar stays hidden: Copy settings carries them there.
-   One save runs at a time. One asked for meanwhile waits in `next` with the settings as they stood when it was asked for,
-   so that what is tried after it is not sent with it; switching Auto-save off drops a waiting auto-save. Auto-save sends
-   nothing when no choice has changed since the last save (the fog moved, say). */
-const share=(()=>{const $=id=>document.getElementById(id);
-  let db=null,id='',auto=false,saved=null,timer=0,busy=false,next=null;
-  const get=k=>{try{return localStorage.getItem('sauuna-lab-'+k);}catch(e){return null;}},put=(k,v)=>{try{localStorage.setItem('sauuna-lab-'+k,v);}catch(e){}};
-  const body=()=>JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))));
+   to its database, each press a document of its own, never replaced: picks/<browser>-<time>-<random>. Auto-save, off at
+   first and remembered, writes them after every change, to one document per opened page: picks/<browser>-<page>-auto.
+   Claude reads the latest `saved`, the time the settings stood so. Nothing else is sent, so the controls are free to try
+   things with. What only changes the view (VIEW_KEYS) is not a choice and is left out. Opened as a plain file there is no
+   database, and the bar stays hidden: Copy settings carries them there. */
+const share=(()=>{const $=id=>document.getElementById(id),AUTO='sauuna-lab-autosave';
+  const get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},put=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+  const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+  const page=rand();let db=null,browser='',auto=false,saved=null,timer=0,writing=0,busy=false,waiting=null;
+  const now=()=>({at:new Date().toISOString(),body:JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))))});
   const say=(t,state)=>{$('shared').textContent=t;$('saver').dataset.state=state;};
   const time=t=>{const d=new Date(t),o={hour:'2-digit',minute:'2-digit'};return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],o):d.toLocaleString([],{day:'numeric',month:'short',...o});};
-  const show=()=>{if(!db||busy)return;if(!saved)say('Nothing saved yet. Claude sees only what you save.','unsaved');
-    else if(saved.body===body())say(`Saved ${time(saved.at)}. Claude can read these.`,'saved');
+  const show=()=>{if(!db||writing)return;if(!saved)say('Nothing saved yet. Claude sees only what you save.','unsaved');
+    else if(saved.body===now().body)say(`Saved ${time(saved.at)}. Claude can read these.`,'saved');
     else say(`Unsaved changes. Claude still has the choices from ${time(saved.at)}.`,'unsaved');};
-  function send(by){clearTimeout(timer);if(!db)return;const ask={b:body(),by};if(busy)next=ask;else write(ask);}
-  function autosave(){if(busy||saved?.body!==body())send('auto-save');else show();}
-  async function write({b,by}){const at=new Date().toISOString();busy=true;say('Saving…','saving');let ok=false;
-    try{await db.doc('picks/'+id).set({settings:JSON.parse(b),saved:at,by});ok=true;}catch(e){}
-    busy=false;if(ok){saved={at,body:b};put('saved',JSON.stringify(saved));show();}
-    else say('Not saved: Claude could not be reached. Try again, or press Copy settings and paste them in the chat.','failed');
-    if(next){const ask=next;next=null;write(ask);}}
+  async function write(name,by,s){writing++;say('Saving…','saving');let ok=false;
+    try{await db.doc(`picks/${browser}-${name}`).set({settings:JSON.parse(s.body),saved:s.at,by});ok=true;}catch(e){}
+    writing--;if(ok&&!(saved?.at>s.at)){saved=s;put('sauuna-lab-saved',JSON.stringify(s));}
+    if(ok)show();else say('Not saved: Claude could not be reached. Try again, or press Copy settings and paste them in the chat.','failed');}
+  /* one automatic write at a time, the latest settings waiting; the switch is read again before each, since another tab may
+     have turned it off */
+  async function autosave(){const s=now();if(!busy&&saved?.body===s.body)return;waiting=s;if(busy)return;busy=true;
+    while(waiting){let on='on';try{on=localStorage.getItem(AUTO);}catch(e){}
+      if(on!=='on'){turn(false);break;}
+      const s=waiting;waiting=null;await write(page+'-auto','auto-save',s);}
+    busy=false;}
+  function turn(on){auto=$('auto').checked=on;clearTimeout(timer);if(!on)waiting=null;show();}
   function start(ns){db=ns;$('saver').hidden=false;
     if(!ns){$('savePicks').hidden=$('autoBox').hidden=true;say('Saving is not available here. Press Copy settings and paste them in the chat.','failed');return;}
-    id=get('browser')||'';if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');put('browser',id);}
-    try{saved=JSON.parse(get('saved')||'null');}catch(e){}
-    auto=get('autosave')==='on';$('auto').checked=auto;show();}
+    browser=get('sauuna-lab-browser')||rand();put('sauuna-lab-browser',browser);
+    try{saved=JSON.parse(get('sauuna-lab-saved'));}catch(e){}
+    turn(get(AUTO)==='on');addEventListener('storage',e=>{if(e.key===AUTO)turn(e.newValue==='on');});}
   if(window.claude&&typeof claude.use==='function')claude.use('db').then(start,()=>start(null));
-  return {send,auto(on){auto=on;put('autosave',on?'on':'off');clearTimeout(timer);if(on)autosave();else{if(next?.by==='auto-save')next=null;show();}},
+  return {show,press(){const s=now();write(s.at+'-'+rand(),'button',s);},
+    auto(on){put(AUTO,on?'on':'off');turn(on);if(on)autosave();},
     changed(){clearTimeout(timer);show();if(auto)timer=setTimeout(autosave,800);}};})();
 hot?.snapshot(()=>P);
 
@@ -962,7 +967,7 @@ document.getElementById('groups').addEventListener('click',e=>{const b=e.target.
 document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(!b)return;
   P={...PROPOSAL,...loaded(PRESETS[b.dataset.preset]),...viewOf(P)};
   document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('primary',x===b));syncControls();save();schedule();});
-document.getElementById('savePicks').addEventListener('click',()=>share.send('button'));
+document.getElementById('savePicks').addEventListener('click',()=>share.press());
 document.getElementById('auto').addEventListener('change',e=>share.auto(e.target.checked));
 document.getElementById('reset').addEventListener('click',()=>{P={...PROPOSAL,...PRESETS['Proposal']};document.querySelectorAll('#presets button').forEach((x,i)=>x.classList.toggle('primary',i===0));syncControls();save();schedule();});
 document.getElementById('copy').addEventListener('click',()=>{const txt=JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k))),null,2),st=document.getElementById('copied');
@@ -998,7 +1003,7 @@ window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON
 redraw();showView();
 if(!reduced)requestAnimationFrame(tick);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{Promise.all([document.fonts.load('40px "Atkinson Hyperlegible"'),document.fonts.load('40px "B612 Mono"')]).finally(buildLadder);});
-hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...loaded(d)};syncControls();schedule();}});
+hot?.ready(d=>{if(d&&typeof d==='object'&&'weight' in d){P={...PROPOSAL,...loaded(d)};syncControls();schedule();share.show();}});
 }
 </script>
 </body>

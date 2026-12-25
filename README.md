@@ -72,7 +72,6 @@ system libraries Chromium needs (with sudo); on other distributions, install the
 make setup   # once: npm ci and Playwright's headless Chromium
 make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
              # that its marks and shared heights sit where design.md says, to 1e-9,
-             # that it saves its owner's choices only when asked,
              # that logo/ is what the logo's code and settings draw now,
              # and that the product page's pictures in site/ are what the lab and the logo draw now
 make logo    # redraw the logo's files, after a deliberate change to the logo; then make site

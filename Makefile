@@ -20,7 +20,7 @@ node_modules/.package-lock.json: package.json package-lock.json
 # adds the font's.
 check: check-lab check-logo check-site
 
-# The glyph lab loads in headless Chromium with no error, draws its glyph sheet, and saves choices only when asked.
+# The glyph lab loads in headless Chromium with no error and draws its glyph sheet.
 check-lab: node_modules/.package-lock.json
 	node tools/check-lab.mjs
 
