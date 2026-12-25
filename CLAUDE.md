@@ -116,7 +116,11 @@ distributions install them themselves), then:
   terminals and with taper, no glyph's drawn ink passes its advance (the check can name known ones; there are
   none). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
   (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the
-  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. It
+  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. And the joints of
+  a stem's round end and a curve (`a b d g m n p q r u ä ü`) are clean (#47) with Joins at 0.5 and below, under every preset and
+  at the ends of the controls: the ink's edge is on its line from the stem's end to the curve's middle (flat terminals: it
+  never dips); Joins at 1 still leaves its notch; `k`'s leg starts on its arm's middle line; no dent between the comma's dot and
+  its tail. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
