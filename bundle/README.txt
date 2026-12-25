@@ -1,9 +1,8 @@
 Sauuna
 
 A typeface for reading a watch in the sauna: through a fogged screen, without
-glasses, at a glance. Made first for the sauna watch app
-(https://github.com/wkusnierczyk/garmin-sauna-app), and free for anyone to use
-under the SIL Open Font License 1.1.
+glasses, at a glance. Free for anyone to use under the SIL Open Font License
+1.1.
 
 Home: https://github.com/wkusnierczyk/sauuna
 
@@ -31,7 +30,7 @@ The character set
 
   A to Z
   a to z
-  ä ö ü, with heat waves
+  ä ö ü
   0 to 9
   space : · - + / % °
   . , ; ! ? ' " ( ) ′ × … –
@@ -40,19 +39,12 @@ The middle dot is U+00B7, the hyphen U+002D, the prime U+2032, the dash the en
 dash U+2013. Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
 
 
-Heat waves on ä ö ü
-
-The umlauts carry two short heat waves where the dots would be. Small, they
-read as a diaeresis, which is what they stand for; large, they read as steam.
-The plain u has no waves. To get a steamy letter, write the umlaut: no
-OpenType feature is involved, so the waves survive conversion to the
-bitmap fonts a watch draws.
-
-
 Installing it on a computer
 
 macOS: double-click fonts/ttf/Sauuna-Regular.ttf and click Install in the
 window that opens. Or copy the file to ~/Library/Fonts.
+
+Windows: right-click fonts\ttf\Sauuna-Regular.ttf and choose Install.
 
 Linux: copy fonts/ttf/Sauuna-Regular.ttf to ~/.local/share/fonts (create the
 folder if it is missing), then run:
@@ -71,13 +63,11 @@ Web pages: serve fonts/webfonts/Sauuna-Regular.woff2 and declare it:
 
 The URL is relative to the stylesheet: point it at where you serve the file.
 
-Garmin watches (Connect IQ) draw bitmap fonts, not TTFs. Convert the TTF
-with ttf2bmp (https://github.com/wkusnierczyk/ttf2bmp), which writes AngelCode
-.fnt and .png files at the sizes you ask for, or with garmin-font-scaler
-(https://github.com/wkusnierczyk/garmin-font-scaler), which wraps ttf2bmp and
-makes the sizes for each display resolution. Bitmaps keep no OpenType
-features: the heat waves come with the umlauts' own code points, and the
-figures are one width in the glyphs themselves, so both survive.
+Watches that draw bitmap fonts, not TTFs, as Garmin's do in Connect IQ apps:
+convert the TTF, at each size you need, with a converter that writes the format
+your watch reads (for Garmin's, AngelCode BMFont's: a .fnt file with .png
+pictures). Bitmaps keep no OpenType features, and Sauuna needs none: the
+figures are one width in the glyphs themselves.
 
 Bitmaps made from Sauuna are a Modified Version: OFL.txt counts "changing
 formats" as one, and so does the OFL FAQ (1.21,
@@ -102,10 +92,5 @@ also include the copyright line above and OFL.txt, and the bitmaps stay under
 the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence; this part is only a
 summary.
 
-In the repository, the fonts, the text files that ship with them (OFL.txt,
-FONTLOG.txt, this README), their sources (design/: the glyph lab, the takes;
-font/: the font's spec) and anything generated from them are under the
-OFL; all other code, wherever it lives (tools/, the generator, the Makefile,
-the workflows), and everything else (site/, README.md, ...) are under the MIT
-licence; except the Sauuna logo, wherever it appears, with its drawing code
-and settings (logo/): all rights reserved, under neither licence.
+The sources are at https://github.com/wkusnierczyk/sauuna, whose README says
+what there is under which licence.
