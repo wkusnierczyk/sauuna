@@ -269,6 +269,15 @@ def _apart(nodes):
                 _drop(nodes, a if other is a else b, a, b)
                 i = 0
                 continue
+        if a.corner != b.corner and not a.line and near < 1.5 * PER:
+            # what lies between a corner and the end of a curve or a line right beside it is nothing to draw
+            if a.corner:
+                a.line, a.after, a.next = b.line, b.after, b.next
+                nodes.remove(b)
+            else:
+                nodes.remove(a)
+            i = 0
+            continue
         if b.line and not a.line and near < 10 * PER and (a.level and b.level and abs(a.y - b.y) < FLAT or a.plumb and b.plumb and abs(a.x - b.x) < FLAT) \
                 and not a.corner and not b.corner and nodes[i - 1].line and len(nodes) > 3:
             # two flats that are one
