@@ -15,7 +15,7 @@ WIDTH, MARGIN = 1400, 80
 WHITE, BLACK, GREY = 255, 0, 140
 SHEET = 160  # px to the em for the characters, less where the widest row does not fit
 WATCH = (72, 56, 44, 34, 26, 20)  # px to the em for the sample: a watch's sizes, from a timer's figures to small print
-SAMPLE = "12:47 · 86° · Rest 3:00 · löyly"
+SAMPLE = ("12:47", "86°", "Rest 3:00", "löyly")  # as many as fit the line
 LABEL = 26
 
 
@@ -94,7 +94,8 @@ def draw(font, characters, version):
         page.extend(size + 34, BLACK)
         baseline = len(page.rows) - 24
         page.set(str(size), LABEL, MARGIN, baseline, GREY)
-        page.set(SAMPLE, size, MARGIN + 80, baseline, WHITE)
+        lines = [" · ".join(SAMPLE[:n]) for n in range(len(SAMPLE), 0, -1)]
+        page.set(next(line for line in lines if page.width(line, size) <= WIDTH - 2 * MARGIN - 80), size, MARGIN + 80, baseline, WHITE)
     page.extend(50, BLACK)
 
     lacking = set(characters) - page.drawn
