@@ -31,7 +31,7 @@ This release supports the following characters:
 
 Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
 
-The design, the glyph lab and the generator are at
+The design, the glyph lab, the font's spec and the generator are at
 https://github.com/wkusnierczyk/sauuna, with the design document in
 design/design.md.
 

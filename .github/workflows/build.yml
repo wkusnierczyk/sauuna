@@ -1,15 +1,17 @@
 # Build and check (#17). Every pull request, and every push to a dev-* release branch
 # (the playbook's release.md, step 4), runs `make check`.
 #
-# For now that is three checks. The glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
+# For now that is four checks. The glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
 # opens from disk in headless Chromium with no page error, console error or failed
 # request, every cell of its glyph sheet and its alternates has ink, and so does every
 # cell of the sheet once the Take A preset is loaded. The lab is the source of the
-# shapes, so a broken lab on dev-0.1.0 would carry into every later issue. The logo
+# shapes, so a broken lab on dev-0.1.0 would carry into every later issue. The font's
+# spec (tools/font-spec.mjs --check, #3): font/sauuna.json is what the lab exports, and
+# inked from the file alone every character is what the lab draws. The logo
 # (tools/logo.mjs --check, #21): logo/ is what its code and settings draw. And the
 # product page's pictures (tools/specimen.mjs --check, #8): the lab redraws site/'s
 # specimen, logo, favicons and page, which must equal the committed ones. Later issues
-# add their steps here: exporting the skeletons (#3), generating the fonts (#4), and
+# add their steps here: generating the fonts (#4), and
 # `make font check` with the comparison and the artifacts (#5). The tag's release
 # workflow is #7's.
 #

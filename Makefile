@@ -1,8 +1,8 @@
-# Build and checks for the Sauuna typeface. `make setup` once, then `make check`; `make logo` redraws
-# the logo's files, `make site` the product page's pictures.
+# Build and checks for the Sauuna typeface. `make setup` once, then `make check`; `make spec` exports
+# the font's spec, `make logo` redraws the logo's files, `make site` the product page's pictures.
 # macOS and Linux (CI runs Linux); see CLAUDE.md, *Build*.
 
-.PHONY: setup check check-lab check-logo check-site logo site
+.PHONY: setup check check-lab check-spec check-logo check-site spec logo site
 
 # Node packages from the lockfile, and the headless Chromium the checks drive. Where apt-get exists
 # (Debian, Ubuntu, CI's runner) also the system libraries Chromium needs, which Playwright installs with
@@ -16,13 +16,23 @@ setup: node_modules/.package-lock.json
 node_modules/.package-lock.json: package.json package-lock.json
 	npm ci
 
-# Every check. For now the lab (check-lab), the logo (check-logo) and the product page's pictures (check-site); #5
+# Every check. For now the lab (check-lab), the font's spec (check-spec), the logo (check-logo) and the product page's pictures (check-site); #5
 # adds the font's.
-check: check-lab check-logo check-site
+check: check-lab check-spec check-logo check-site
 
 # The glyph lab loads in headless Chromium with no error and draws its glyph sheet.
 check-lab: node_modules/.package-lock.json
 	node tools/check-lab.mjs
+
+# The font's spec, font/sauuna.json, exported from the glyph lab in Take A (tools/font-spec.mjs; the format is
+# font/README.md's). Run it after a change to the shapes, and commit what it writes.
+spec: node_modules/.package-lock.json
+	node tools/font-spec.mjs
+
+# The committed spec is what the lab exports now, byte for byte; its numbers are the lab's own; and it is complete: inked from the file alone, every
+# character is what the lab draws.
+check-spec: node_modules/.package-lock.json
+	node tools/font-spec.mjs --check
 
 # The logo's files, drawn by logo/logo.html from logo/take-a-logo.json and the glyph lab's letters (tools/logo.mjs):
 # logo/'s SVGs and PNGs, the page's copy of the settings and the lab's copy of the logo. Run it after a deliberate
