@@ -90,6 +90,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 <script type="application/json" id="take">
 {
   "copyright": "Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT.",
+  "logoSpacing": 0.05,
   "logoRise": 0.13,
   "logoOverlap": 0.67,
   "logoFlip": "off",
@@ -111,6 +112,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
 <script>
 'use strict';
 const CONTROLS=[
+  ['logoSpacing','Letter spacing',0.02,0.22,0.005,'Space on each side of a letter, share of cap height; the logo\'s own, not the font\'s'],
   ['logoRise','Rise and drop',0,0.3,0.005,'First u up, second u down, share of x-height'],
   ['logoOverlap','Overlap',0,1,0.01,'Slide the second u into the first; past about 0.55 it starts inside it'],
   ['logoFlip','Second u',[['off','As is'],['on','Flipped']]],

@@ -6,7 +6,7 @@
   "aperture": 0.28,
   "waist": 0.6,
   "terminals": "round",
-  "spacing": 0.05,
+  "spacing": 0.08,
   "join": 0.5,
   "taper": 0,
   "taperLength": 0.05,

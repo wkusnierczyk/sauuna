@@ -129,3 +129,8 @@ top, not half (`design.md` §4.11). No setting changes. In Take A, in shares of 
 In a take whose weight is large for its width, `r` is also wider, so that its arm's end stays a quarter of a weight clear of the
 stem, but never wider than `n`: of the presets, Softer's (0.372 to 0.403) and Heavy's (0.397 to 0.495). The product page's
 pictures are redrawn; the logo, which has no `r`, is not.
+
+And from 2026-12-25 (#44), more space between the letters in Take A, the owner's pick from a drawn comparison: `spacing`
+0.08, was 0.05, so 0.16 of the cap height between two stems, not 0.10. Every advance is 0.06 wider and no letter
+changes. The logo keeps its spacing, now a setting of its own (`logoSpacing`, `../logo/README.md`). The product page's
+pictures are redrawn.
