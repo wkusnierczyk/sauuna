@@ -100,7 +100,11 @@ distributions install them themselves), then:
   stroke's ink short of the line by taper × w/2 at most; flat terminals: the centre lines only); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
   depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dot of `j` and the
-  umlauts' dots (Waves: None) at the height of the `i`'s. It
+  umlauts' dots (Waves: None) at the height of the `i`'s. Under every preset and settings that squeeze them, each
+  with even and with tapered waves (#28, `design.md` §5), the waves on `ä ö ü`: on the dots' centres; the pen 0.6 of
+  the weight at the foot and Tip of that at the top, thinning evenly; the ink at the ascender at most and never in the
+  letter; never shorter than a dot; and their ink as drawn that of a round pen of those widths. The Take A preset
+  equals `take-a.json`, setting by setting, and a state without the taper's settings loads with even waves. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

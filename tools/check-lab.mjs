@@ -7,7 +7,8 @@
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
-// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. And
+// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. Also
+// the heat waves on ä ö ü (§5, #28), even and tapered: their pen, their limits and their ink as drawn. And
 // a saved state from before the logo left the lab (#21) loads with its logo settings dropped.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
@@ -490,6 +491,102 @@ try {
       if (got.text !== want) problems.push(`in ${name}, the P R bowl row shows "${got.text}", not "${want}"`);
     }
     report.push('the P R bowl row: shows the share P is drawn at, held where the floor holds it');
+  })();
+  // The heat waves on ä ö ü (design.md §5, #28), under every preset and some settings that squeeze them, each with End at
+  // Even and at Tapered. In the skeletons and the pen's widths (window.sauunaGeometry.waves), to EPS: two waves on the
+  // dots' centres; the pen 0.6 of the weight at the foot and Tip of that at the top (1 for Even), falling evenly with
+  // the height; the ink, foot and tip each counted at its own width, never into the letter, at the ascenders' ink at most
+  // (past it by the shortfall alone where the foot's pen does not fit) and exactly there where the height asks for more;
+  // the path never shorter than a dot, unless the room is, and then the room filled. As drawn (window.sauunaLab.shapes),
+  // the waves' ink is that of a round pen of those widths, to 1.5 px at 1600 px a cap height (not Even with flat
+  // terminals, whose butt ends are not discs). And the take: Take A alone is tapered, its preset is take-a.json, and a
+  // state without the two settings, as every one saved before them, loads with even waves.
+  await (async () => {
+    if (!(await page.evaluate(() => typeof window.sauunaGeometry?.waves === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.waves');
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    const { presets } = await page.evaluate(() => window.sauunaLab.settings());
+    const settings = [
+      ...Object.entries(presets),
+      [`${TAKE}, waves with room to spare`, { ...take, xheight: 0.6, steamHeight: 0.3, steamAmp: 0.03, steamCycles: 1 }],
+      [`${TAKE}, tip 0.2, amplitude 0.1, 2.5 cycles`, { ...take, steamTip: 0.2, steamAmp: 0.1, steamCycles: 2.5 }],
+      [`${TAKE}, tip 1`, { ...take, steamTip: 1 }],
+      [`${TAKE}, gap 0.2`, { ...take, steamGap: 0.2 }],
+      [`${TAKE}, flat terminals`, { ...take, terminals: 'flat' }],
+      [`${TAKE}, taper 0.85 over 0.8 at both ends`, { ...take, taper: 0.85, taperLength: 0.8 }],
+      [`${TAKE}, weight 0.26`, { ...take, weight: 0.26 }],
+      [`${TAKE}, weight 0.26, flat terminals`, { ...take, weight: 0.26, terminals: 'flat' }],
+      [`${TAKE}, weight 0.26, taper 0.85 over 0.8 on the upper ends`, { ...take, weight: 0.26, taper: 0.85, taperLength: 0.8, taperAt: 'top' }],
+    ];
+    let rules = 0;
+    for (const [name, base] of settings) for (const end of ['even', 'taper']) {
+      const out = await page.evaluate((s) => {
+        window.sauunaLab.load(s);
+        const G = window.sauunaGeometry, w = s.weight, X = s.xheight, foot = 0.6 * w, tip = foot * (s.steamEnd === 'taper' ? s.steamTip : 1), dot = 2 * 0.62 * w;
+        // the ascenders' ink: the lowest top among b d h k l, as drawn
+        const asc = Math.min(...[...'bdhkl'].map((ch) => Math.max(...G.strokeInk(ch).d.map((i) => i[1]))));
+        const res = [], at = (rule, got, want) => res.push({ rule, got, want }), least = (rule, got, min) => at(`${rule}, at least ${min}`, Math.min(got, min), min), most = (rule, got, max) => at(`${rule}, at most ${max}`, Math.max(got, max), max);
+        for (const ch of 'äöü') {
+          const waves = G.waves(ch), dots = window.sauunaLab.shapes({ ...s, steam: 0 }, [ch])[0].dots.map((d) => d[0]).sort((a, b) => a - b);
+          at(`${ch} has two waves`, waves.length, 2);
+          waves.forEach(({ points, widths }, i) => {
+            const what = `${ch}'s wave ${i + 1}`, n = points.length - 1, y0 = points[0][1], y1 = points[n][1], h = y1 - y0, room = asc - X;
+            at(`${what} on its dot's centre`, points[0][0], dots[i]);
+            at(`${what}: the pen at the foot 0.6 of the weight`, widths[0], foot);
+            at(`${what}: the pen at the top`, widths[n], tip);
+            const off = points.map((p, k) => widths[k] - (foot + (tip - foot) * (h > 1e-6 ? (p[1] - y0) / h : k / n)));
+            at(`${what}: the pen thins evenly with the height (largest miss)`, Math.max(...off.map(Math.abs)), 0);
+            const ys = points.map((p, k) => [p[1] - widths[k] / 2, p[1] + widths[k] / 2]);
+            least(`${what}: its ink's bottom above the letter`, Math.min(...ys.map((y) => y[0])), X);
+            most(`${what}: its ink's top under the ascender (or its foot's pen on the letter)`, Math.max(...ys.map((y) => y[1])), Math.max(asc, X + foot));
+            least(`${what}: its path as long as a dot, or as the room`, h, Math.min(dot, Math.max(0, room - foot / 2 - tip / 2)));
+            if (X + s.steamGap + w + Math.max(dot, s.steamHeight) + tip / 2 > asc) {
+              if (room >= foot / 2 + tip / 2) at(`${what}: its tip's ink at the ascender, since its height asks for more`, y1 + tip / 2, asc);
+            } else at(`${what}: its height as set`, h, Math.max(dot, s.steamHeight));
+          });
+        }
+        // as drawn: the waves' strokes and fills alone, against discs of the widths above, 40 to a piece, grown and
+        // shrunk by 1.5 px: no ink outside the first, none missing in the second
+        if (s.steamEnd === 'even' && s.terminals === 'flat') return res;
+        const S = 1600, M = 1.5, [oe, o] = window.sauunaLab.shapes(s, ['ö', 'o']), waves = oe.waves;
+        const xs = waves.flat().map((p) => p[0]), ys = waves.flat().map((p) => p[1]), pad = foot + 0.01;
+        const x0 = Math.min(...xs) - pad, y1 = Math.max(...ys) + pad, W = Math.ceil((Math.max(...xs) + pad - x0) * S), H = Math.ceil((y1 - Math.min(...ys) + pad) * S);
+        const picture = (paint) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true }); c.setTransform(S, 0, 0, -S, -x0 * S, y1 * S); paint(c); return c.getImageData(0, 0, W, H).data; };
+        const drawn = picture((c) => { for (const { op, path, ...pen } of oe.pen.slice(o.pen.length)) { Object.assign(c, pen); c.beginPath(); for (const [f, ...a] of path) c[f](...a); c[op](); } });
+        const discs = (by) => picture((c) => { c.beginPath(); for (const l of waves) { const n = l.length - 1; for (let k = 0; k < n; k++) for (let i = 0; i <= 40; i++) {
+          const t = i / 40, x = l[k][0] + (l[k + 1][0] - l[k][0]) * t, y = l[k][1] + (l[k + 1][1] - l[k][1]) * t, r = (foot + (tip - foot) * (k + t) / n) / 2 + by / S;
+          c.moveTo(x + r, y); c.arc(x, y, r, 0, 2 * Math.PI); } } c.fill(); });
+        const outer = discs(M), inner = discs(-M);
+        let spill = 0, gap = 0, ink = 0;
+        for (let i = 3; i < drawn.length; i += 4) { const on = drawn[i] > 127; ink += on; if (on && outer[i] <= 127) spill++; if (!on && inner[i] > 127) gap++; }
+        at("ö's waves as drawn have ink: 1 if so", ink > 0 ? 1 : 0, 1);
+        at("ö's waves as drawn: pixels outside a pen of those widths", spill, 0);
+        at("ö's waves as drawn: pixels missing from a pen of those widths", gap, 0);
+        return res;
+      }, { ...base, steamEnd: end });
+      for (const { rule, got, want } of out) {
+        rules++;
+        if (!(Math.abs(got - want) <= EPS)) problems.push(`in ${name}, waves ${end === 'taper' ? 'tapered' : 'even'}: ${rule}: ${got} against ${want}`);
+      }
+    }
+    report.push(`heat waves: ${rules} rules checked in ${settings.length} settings, each even and tapered (${settings.map((s) => s[0]).join('; ')})`);
+
+    for (const [n, p] of Object.entries(presets)) {
+      const want = n === TAKE ? 'taper' : 'even';
+      if (p.steamEnd !== want) problems.push(`the preset ${n} has its waves' End at ${p.steamEnd}, not ${want}`);
+    }
+    for (const k of Object.keys(take)) if (presets[TAKE]?.[k] !== take[k]) problems.push(`the ${TAKE} preset has ${k} ${presets[TAKE]?.[k]}, design/takes/take-a.json ${take[k]}`);
+    for (const k of ['steamEnd', 'steamTip']) if (!(k in take)) problems.push(`design/takes/take-a.json has no ${k}`);
+    const { steamEnd, steamTip, ...older } = take;
+    for (const [n, s, end] of [[`${TAKE} as saved before the taper`, older, 'even'], ['a state with a weight alone', { weight: 0.13 }, 'even'], [TAKE, take, 'taper']]) {
+      const got = await page.evaluate((s) => {
+        window.sauunaLab.load(s);
+        const [{ widths }] = window.sauunaGeometry.waves('ö');
+        return { end: document.querySelector('input[name="steamEnd"]:checked')?.value, even: widths.every((v) => v === widths[0]), tipOff: document.getElementById('steamTip')?.disabled };
+      }, s);
+      if (got.end !== end || got.even !== (end === 'even') || got.tipOff !== (end === 'even'))
+        problems.push(`${n} loads with End at ${got.end}, waves ${got.even ? 'even' : 'tapered'}, the Tip control ${got.tipOff ? 'off' : 'on'}: End should be ${end}`);
+    }
+    report.push(`heat waves: ${TAKE} alone tapered, its preset the same as take-a.json (${Object.keys(take).length} settings); states without the taper's settings load even`);
   })();
   // A saved state or take from before #26 lacks the keys the presets now set (waistFrom_* for the middles), so it
   // must load with the modes those keys had by default then, not the presets' rules: loaded through the lab's own
