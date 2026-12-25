@@ -499,7 +499,7 @@ def check_hard_glyphs(spec):
         except InkError as error:
             problems.append(f"{what}: {error}")
             continue
-        for wrong in check_outline(shape, 0.1, contours)[0]:
+        for wrong in check_outline(shape, 0.1, contours)[0] + roughness(shape, 0.1, contours, CAP)[0]:
             problems.append(f"{what}: the glyph {wrong}")
         expect(len(contours) == parts + holes, f"{what}: {len(contours)} contours, not {parts + holes}")
     # the comparison finds the lost hole by itself
@@ -526,8 +526,8 @@ def check_hard_glyphs(spec):
 
 def check_rough_outlines(spec):
     """The smoothness check sees the faults a round had once: a flat that rises to a peak in its middle, a side unlike the
-    other, a wave or a lean along a side, and a corner in it; a small dot with corners; and an inner corner cut off. The
-    round is a fixed one, whatever the spec's are like: a ring with straight sides and quarter circles between them."""
+    other, a wave or a lean along a side, and a corner in it; a small dot with corners; an inner corner cut off or rounded;
+    and straight sides that bow. The round is a fixed one, whatever the spec's are like: a ring with straight sides and quarter circles between them."""
     before = len(problems)
     turns = [(cos(pi / 60 * i), sin(pi / 60 * i)) for i in range(31)]  # a quarter, anticlockwise from the right
     ring = [(0.40 + 0.25 * x, 0.70 + 0.25 * y) for x, y in turns] + [(0.40 - 0.25 * y, 0.70 + 0.25 * x) for x, y in turns]
@@ -573,10 +573,17 @@ def check_rough_outlines(spec):
     inner = 0.15 * CAP, 0.1 * CAP
     cut = [[r for x, y, on in c for r in ([(x, y + 8, on), (x + 1, y, on)] if (x, y) == inner else [(x, y, on)])] for c in legs]
     found["an inner corner cut off by one unit over eight"] = roughness(angle, 0.1, cut, CAP)[0], "2 corners where the ink has 1"
+    rounded = [[r for x, y, on in c for r in ([(x, y + 8, on), (x, y, False), (x + 1, y, on)] if (x, y) == inner else [(x, y, on)])] for c in legs]
+    found["an inner corner rounded off"] = roughness(angle, 0.1, rounded, CAP)[0], "rounds off a corner"
+    square = {**glyph, "closed": [[[0.1, 0.1], [0.1, 0.3], [0.3, 0.3], [0.3, 0.1]]]}
+    bowed = [[r for a, b in zip(c, c[1:] + c[:1]) for r in ([a, ((a[0] + b[0]) // 2 + (a[0] == b[0]), (a[1] + b[1]) // 2 + (a[1] == b[1]), False)]
+              if c is min(found_in, key=len) else [a])] for found_in in [draw(square)] for c in found_in]
+    found["the sides of a small square hole bowed by half a unit"] = roughness(square, 0.1, bowed, CAP)[0], "bows by"
     for what, (wrong, wants) in found.items():
         expect(any(wants in w for w in wrong), f"{what} is not seen: {wrong}")
     if len(problems) == before:
-        tell("a peak, a wave, a corner, a lean and an uneven side of a ring are seen, a dot with eight corners, and an inner corner cut off")
+        tell("a peak, a wave, a corner, a lean and an uneven side of a ring are seen, a dot with eight corners, "
+             "an inner corner cut off or rounded, and bowed sides")
 
 
 def check_sanitizer(paths):
