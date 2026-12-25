@@ -62,14 +62,15 @@
 @media (min-width: 720px) { :root { --gutter: 32px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* scroll-padding: what is jumped to or focused stays clear of the navigation, which sticks to the top */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
 h2 { text-wrap: balance; }
 p { text-wrap: pretty; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 17px/1.6 var(--sans);
+  font: 400 1.0625rem/1.6 var(--sans);
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -89,24 +90,24 @@ svg text { text-rendering: geometricPrecision; }
 .hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 h1 { margin: 0; width: min(100%, 520px); }
 h1 img { width: 100%; }
-.lede { max-width: 30em; font-size: 20px; margin: 0; }
+.lede { max-width: 30em; font-size: 1.25rem; margin: 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: center; }
 .btn {
   display: inline-flex; align-items: baseline; gap: 8px;
   min-height: 44px; padding: 10px 18px;
   border-radius: 999px; border: 1px solid var(--line);
-  font: 700 16px/1.4 var(--sans); text-decoration: none; color: var(--ink);
+  font: 700 1rem/1.4 var(--sans); text-decoration: none; color: var(--ink);
   background: var(--surface);
 }
-.btn small { font-weight: 400; font-size: 14px; color: var(--ink-muted); }
+.btn small { font-weight: 400; font-size: .875rem; color: var(--ink-muted); }
 .btn:hover { border-color: var(--heat); }
 .btn:focus-visible { border-radius: 999px; }
 
-.glass { --fog: .3; margin: 0; display: grid; gap: 16px; justify-items: center; }
+.glass { --fog: .3; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
 .dial { container-type: inline-size; position: relative; width: calc(100% - 24px); max-width: 392px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; box-shadow: 0 0 0 10px #2a2622, 0 0 0 12px #4a443d; margin: 12px; }
 .dial svg { display: block; width: 100%; height: 100%; filter: blur(calc(var(--fog) * 1.8cqw)); }
 .dial::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: calc(var(--fog) * .75); background: radial-gradient(circle at 38% 30%, #f3f6f8, #cfd8de 62%, #b9c4cb); }
-.fog { display: flex; align-items: center; gap: 12px; width: min(100%, 392px); font-size: 15px; color: var(--ink-muted); }
+.fog { display: flex; align-items: center; gap: 12px; width: min(100%, 392px); font-size: .9375rem; color: var(--ink-muted); }
 .fog input { flex: 1; min-width: 0; accent-color: var(--heat); min-height: 44px; }
 
 /* ---- Navigation ---- */
@@ -119,24 +120,24 @@ nav.toc {
 nav.toc ul {
   list-style: none; margin: 0 auto; padding: 0 var(--gutter);
   max-width: var(--wrap);
-  display: flex; gap: 4px 20px; flex-wrap: wrap;
-  font: 700 15px/1 var(--sans);
+  display: flex; gap: clamp(8px, 14vw - 36px, 20px); overflow-x: auto; scrollbar-width: none; /* one row at any width */
+  font: 700 .9375rem/1 var(--sans);
 }
 nav.toc a { display: inline-block; padding: 14px 0; color: var(--ink); text-decoration: none; }
 nav.toc a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ---- Sections ---- */
-section { padding: 72px 0; }
+section { padding: 72px 0; scroll-margin-top: -40px; }
 section + section { border-top: 1px solid var(--line); }
-h2 { font: 700 clamp(26px, 4.4vw, 38px)/1.15 var(--sans); margin: 0 0 8px; }
-.kicker { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h2 { font: 700 clamp(1.625rem, 4.4vw, 2.375rem)/1.15 var(--sans); margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .section-lede { color: var(--ink-muted); max-width: 40em; margin: 0 0 36px; }
 
 /* Legibility: the studies */
 .studies { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 40px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 720px) { .studies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .studies p { margin: 0; }
-.studies .source { margin-top: 4px; font-size: 15px; }
+.studies .source { margin-top: 4px; font-size: .9375rem; }
 .aside { max-width: 44em; margin: 32px 0 0; color: var(--ink-muted); }
 
 /* Design: idea by idea, each with its diagram */
@@ -147,7 +148,7 @@ h2 { font: 700 clamp(26px, 4.4vw, 38px)/1.15 var(--sans); margin: 0 0 8px; }
 .show.dark { background: #000; border-color: #000; }
 .show svg { display: block; width: 100%; height: auto; }
 .show.dark svg { max-width: 420px; margin: 0 auto; }
-.idea h3 { font: 700 23px/1.2 var(--sans); margin: 0 0 8px; }
+.idea h3 { font: 700 1.4375rem/1.2 var(--sans); margin: 0 0 8px; }
 .idea p { margin: 0; color: var(--ink-muted); }
 .letters { fill: var(--ink); }
 .guide { stroke: var(--heat); stroke-width: 1.5; fill: none; }
@@ -169,9 +170,9 @@ h2 { font: 700 clamp(26px, 4.4vw, 38px)/1.15 var(--sans); margin: 0 0 8px; }
 /* Download */
 .download p { max-width: 42em; }
 .download .cta { margin-top: 26px; }
-code { font-size: .92em; }
+code { font-size: .92em; overflow-wrap: anywhere; }
 
-footer { border-top: 1px solid var(--line); padding: 36px 0 60px; font-size: 15px; color: var(--ink-muted); }
+footer { border-top: 1px solid var(--line); padding: 36px 0 60px; font-size: .9375rem; color: var(--ink-muted); }
 footer p { margin: 0 0 6px; }
 </style>
 <noscript><style>.fog { display: none; }</style></noscript>
@@ -218,18 +219,18 @@ footer p { margin: 0 0 6px; }
   <div class="wrap">
     <p class="kicker">Legibility</p>
     <h2 id="legible-h">Made to be read through fog</h2>
-    <p class="section-lede">Expect blur due to fogging in sauna. Sauuna was designed for readability in difficult conditions, without glasses.</p>
+    <p class="section-lede">Expect blur from fogging in the sauna. Sauuna was designed for readability in difficult conditions, without glasses.</p>
     <ul class="studies">
       <li><p><b>Fog costs time and accuracy.</b> When 30 students read numbers through goggles with simulated fog, the heaviest fog slowed them from 722 to 952 milliseconds and cut accuracy from 89 to 77 per cent.</p>
         <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8730785/">Ren and others, 2022, Displays</a></p></li>
       <li><p><b>Size matters first.</b> With three dioptres of blur, 19 young adults needed print about seven times larger to reach four fifths of their top reading speed. Hence the tall lowercase.</p>
         <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3572218/">Chung, Jarvis and Cheung, 2007, Vision Research</a></p></li>
-      <li><p><b>Strokes must not be thin.</b> For light characters on a dark screen, one study found the best strokes between about 0.10 and 0.16 of the character height. Sauuna's stroke, at 0.10, is at the light end.</p>
+      <li><p><b>Strokes must not be thin.</b> For light characters on a dark screen, one study found the best strokes between about 0.10 and 0.16 of the character height, and thicker ones gained as contrast fell. Sauuna's stroke, at 0.10, is at the light end.</p>
         <p class="source"><a href="https://doi.org/10.5100/jje.25.271">Kubota, 1989, Japanese Journal of Ergonomics</a></p></li>
-      <li><p><b>Openings help.</b> In brief exposures, a group of letters including a, c, e and s was recognised less often when their openings were drawn closed.</p>
+      <li><p><b>Openings help.</b> In brief exposures, seen a little to the side, letters including a, c, e and s were recognised less often when their openings were drawn closed.</p>
         <p class="source"><a href="https://doi.org/10.1016/j.apergo.2022.103709">Beier and Oderkerk, 2022, Applied Ergonomics</a></p></li>
     </ul>
-    <p class="aside">No study we found settles which typeface reads best through steam, and Sauuna itself has not been tested. Not everything speaks for it: in quick glances, the squarish Eurostile was read more slowly than the rounder, more open Frutiger, though the study cannot say which feature made the difference (<a href="https://www.tandfonline.com/doi/full/10.1080/00140139.2020.1714748">Sawyer and others, 2020, Ergonomics</a>). And while Sauuna's c and e are open, its a and s are fairly closed.</p>
+    <p class="aside">No study we found settles which typeface reads best through steam, and Sauuna itself has not been tested. Not everything speaks for it: in quick glances, the squarish Eurostile was read more slowly than the rounder, more open Frutiger, though the study cannot say which feature made the difference (<a href="https://www.tandfonline.com/doi/full/10.1080/00140139.2020.1714748">Sawyer and others, 2020, Ergonomics</a>). And while Sauuna's c and e are open, its a, s, 6 and 9 are fairly closed.</p>
   </div>
 </section>
 
@@ -261,7 +262,7 @@ footer p { margin: 0 0 6px; }
       </div>
       <div class="idea">
         <div class="show"><!-- drawn: pairs --><svg viewBox="0 0 500 226" role="img" aria-label="Pairs that are easily confused, in Sauuna: capital I and small l; O and 0; 6 and b; c l and d"><text x="97.6" y="95" font-size="111.4" class="letters">Il</text><text x="301" y="95" font-size="111.4" class="letters">O0</text><text x="68.1" y="209" font-size="111.4" class="letters">6b</text><text x="299.2" y="209" font-size="111.4" class="letters">cld</text></svg><!-- /drawn --></div>
-        <div><h3>Look-alikes</h3><p>The capital I has bars where the small l is a plain stem. The 0 is narrower than the O, and the 6 curls over where the b stands straight.</p></div>
+        <div><h3>Look-alikes</h3><p>The capital I has bars where the small l is a plain stem. The 0 is narrower than the O, and the 6 curls over where the b stands straight. The c and l stand two strokes apart, where the d is closed.</p></div>
       </div>
     </div>
   </div>
@@ -276,7 +277,7 @@ footer p { margin: 0 0 6px; }
       <div><p class="sa" lang="en"><span>abcdefghijklm</span><span>nopqrstuvwxyz</span><span>äöü</span></p><p class="note">Lowercase: tall, with the arches of h, m and n and the bowls of u and y springing from the stems at one height. The arm of r springs higher.</p></div>
       <div><p class="sa">0123456789</p><p class="note">Figures: every figure one width.</p></div>
       <div><p class="sa marks"><span>.,:;…!?</span><span>'"′()</span><span>-–+×/%°·</span></p></div>
-      <div><label class="note" for="try">Try it: type your own words.</label><input class="try" id="try" value="Löyly 86°" autocomplete="off" spellcheck="false" maxlength="40"></div>
+      <div><label class="note" for="try">Try it: type your own words.</label><input class="try" id="try" value="Löyly 86°" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="try-note"><p class="note" id="try-note">Characters that Sauuna does not have appear in another typeface.</p></div>
     </div>
   </div>
 </section>

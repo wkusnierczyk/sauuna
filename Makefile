@@ -79,7 +79,7 @@ check-logo: node_modules/.package-lock.json
 
 # The product page's parts that come from the font and the logo (tools/specimen.mjs): the font just built, with its licence, the
 # diagrams in site/index.html, from the spec, the logo, the favicons and the link preview. Run it after any change to the font,
-# its spec or the logo, and commit what it writes: only what has changed.
+# its spec or the logo, and commit what it writes.
 site: node_modules/.package-lock.json font
 	node tools/specimen.mjs
 

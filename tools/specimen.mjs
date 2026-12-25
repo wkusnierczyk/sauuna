@@ -13,8 +13,9 @@
 //   node tools/specimen.mjs --check   `make check-site`: writes them into build/site-check/ instead, and fails unless
 //                                     site/ holds the same, byte for byte. The preview is compared as a picture, since
 //                                     its bytes and the edges of its letters differ between platforms. Then the
-//                                     page is opened from disk: no error, no request but for its own files, no
-//                                     sideways scrolling on a phone, and its rows of characters are the font's set.
+//                                     page is opened from disk, light and dark, scrolled and its slider moved: no error,
+//                                     no request or hint to another site, no sideways scrolling on a phone, the font's
+//                                     whole set shown, the fog moving, and every link of its own leading somewhere.
 //
 // It needs no network: the glyph lab's Google Fonts stylesheet (logo.html opens the lab) is answered with an empty
 // one, any other request that is not a local file fails the run, and Chromium resolves no host names.
@@ -201,9 +202,20 @@ async function difference(a, b) {
   }, [a, b].map((picture) => picture.toString('base64')));
 }
 
-// The page as a visitor opens it, on a phone.
-async function visit() {
-  const page = await open({ viewport: { width: 360, height: 740 } });
+// Where the page points: no `<link>` to another site but the canonical one, and everything of its own is there.
+function links({ canonical, preview, linked, refs, ids }) {
+  const other = (ref) => /^([a-z]+:|\/\/)/i.test(ref);
+  for (const ref of linked.filter(other)) problems.push(`the page's head points to another site: ${ref}`);
+  if (!preview.startsWith(canonical)) problems.push(`og:image is not under ${canonical}: ${preview}`);
+  for (const ref of [...refs.filter((r) => !other(r)), preview.replace(canonical, '')]) {
+    const there = ref.startsWith('#') ? ids.includes(ref.slice(1)) : existsSync(resolve(ROOT, 'site', ref));
+    if (!there) problems.push(`the page points to what is not there: ${ref}`);
+  }
+}
+
+// The page as a visitor opens it, on a phone, in one scheme: scrolled to its end, the fog moved.
+async function visit(colorScheme) {
+  const page = await open({ viewport: { width: 360, height: 740 }, colorScheme });
   await page.goto(pathToFileURL(resolve(ROOT, 'site/index.html')).href);
   const { wide, shown, font } = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -218,6 +230,22 @@ async function visit() {
   if (!font) problems.push('the page does not load the font');
   const set = (s) => [...s.replace(/\s/g, '')].sort().join('');
   if (set(shown) !== set(spec.glyphs.map((g) => g.char).join(''))) problems.push("the page's rows of characters are not the font's set");
+  const blur = () => page.evaluate(() => getComputedStyle(document.querySelector('.dial svg')).filter);
+  const before = await blur();
+  await page.locator('#fog').press('End');
+  if (await blur() === before) problems.push('the slider does not move the fog');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300); // for a request made late
+  links(await page.evaluate(() => {
+    const all = (selector, name) => [...document.querySelectorAll(selector)].map((e) => e.getAttribute(name));
+    return {
+      canonical: all('link[rel=canonical]', 'href')[0],
+      preview: all('meta[property="og:image"]', 'content')[0],
+      linked: all('link:not([rel=canonical])', 'href'),
+      refs: [...all('[href]', 'href'), ...all('[src]', 'src')],
+      ids: all('[id]', 'id'),
+    };
+  }));
 }
 
 const OUT = check ? 'build/site-check' : 'site';
@@ -236,21 +264,23 @@ try {
   if (problems.length) throw new Error('nothing is written');
   for (const [f, data] of Object.entries(files)) {
     const committed = resolve(ROOT, 'site', f), had = existsSync(committed) ? readFileSync(committed) : null;
-    const same = had && (had.equals(data) || (f === PREVIEW && await difference(had, data) <= PREVIEW_TOLERANCE));
-    if (check && !same) problems.push(`site/${f} is not what the font and the logo give now`);
+    const same = had?.equals(data);
     if (same && !check) continue;
+    if (check && !same && !(had && f === PREVIEW && await difference(had, data) <= PREVIEW_TOLERANCE)) {
+      problems.push(`site/${f} is not what the font and the logo give now`);
+    }
     mkdirSync(dirname(resolve(ROOT, OUT, f)), { recursive: true });
     writeFileSync(resolve(ROOT, OUT, f), data);
     if (!check) console.log(`specimen: wrote site/${f} (${data.length} bytes)`);
   }
   if (problems.length) problems.push('run `make site` and commit what it writes (what it gives now is in build/site-check/)');
-  await visit();
+  for (const scheme of ['light', 'dark']) await visit(scheme);
 } catch (e) {
   problems.push(`the run stopped: ${firstLine(e)}`);
 } finally {
   await browser.close().catch(() => {});
 }
 
-for (const p of problems) console.error(`specimen: FAIL ${p}`);
+for (const p of new Set(problems)) console.error(`specimen: FAIL ${p}`);
 if (problems.length) process.exit(1);
 console.log(check ? 'specimen: site/ is what the font and the logo give now, and the page opens from disk' : 'specimen: OK');

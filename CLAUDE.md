@@ -156,10 +156,11 @@ distributions install them themselves), then:
   `build/site-check/` and must equal what `site/` holds byte for byte: the font just built, so a stale one fails, its licence,
   `site/index.html` with its diagrams, the logo's SVG and the favicons; the JPEG preview is compared as a picture, shrunk 8 times,
   since its bytes and the edges of its letters differ between platforms, closely enough that another spacing or shape shows.
-  Then the page opens from disk at 360 px with no error, no request to another site, no file missing and no sideways scrolling, the font
-  loads, and the rows under Characters hold the spec's characters, no more and no fewer. So a change to the shapes fails `make check` until
+  Then the page opens from disk at 360 px, light and dark, is scrolled to its end and its slider moved: no error, no request or hint (`preconnect`)
+  to another site, no sideways scrolling, the fog changes, the font loads, the rows under Characters hold the spec's characters, no more and no
+  fewer, and its own files, its anchors and the `og:image` are there. So a change to the shapes fails `make check` until
   `make spec` and `make site` are run and their output committed. The page's words are not checked: after a change to the shapes or to
-  Take A read them against the font (the stroke, the x-height, the waist, which letters share a height).
+  Take A read them against the font (the stroke, the x-height, the waist, which letters share a height, which are open, how far `c` and `l` stand apart).
 - `make font`: `build/Sauuna-Regular.ttf` and `.woff2`, `tools/generator/build.py` (#4), from `font/sauuna.json` alone, as
   `design.md` §8 says; `make clean` removes `build/`. The version is `VERSION`'s, for the font, the bundle and the release;
   a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
@@ -184,8 +185,8 @@ distributions install them themselves), then:
   either: `site/fonts/Sauuna-Regular.woff2`, the font it has `make font` build, with `OFL.txt` beside it; the diagrams of the
   page's design section, drawn from `font/sauuna.json` into `site/index.html` between `<!-- drawn: <name> -->` and `<!-- /drawn -->` (edit the
   rest of the page by hand, never those); the logo, `logo/sauuna-logo.svg` with its colours following the page's scheme; the
-  favicons, by `logo/logo.html`; and the 1200×630 link preview, the logo and two lines set in the font. It writes only what
-  has changed, so commit all it writes. After a change to the shapes: `make spec`, `make logo` if `s a n` changed, `make site`.
+  favicons, by `logo/logo.html`; and the 1200×630 link preview, the logo and two lines set in the font. It writes only the files whose bytes
+  changed: commit them all, but the preview when a run on another platform changed nothing else. After a change to the shapes: `make spec`, `make logo` if `s a n` changed, `make site`.
 - **What the page says:** the font alone. No sauna app or other app, none of our tools, no lab, no Take A (the owner's wish), and no claim that
   Sauuna was tested. Its design and words are the owner's (2026-12-25).
 - The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`
