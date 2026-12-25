@@ -75,12 +75,13 @@ system libraries Chromium needs (with sudo); on other distributions, install the
 
 ```sh
 make setup   # once: npm ci, Playwright's headless Chromium and the Python packages
-make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
+make check   # the checks: that the glyph lab loads and draws every glyph of the release,
              # that its marks and shared heights sit where design.md says, to 1e-9,
              # that font/sauuna.json is what the lab exports now, and is complete,
              # that the font built from it is its ink, to 0.0007 of the cap height, as smooth, and is sound,
              # that logo/ is what the logo's code and settings draw now,
-             # and that the product page's pictures in site/ are what the lab and the logo draw now
+             # and that the product page's pictures in site/ are what the lab and the logo draw now;
+             # characters that differ are drawn in build/differences/
 make spec    # export the font's spec, font/sauuna.json, from the lab, after a change to the shapes
 make logo    # redraw the logo's files, after a deliberate change to the logo; then make site
 make site    # redraw the product page's pictures from the lab, after a change to the shapes
@@ -88,8 +89,6 @@ make site    # redraw the product page's pictures from the lab, after a change t
 
 Planned for 0.1.0, not there yet:
 
-- more checks in `make check`: the font against the lab's drawing
-  ([#5](https://github.com/wkusnierczyk/sauuna/issues/5));
 - `make bundle`: the release's zip ([#7](https://github.com/wkusnierczyk/sauuna/issues/7)).
 
 ## Repository layout
@@ -102,7 +101,7 @@ Planned for 0.1.0, not there yet:
 | [`tools/`](tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`); in [`generator/`](tools/generator/), the generator that builds the font from its spec, its check and its pinned packages |
 | [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab and the logo's code (`make site`) |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
-| `.github/workflows/` | CI: `make check` on every pull request; the product page's deployment |
+| `.github/workflows/` | CI: `make font check` on every pull request, with the fonts it builds as an artifact; the product page's deployment |
 | `Makefile`, `package.json` | the build: `make setup`, `make font`, `make check`, `make spec`, `make logo`, `make site`, `make clean` |
 | `VERSION` | the font's version, the one place it is written |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |

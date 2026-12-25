@@ -86,7 +86,9 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`; for the font P
 environment for each Python and set of pins, made again when it no longer runs or was left half installed (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: for now the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The lab check,
+- `make check`: the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The spec check and the
+  generator check together hold the font to the lab's drawing (#5), so there is no third comparison; each draws the characters that differ in
+  `build/differences/` (`spec/`: PNGs; `font/`: SVGs). The lab check,
   `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
   error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
   §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
@@ -128,7 +130,7 @@ distributions install them themselves), then:
   more at a point than `font/README.md` says. `--spec <file>` checks
   another copy, `--take <file>` exports another take. The generator check, `make check-font` (`tools/generator/check.py`): the
   font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0007 of the cap height, by the rule of
-  `font/README.md` and code apart from the generator's, along the edges and on rows a unit apart over each glyph, with the same number
+  `font/README.md` and code apart from the generator's, its reading of the spec included, along the edges and on rows a unit apart over each glyph, with the same number
   of parts and holes; no contour crosses another or itself, each is wound right and has points at
   its extremes; the outlines are as smooth as the ink (`tools/generator/smoothness.py`, which shares no code with the generator:
   their direction against that of the ink's edge, 1.8° off at most in a bend and 0.9° along a side, no kink above 2.5°, no
@@ -176,15 +178,13 @@ distributions install them themselves), then:
   public and before the owner's fast-forward of `main`, so that push deploys the page:
   `gh api -X POST repos/wkusnierczyk/sauuna/pages -f build_type=workflow`. Enabled after the
   fast-forward, follow it with `gh workflow run pages.yml` (#27).
-- CI (`.github/workflows/build.yml`) runs `make check` on every PR and every push to `dev-*`, on Linux,
-  with Playwright's Chromium cached. Actions are enabled, but while the repository is private GitHub
+- CI (`.github/workflows/build.yml`) runs `make -k font check` (every check, whichever fails) on every PR and every push to `dev-*`, on Linux,
+  with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`) and, on a failure, the pictures of what differs (`differences`) as artifacts. Actions are enabled, but while the repository is private GitHub
   refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
   check is that refusal, not a check result. The owner plans to make the repository public at the
-  0.1.0 release; until the refusal is resolved, every PR shows `make check` run locally.
+  0.1.0 release; until the refusal is resolved, every PR shows `make font check` run locally.
 
 Planned by the 0.1.0 issues:
 
-- `make check` grows: the font compared with the lab's drawing
-  (#5, which adds its steps to `build.yml`).
 - `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists; a tag `v<version>` attaches
   the bundle to its GitHub release (#7).

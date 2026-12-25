@@ -9,7 +9,8 @@
 //                                       (`window.sauunaGeometry`), in the take's settings; and the file alone, inked by
 //                                       tools/render-spec.mjs, which shares no code with the lab, is what the lab draws,
 //                                       character by character. So a fault in the export cannot vouch for itself.
-//                                       Nothing is written
+//                                       Nothing is written, but a picture of each character that differs, in
+//                                       build/differences/spec/
 //   --take FILE    another take (default design/takes/take-a.json)
 //   --spec FILE    another spec to write or check (default font/sauuna.json)
 //
@@ -24,7 +25,7 @@
 //
 // Exit status: 0 when the file is written (with --check, when it is right), 1 when it is not, 2 when the tool cannot run.
 
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -37,6 +38,8 @@ const LICENCE = 'Copyright 2026 Wacław Kuśnierczyk. Font Software under the SI
 // it is averaged down, so that what the canvas does at its edges (it lays one half-covered pixel over another where two
 // strokes meet, and samples a pixel in few rows) hardly counts.
 const SCALE = 100, FINER = 8;
+// Where the check puts a picture of every character whose two drawings differ.
+const DIFFERENCES = resolve(ROOT, 'build/differences/spec');
 // How far the ink's share of a pixel may be from the spec's. What is left between two right drawings is under 0.1, in Take
 // A and in 40 variants of it (weight, width, squareness, waist and more); an edge 0.002 of the cap height off adds 0.2.
 const INK_TOLERANCE = 0.15;
@@ -109,6 +112,8 @@ try {
 
 const problems = [];
 let text, stale = false, count = 0, worst = { off: 0 };
+const pictures = []; // [file, PNG]
+if (args.check) rmSync(DIFFERENCES, { recursive: true, force: true });
 try {
   const page = await (await browser.newContext({ colorScheme: 'light' })).newPage();
   await page.route(/^(?!file:)/, (route) => {
@@ -212,7 +217,7 @@ async function compare(page, spec) {
   const have = spec.glyphs.map((g) => g.char).join(''), want = lab.cells.map((c) => c.char).join('');
   if (have !== want) return bad(`it holds the characters "${have}", the glyph sheet "${want}"`);
 
-  spec.glyphs.forEach((g, n) => {
+  for (const [n, g] of spec.glyphs.entries()) {
     const cell = lab.cells[n], at = ([x, y, ...r]) => [x + lab.spacing, y, ...r];
     if (!near(g.advance, cell.advance)) bad(`"${g.char}" has the advance ${g.advance}, the lab's is ${cell.advance}`);
     for (const kind of ['open', 'closed']) {
@@ -231,12 +236,42 @@ async function compare(page, spec) {
     if (differ) {
       const x = (where % width + 0.5 - x0) / SCALE, y = (y0 - Math.floor(where / width) - 0.5) / SCALE;
       problems.push(`"${g.char}" from the spec alone is not what the lab draws: ${differ} pixels differ, most (${off.toFixed(2)} of a pixel) near [${x.toFixed(2)}, ${y.toFixed(2)}]`);
+      pictures.push([`${g.code}.png`, await picture(page, { width, height, lab: cover, spec: [...mine] })]);
     }
-  });
+  }
+}
+
+// Two drawings of a character, the pixels' cover each: the lab's, the spec's, and both laid over each other, side by side,
+// three times as large. Laid over: grey where they agree, red where only the lab has ink, blue where only the spec has.
+async function picture(page, drawings) {
+  const url = await page.evaluate(({ width, height, lab, spec }) => {
+    const small = document.createElement('canvas'), ctx = small.getContext('2d');
+    small.width = width * 3; small.height = height;
+    const image = ctx.createImageData(small.width, height), grey = (c) => 255 * (1 - c);
+    const put = (x, y, rgb) => image.data.set([...rgb, 255], 4 * (y * small.width + x));
+    for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i++) {
+      const a = Math.min(1, lab[i]), b = Math.min(1, spec[i]), both = Math.min(a, b) * 0.4;
+      put(x, y, Array(3).fill(grey(a)));
+      put(width + x, y, Array(3).fill(grey(b)));
+      put(2 * width + x, y, [grey(both + Math.max(0, b - a)), grey(both + Math.abs(a - b)), grey(both + Math.max(0, a - b))]);
+    }
+    ctx.putImageData(image, 0, 0);
+    const large = document.createElement('canvas'), to = large.getContext('2d');
+    large.width = small.width * 3; large.height = small.height * 3;
+    to.imageSmoothingEnabled = false;
+    to.drawImage(small, 0, 0, large.width, large.height);
+    return large.toDataURL('image/png');
+  }, drawings);
+  return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
 }
 
 if (problems.length) {
   for (const p of problems) console.error(`font-spec: FAIL ${p}`);
+  if (pictures.length) {
+    mkdirSync(DIFFERENCES, { recursive: true });
+    for (const [file, png] of pictures) writeFileSync(resolve(DIFFERENCES, file), png);
+    console.error(`font-spec: the characters that differ are drawn in ${name(DIFFERENCES)}/: the lab's, the spec's, and both (red: only the lab's ink; blue: only the spec's)`);
+  }
   if (stale) console.error('font-spec: if the shapes are meant to change, run `make spec` and commit what it writes');
   process.exit(1);
 }

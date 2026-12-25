@@ -3,8 +3,11 @@
     python tools/generator/check.py [--spec <file>]
 
 The outlines are read back from the TTF and compared with the spec by the ink rule itself, as font/README.md has it. The code that
-compares shares nothing with the generator's; the generator is only asked, at the end, to draw a few hard glyphs and to
-refuse what it must. The comparison with the glyph lab's drawing is not here.
+compares shares nothing with the generator's, the reading of the spec included; the generator is only asked, at the end, to draw
+a few hard glyphs and to refuse what it must. That the spec is what the glyph lab draws is `make check-spec`'s to say.
+
+A glyph that is not the ink of the spec, or not as smooth, is drawn into build/differences/font/, both laid over each other; a character the font
+lacks, beside an empty box.
 """
 
 import argparse
@@ -12,6 +15,7 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -30,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOLERANCE = 0.0007  # cap heights an outline may be off the ink of the spec, rounding to whole units included
 SEEN = 0.5  # units: a part or a hole counts if it has a point further than this from its edge
 CAP, EM = 1400, 2000
+DIFFERENCES = ROOT / "build" / "differences" / "font"
 LINE = 2400  # units from one baseline to the next
 
 problems = []
@@ -341,17 +346,53 @@ def check_outline(glyph, weight, contours):
     return problems, off
 
 
+def picture(glyph, weight, contours):
+    """The spec's ink in blue and the font's outline in red, both half transparent, so purple where they agree: an SVG, in font units.
+    Of a character the font does not map (contours None), the spec's ink beside an empty box."""
+    lacking, contours = contours is None, contours or []
+    def number(value):
+        return f"{value:.6g}"
+
+    def places(points):
+        return " ".join(f"{number(x * CAP)},{number(-y * CAP)}" for x, y in points)
+
+    ink = [f'<polyline points="{places(line)}"/>' for line in glyph["open"]]
+    ink += [f'<polygon points="{places(line)}"/>' for line in glyph["closed"]]
+    ink += [f'<circle cx="{number(x * CAP)}" cy="{number(-y * CAP)}" r="{number(r * CAP)}" fill="#00f" stroke="none"/>' for x, y, r in glyph["dots"]]
+    outline = " ".join("M" + "L".join(f"{number(x)},{number(-y)}" for x, y in flat(contour)) + "Z" for contour in contours)
+    segments = skeleton(glyph, weight)
+    xs = [0, glyph["advance"] * CAP] + [x for c in contours for x, _, _ in c] + [x + s * r for ax, _, bx, _, r in segments for x in (ax, bx) for s in (-1, 1)]
+    ys = [0, CAP] + [y for c in contours for _, y, _ in c] + [y + s * r for _, ay, _, by, r in segments for y in (ay, by) for s in (-1, 1)]
+    room = EM / 25
+    left, top, width, height = min(xs) - room, -max(ys) - room, max(xs) - min(xs) + 2 * room, max(ys) - min(ys) + 2 * room
+    said, box = "blue, the ink of the spec; red, the font; purple, both", ""
+    if lacking:
+        said, side = "blue, the ink of the spec; the empty box, the font, which lacks the character", max(xs) - min(xs)
+        box = f'\n<rect x="{number(left + width)}" y="{number(top + room)}" width="{number(side)}" height="{number(height - 2 * room)}" fill="none" stroke="#f00" stroke-width="{number(room / 10)}"/>'
+        width += side + room
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{number(left)} {number(top)} {number(width)} {number(height)}" height="900">
+<title>U+{ord(glyph["char"]):04X}: {said}</title>
+<rect x="{number(left)}" y="{number(top)}" width="100%" height="100%" fill="#fff"/>
+<g opacity="0.5" fill="none" stroke="#00f" stroke-width="{number(weight * CAP)}" stroke-linecap="round" stroke-linejoin="round">
+{chr(10).join(ink)}
+</g>
+<path opacity="0.5" fill="#f00" d="{outline}"/>{box}
+</svg>
+'''
+
+
 def check_shapes(font, spec, workers):
     weight, cmap, glyf = spec["pen"]["weight"], font.getBestCmap(), font["glyf"]
-    points, shortest, tops, bottoms, jobs, looks = {}, (1e9, ""), [], [], {}, {}
+    points, shortest, tops, bottoms, jobs, looks, drawn = {}, (1e9, ""), [], [], {}, {}, {}
     for glyph in spec["glyphs"]:
         char, name = glyph["char"], cmap.get(ord(glyph["char"]))
         if name is None:
             problems.append(f'"{char}" is not in the font')
+            drawn[char] = None
             continue
         advance = floor(glyph["advance"] * CAP + 0.5)
         expect(font["hmtx"][name][0] == advance, f'"{char}" advances by {font["hmtx"][name][0]}, not {advance}')
-        contours = contours_of(font, name)
+        contours = drawn[char] = contours_of(font, name)
         jobs[char] = workers.submit(check_outline, glyph, weight, contours)
         segments = skeleton(glyph, weight)
         if not segments or not contours:
@@ -370,6 +411,11 @@ def check_shapes(font, spec, workers):
     side, bend = [max(rough, key=lambda char: rough[char][k]) for k in (2, 1)]
     tell(f'the outlines run as the ink does, to {rough[side][2]:.1f} degrees along its sides ("{side}") and {rough[bend][1]:.1f} in its bends ("{bend}"), '
          "with no kink and no wave of their own, and are alike where it is")
+    for glyph in spec["glyphs"]:
+        contours = drawn[glyph["char"]]
+        if contours is None or found[glyph["char"]][0] or rough.get(glyph["char"], [()])[0]:
+            DIFFERENCES.mkdir(parents=True, exist_ok=True)
+            (DIFFERENCES / f'U+{ord(glyph["char"]):04X}.svg').write_text(picture(glyph, weight, contours), encoding="utf-8")
 
     # heights equal in the spec are equal in the font, and are the baseline, the x-height and the cap height where they are
     for what, ends in (("tops", tops), ("bottoms", bottoms)):
@@ -602,14 +648,17 @@ def main():
     parser = argparse.ArgumentParser(description="Checks the font the generator builds.")
     parser.add_argument("--spec", type=Path, default=ROOT / "font" / "sauuna.json")
     args = parser.parse_args()
-    spec = read_spec(args.spec.read_text(encoding="utf-8"))
+    # read here, not by the generator's reader, whose fault would otherwise hide itself; what is no spec, the builds below refuse
+    text = args.spec.read_text(encoding="utf-8")
     out = ROOT / "build" / "check-font"
+    shutil.rmtree(DIFFERENCES, ignore_errors=True)
 
     # built twice, apart, with Python's hashes in another order
     builds = [subprocess.Popen([sys.executable, str(Path(__file__).with_name("build.py")), "--spec", str(args.spec), "--out", str(out / n)],
                                env={**os.environ, "PYTHONHASHSEED": n}, stdout=subprocess.DEVNULL) for n in ("1", "2")]
     if any([b.wait() for b in builds]):
         sys.exit("check-font: FAIL the generator stopped")
+    spec = json.loads(text)
     files = [[out / n / f"Sauuna-Regular.{suffix}" for suffix in ("ttf", "woff2")] for n in ("1", "2")]
     same = all(a.read_bytes() == b.read_bytes() for a, b in zip(*files))
     expect(same, "building twice gives different bytes")
@@ -632,6 +681,8 @@ def main():
     if problems:
         for problem in problems:
             print(f"check-font: FAIL {problem}", file=sys.stderr)
+        if DIFFERENCES.exists():
+            print(f"check-font: the glyphs that differ are drawn in {DIFFERENCES.relative_to(ROOT)}/", file=sys.stderr)
         sys.exit(1)
     tell("OK")
 
