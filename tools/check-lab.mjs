@@ -42,9 +42,9 @@ if (!existsSync(labPath)) {
 }
 
 // The glyphs the sheet must hold, in this order: the 0.1.0 character set of design.md §12.1 (capitals,
-// lowercase, the umlauts, the figures, then the space and the marks the sauna app shows). A cell is named
+// lowercase, the umlauts, capital and lowercase, the figures, then the space and the marks the sauna app shows). A cell is named
 // by its canvas's label, the character itself, except the space's, "space".
-const REQUIRED = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzäöü0123456789', 'space',
+const REQUIRED = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöü0123456789', 'space',
   ...':·-+/%°.,;!?\'"()′×…–'];
 // A cell holds the three guide lines whatever happens, so "drawn" means ink-coloured pixels, and this
 // many of them: the smallest glyphs (the period and the middle dot, in a 172 px cell) have about 250,
@@ -320,7 +320,9 @@ try {
   //   springs higher, by rules of its own, below, #38);
   // - the dots: j's, and the umlauts', at the height of the i's dot: in Take A as it loads, two dots and no waves
   //   (design.md §5), and in every other setting with Waves set to None; the umlauts' two with clear space between their
-  //   ink, and centred on their letter as the i's is on its stem.
+  //   ink, and centred on their letter as the i's is on its stem. The capitals' (#11): their lowercase's dots, the same
+  //   size and distance apart, as high above the cap height as the i's is above the x-height, clear of the letter's ink,
+  //   and dots whatever Waves says.
   await (async () => {
     const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
     if (!(await page.evaluate(() => typeof window.sauunaGeometry?.metrics === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.metrics');
@@ -472,6 +474,8 @@ try {
           at('springs', `${ch} springs at one height on both sides`, l[l.length + k][1], l[k === -2 ? 0 : 1][1]);
         // the dot of j at the i's
         at('dots', "j's dot at the i's height", g('j').dots[0][1], g('i').dots[0][1]);
+        // Ä Ö Ü: two dots and no waves whatever Waves says (two, in every preset but Take A)
+        for (const ch of 'ÄÖÜ') at('dots', `${ch} carries two dots and no waves with Waves at ${document.querySelector('input[name="steam"]:checked')?.value}: 1 if so`, g(ch).dots.length === 2 && g(ch).waves.length === 0 ? 1 : 0, 1);
         return res;
       });
       // the umlauts' dots at the i's dot: Take A's as it loads, since the font carries them; elsewhere with Waves set to
@@ -479,17 +483,25 @@ try {
       try {
         if (name !== TAKE) await page.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
         out.push(...await page.evaluate(() => {
-          const G = window.sauunaGeometry, i = G.glyph('i').dots[0][1], res = [];
+          const G = window.sauunaGeometry, i = G.glyph('i').dots[0][1], over = i - G.metrics().xheight, res = [];
           // the middle of a glyph's dots, and of its letter (all its strokes), across
           const middle = (v) => (Math.min(...v) + Math.max(...v)) / 2;
           const centred = (ch) => { const { d, c, dots } = G.glyph(ch); return { got: middle(dots.map((p) => p[0])), want: middle([...d, ...c].flat().map((p) => p[0])) }; };
-          for (const ch of 'iäöü') res.push({ family: 'dots', rule: `${ch}'s dots centred on its letter`, ...centred(ch) });
-          for (const ch of 'äöü') {
+          for (const ch of 'iäöüÄÖÜ') res.push({ family: 'dots', rule: `${ch}'s dots centred on its letter`, ...centred(ch) });
+          for (const ch of 'äöüÄÖÜ') {
+            const capital = ch !== ch.toLowerCase(), low = G.glyph(ch.toLowerCase()).dots;
             const { dots, waves } = G.glyph(ch);
             const gap = dots.length === 2 ? Math.abs(dots[1][0] - dots[0][0]) - dots[0][2] - dots[1][2] : 0;
             res.push({ family: 'dots', rule: `${ch}'s dots have clear space between their ink (${gap}): 1 if so`, got: gap > 1e-9 ? 1 : 0, want: 1 });
             res.push({ family: 'dots', rule: `${ch} carries two dots`, got: dots.length, want: 2 }, { family: 'dots', rule: `${ch} carries no waves`, got: waves.length, want: 0 });
-            for (const d of dots) res.push({ family: 'dots', rule: `${ch}'s dot at the i's height`, got: d[1], want: i });
+            for (const d of dots) res.push({ family: 'dots', rule: capital ? `${ch}'s dot as high above the cap height as the i's above the x-height` : `${ch}'s dot at the i's height`, got: d[1], want: capital ? 1 + over : i });
+            if (!capital) continue;
+            const apart = (l) => l[1][0] - l[0][0], top = Math.max(...Object.values(G.strokeInk(ch)).flat().map((y) => y[1]));
+            res.push({ family: 'dots', rule: `${ch}'s dots as far apart as ${ch.toLowerCase()}'s`, got: apart(dots), want: apart(low) });
+            for (const k of [0, 1]) {
+              res.push({ family: 'dots', rule: `${ch}'s dot as large as ${ch.toLowerCase()}'s`, got: dots[k][2], want: low[k][2] });
+              res.push({ family: 'dots', rule: `${ch}'s dot (from ${dots[k][1] - dots[k][2]}) clear of its letter (to ${top}): 1 if so`, got: dots[k][1] - dots[k][2] > top + 1e-9 ? 1 : 0, want: 1 });
+            }
           }
           return res;
         }));

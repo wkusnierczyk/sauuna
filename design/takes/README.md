@@ -134,3 +134,7 @@ And from 2026-12-25 (#44), more space between the letters in Take A, the owner's
 0.08, was 0.05, so 0.16 of the cap height between two stems, not 0.10. Every advance is 0.06 wider and no letter
 changes. The logo keeps its spacing, now a setting of its own (`logoSpacing`, `../logo/README.md`). The product page's
 pictures are redrawn.
+
+And from 2026-12-25 (#11), every take also draws `Ä Ö Ü`: `A O U` with their lowercase's two dots, as high above the cap height
+as the `i`'s is above the x-height (`design.md` §5), and dots whatever `steam` says. No setting is new, and no other glyph
+changes.

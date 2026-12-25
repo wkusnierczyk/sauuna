@@ -48,7 +48,7 @@ The glyphs are needed in tiers. Each tier is usable on its own.
 | Tier | Glyphs | Used for | Effort |
 |---|---|---|---|
 | 1. Figures | `0`–`9` `:` `-` `%` `°` `/` `Z` `+` | timers, clock, heart rate, zone badge, temperatures | days to a first version, a week or so of refining |
-| 2. Capitals | `A C D E G H I L M N O P R S T U X Z` and the rest of `A`–`Z` | labels: SAUNA, COLD, REST, HIGH HEART RATE, NEXT | weeks |
+| 2. Capitals | `A C D E G H I L M N O P R S T U X Z` and the rest of `A`–`Z`, `Ä Ö Ü` | labels: SAUNA, COLD, REST, HIGH HEART RATE, NEXT | weeks |
 | 3. Lowercase | `a`–`z`, `ä ö ü`, punctuation | program names, step details, menus | weeks to months |
 
 Release 0.1.0 holds all three tiers (§12.1), so the sauna app needs no second face.
@@ -79,20 +79,20 @@ Roughly in order of effect on reading small, blurred text:
     - **`r` on its own** (owner, 2026-12-25, #38), out of the springs on purpose. Its arm was a piece of `n`'s arch and ran on into the next letter, past the advance in Take A, so `rn` read as `m` (5). The arm is now an arc of its own that turns down at its end, as the ends of `a c s` do. It turns within 0.22 of the x-height (between the strokes' centres), about as deep as the `s`'s upper bowl, so it springs higher than `n`'s arch, and the space under it stays open: that keeps `r` apart from `n`, and `rn` from `m`. Its top is on the x-height as every arch's is. Its ink stays inside `r`'s own width, and the arm's end a quarter of a weight clear of the stem: where a heavy or narrow setting would bring it closer (Softer and Heavy among the presets), `r` is just that much wider, but never wider than `n`. An `r` as wide as `n` may have its arm's end nearer to the stem than that, but clear of it by at least half of `n`'s counter, turned further down if need be (a low squareness with a wide aperture turns it down a little in a narrower `r` too); only where `n`'s own counter is closed (a weight of 0.46 of the width or more) does `r`'s close too. No preset is that heavy. Take A needs none of this: its arm's end is two weights clear.
     - **Inside the advance** (#38): no glyph's ink passes its advance, left or right, in Take A or any preset, so no letter runs into the next.
     - **Under the baseline:** the comma's ink ends at the parentheses' depth (−0.16 with round ends).
-    - **Dots** (owner, 2026-12-24): the umlauts' dots (§5) and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03.
+    - **Dots** (owner, 2026-12-24): the umlauts' dots (§5) and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03. Over a capital (`Ä Ö Ü`, #11) they sit as high above the cap height: 1 plus 1.6 weights plus 0.03, their ink's top at 1.252 in Take A, the highest ink of the face.
 
     Apart on purpose: the `9`'s bowl, the `6`'s turned, so it is large (5) and its bottom is not on the waist; the `4`'s bar, low under its open top (5); `A`'s crossbar, low, so the triangle above it stays a counter (3); `W`'s middle vertex, a point, not a bar. `t` has no rule: it need not reach the ascender. Flat terminals are not aligned: their stems end half a weight short of the lines, and nothing ships with them.
 
 ## 5. The umlauts
 
-`ä ö ü` carry two plain dots (owner, 2026-12-25, #34).
+`ä ö ü` and `Ä Ö Ü` carry two plain dots (owner, 2026-12-25, #34, #11).
 
 - **The dots** are round, as the `i`'s is, and sit at its height (§4.11), apart and centred over the letter, at every size.
 - **No heat waves in the font.** From 2026-12-19 the umlauts were to carry two short heat waves in place of the dots, small a diaeresis, large steam. The owner chose plain dots in the lab.
 - **The lab keeps the waves as an option** (Steam, §7), off in Take A, for trying and for settings saved with them: always two, ending at the ascenders' ink at most, and never reaching into the letter. Only at extreme settings, where not even the waves' pen fits between the letter and the ascenders (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), do they pass the ascenders, by the shortfall.
 - **`u` is always plain**, at every size.
 - **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps, which keep no OpenType features, cannot ask.
-- **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).
+- **The capitals** `Ä Ö Ü` are `A O U` with their lowercase's two dots: the same size and distance apart, centred on the letter, and as high above the cap height as the `i`'s dot is above the x-height (§4.11). They were first left out of 0.1.0, for want of room for heat waves above a capital; dots need less, and `LÖYLY` needs its `Ö`. They carry dots whatever Steam says: over a capital a wave would have no ascender to end at.
 - **The steam is the logo's:** three waves over the pair of u's, drawn as artwork (§6), not as text, with parameters of their own.
 
 ## 6. The logo
@@ -176,7 +176,6 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 | Question | Notes |
 |---|---|
 | Trademark | A search in IGE and EUIPO before registering or selling under the name. The OFL release itself sells nothing. |
-| Capital umlauts | `Ä Ö Ü` need room above the capitals for their dots; a design of their own, after 0.1.0. |
 | Characters beyond the app's | Latin accents, more punctuation, symbols: wanted, not scheduled. |
 | Weights | One Regular in 0.1.0; a Bold, or a weight per size, later. |
 | Text and display | Whether the face splits into a text style for the watch (even strokes) and a display style for the logo and large sizes (taper), drawn from the same skeletons. |
@@ -189,7 +188,7 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 The first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
-- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
+- **Characters:** `A`–`Z`; `a`–`z`; `Ä Ö Ü`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
 - **Punctuation off the baseline follows the waist and the bowls** (owner, 2026-12-19), so it sits in the same geometry as the figures it stands between (`12:45`, `2× 3:00`, `-5°`):
   - the dashes, `+`, `×` and `·` are centred on the 8's waist (§7, Waists);
   - the colon's dots sit at the centres of the 8's two bowls; the semicolon's upper dot sits like the colon's;
@@ -197,7 +196,7 @@ The first release, for the sauna app first and for anyone else under the OFL.
   
   Each of these marks gets a row in the lab's Waists, matching the waist by default. A mark can still be given its own height, which matters most for the hyphen inside lowercase words.
 - **Files:** `Sauuna-Regular.ttf` (for apps and the watch pipeline) and `Sauuna-Regular.woff2` (for the web).
-- **Not in it:** capital umlauts, a Bold, kerning, the `ss01` alternate and the `uu` ligature (§5).
+- **Not in it:** a Bold, kerning, the `ss01` alternate and the `uu` ligature (§5).
 
 ### 12.2 The bundle
 

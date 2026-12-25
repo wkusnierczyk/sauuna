@@ -101,7 +101,7 @@ const ROWS = {
     label: 'The figures and marks',
     rows: [['0123456789', 56], [': · - + / % ° . , ; ! ? \' " ( ) ′ × … –', 56]],
   },
-  umlauts: { label: 'The umlauts', rows: [['ä ö ü', 150], ['löyly', 72, 'word']] },
+  umlauts: { label: 'The umlauts', rows: [['Ä Ö Ü', 110], ['ä ö ü', 110], ['löyly', 72, 'word']] },
 };
 
 // The same colours as classes, for the SVGs whose colours follow the page's scheme: s/f for stroke and

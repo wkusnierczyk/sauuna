@@ -31,13 +31,13 @@ The character set
 
   A to Z
   a to z
-  ä ö ü
+  Ä Ö Ü ä ö ü
   0 to 9
   space : · - + / % °
   . , ; ! ? ' " ( ) ′ × … –
 
 The middle dot is U+00B7, the hyphen U+002D, the prime U+2032, the dash the en
-dash U+2013. Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
+dash U+2013. Not in it: a Bold, kerning.
 
 
 Installing it on a computer
