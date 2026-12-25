@@ -90,16 +90,5 @@
   "waist_quote": 1,
   "waistFrom_quote": "match",
   "waist_dquote": 1,
-  "waistFrom_dquote": "match",
-  "logoRise": 0.13,
-  "logoOverlap": 0.67,
-  "logoFlip": "off",
-  "logoSteam": "shared",
-  "logoSteamLevel": "aligned",
-  "logoCup": 0.9,
-  "logoBowl": "stem",
-  "logoHandle": "off",
-  "logoSteamWeight": 0.7,
-  "logoSteamGap": 0.06,
-  "logoSteamEnd": "taper"
+  "waistFrom_dquote": "match"
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Draws the product page's pictures from the glyph lab, so the page never holds hand-made glyph art:
 // opens design/mocks/glyphs.html from disk in headless Chromium, loads the Take A preset (the settings
-// the font is exported from), and has the lab's own drawing code write
+// the font is exported from), and has the lab's own drawing code, and the logo's (logo/logo.js, given the
+// lab's shapes and logo/take-a-logo.json), write
 //
 //   site/specimen/*.svg        the specimen: the capitals, the lowercase, the figures and marks, the
 //                              heat waves on ä ö ü, and a sample at watch sizes on black
 //   site/img/sauuna-logo.svg   the logo, as logo/sauuna-logo.svg, its colours following the page's scheme
-//   site/img/favicon-32.png    the logo's three waves in its heat on white (the lab's drawFavicon), at 32 and 180 px
+//   site/img/favicon-32.png    the logo's three waves in its heat on white (logo.js's favicon), at 32 and 180 px
 //   site/img/favicon-180.png
 //   site/img/og-preview.jpg    the link preview, 1200 x 630: the logo and a line set in Sauuna
 //
@@ -24,14 +25,13 @@
 // preview's bytes differ between platforms (Chromium's JPEG encoder on macOS and on Linux amd64), so the
 // check only decodes it, and a `make site` that rewrites it with the drawing unchanged is not committed.
 //
-// The specimen is drawn with the lab's drawText through a recording context (as the lab's logo export
-// records it), so each SVG holds the lab's strokes as paths. It is generated from the lab, so it is under
+// The specimen is drawn with the lab's drawText through a recording context (as the logo's export
+// records its own), so each SVG holds the lab's strokes as paths. It is generated from the lab, so it is under
 // the OFL (OFL.txt), as each specimen SVG says in a comment; the logo, the favicons and the preview show
 // the logo, all rights reserved (logo/README.md), as the logo SVG says.
 //
 // A character of a specimen row that the lab does not draw yet is left out of the row and reported; the
-// watch sample must be drawn whole. The site's logo must be the lab's export as logo/sauuna-logo.svg holds
-// it, byte for byte (only its colours become classes), so the logo cannot change on the page alone.
+// watch sample must be drawn whole. The site's logo must be the drawing logo/sauuna-logo.svg holds, byte for byte (only its colours become classes), so the logo cannot change on the page alone.
 //
 // Like tools/check-lab.mjs it needs no network: the lab's Google Fonts stylesheet is answered with an
 // empty one, any other request that is not a local file fails the run, and Chromium resolves no host
@@ -49,6 +49,8 @@ const SITE = resolve(ROOT, 'site');
 const PAGE = resolve(SITE, 'index.html');
 const DEFAULT_LAB = resolve(ROOT, 'design/mocks/glyphs.html');
 const CHECK_DIR = resolve(ROOT, 'build/site-check');
+const LOGO_CODE = resolve(ROOT, 'logo/logo.js');
+const LOGO_SETTINGS = resolve(ROOT, 'logo/take-a-logo.json');
 const LOGO_FILE = resolve(ROOT, 'logo/sauuna-logo.svg');
 const LOGO_DARK_FILE = resolve(ROOT, 'logo/sauuna-logo-on-dark.svg');
 
@@ -111,6 +113,7 @@ const SCHEME_STYLE = `<style>.si{stroke:${SCHEME.light.ink}}.fi{fill:${SCHEME.li
 const REPO = 'https://github.com/wkusnierczyk/sauuna/blob/main';
 const LICENCE_OFL = `Drawn by the Sauuna glyph lab (${REPO}/design/mocks/glyphs.html) in Take A, by tools/specimen.mjs. ` +
   `Copyright 2026 Wacław Kuśnierczyk. SIL Open Font License 1.1, Reserved Font Name "Sauuna": ${REPO}/OFL.txt`;
+// (Its words are in site/img/sauuna-logo.svg as committed; the lab gives the logo its letters and pen, logo/ draws it.)
 const LICENCE_LOGO = `The Sauuna logo, drawn by the glyph lab in Take A (${REPO}/logo/sauuna-logo.svg). ` +
   `Copyright 2026 Wacław Kuśnierczyk. All rights reserved, under neither the OFL nor the MIT licence: ${REPO}/logo/README.md`;
 
@@ -188,7 +191,11 @@ try {
     if (Math.abs(v - saved[k]) > step / 2 + 1e-9) problems.push(`the controls do not show ${TAKE}: ${k} is ${v}, ${TAKE} has ${saved[k]}`);
   }
 
-  out = await page.evaluate(({ ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES }) => {
+  // The logo's drawing code, beside the lab's.
+  await page.addScriptTag({ path: LOGO_CODE });
+  const logoSettings = JSON.parse(readFileSync(LOGO_SETTINGS, 'utf8'));
+
+  out = await page.evaluate(({ logoSettings, TAKE, ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES }) => {
     const spell = (chars) => chars.some((c) => MARK_NAMES[c]) ? chars.map((c) => MARK_NAMES[c] ?? c).join(', ') : chars.join(' ');
     const missing = {};
     const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -199,8 +206,8 @@ try {
     // A glyph the lab does not draw comes back from its layout() as the space, which has no ink.
     const has = (ch) => { const [g] = layout(ch); return g.d.length + g.c.length + g.dots.length + g.waves.length > 0; };
 
-    // A recording context for the few canvas calls the lab's drawText makes (as the lab's own SvgCtx,
-    // which its logo export uses, records them; that class is inside the lab's block, out of reach):
+    // A recording context for the few canvas calls the lab's drawText makes (as SvgCtx in
+    // logo/logo.js records the logo's; that class is inside its function, out of reach):
     // points transformed, so the SVG has no transforms; one decimal of a CSS px, repeated points dropped,
     // the round caps and joins of the pen on the group, and the scheme's colours as classes.
     class Spec {
@@ -291,19 +298,21 @@ try {
         lines.map(([t]) => t).join(', then '), { margin: 0, scheme: false });
     }
 
-    // The logo: the lab's export as logo/ holds it, with its two colours turned into the scheme's classes.
-    const logo = window.sauunaLogo.svg(SCHEME.light.ink, SCHEME.light.heat);
-    const logoDark = window.sauunaLogo.svg(SCHEME.dark.ink, SCHEME.dark.heat);
+    // The logo, in Take A: the drawing logo/ holds, its two colours later turned into the scheme's classes.
+    const S = window.sauunaLab.settings().presets[TAKE];
+    const theLogo = SauunaLogo(S, logoSettings, window.sauunaLab.shapes(S, SauunaLogo.parts(S, logoSettings)));
+    const logo = theLogo.svg(SCHEME.light.ink, SCHEME.light.heat);
+    const logoDark = theLogo.svg(SCHEME.dark.ink, SCHEME.dark.heat);
 
-    // The favicons: the logo's three waves alone, in its heat on white (the lab's drawFavicon), at 32 and 180 px.
-    const png = (n) => { const cv = cellCanvas(n, n); drawFavicon(cv, 'heat', 'waves'); return cv.toDataURL('image/png'); };
+    // The favicons: the logo's three waves alone, in its heat on white, at 32 and 180 px.
+    const png = (n) => { const cv = cellCanvas(n, n); theLogo.favicon(cv, 'heat', 'waves'); return cv.toDataURL('image/png'); };
 
     // The link preview: the page's light ground, the logo, and a line set in Sauuna under it.
     const og = (() => {
       const W = 1200, H = 630, cv = cellCanvas(W, H), ctx = cv.getContext('2d');
       ctx.fillStyle = '#f5f3f0'; ctx.fillRect(0, 0, W, H);
       const lg = cellCanvas(W, 400);
-      drawLogo(lg.getContext('2d'), W, 400, SCHEME.light.ink, SCHEME.light.heat);
+      theLogo.draw(lg.getContext('2d'), W, 400, SCHEME.light.ink, SCHEME.light.heat);
       ctx.drawImage(lg, 0, 40);
       const line = 'A typeface for reading a watch in the sauna', second = 'löyly · 86° · 12:47', cap = fitCap(line, 1000, 40);
       // Like the watch sample, the preview must be drawn whole.
@@ -315,7 +324,7 @@ try {
     })();
 
     return { files, logo, logoDark, png32: png(32), png180: png(180), og, missing, LICENCE_LOGO };
-  }, { ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES });
+  }, { logoSettings, TAKE, ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES });
   // The check also needs each committed raster to decode at its size; Chromium decodes them.
   if (check) {
     const committed = Object.fromEntries(RASTERS.filter(([f]) => existsSync(resolve(SITE, f)))
@@ -344,10 +353,10 @@ if (out) {
   if (out.missing.preview) problems.push(`the link preview needs glyphs the lab lacks: ${out.missing.preview.join(' ')}`);
   const onDisk = existsSync(LOGO_FILE) ? readFileSync(LOGO_FILE, 'utf8') : null;
   if (out.logo !== onDisk) {
-    problems.push('the lab\'s logo export differs from logo/sauuna-logo.svg: redraw logo/ first if the logo is meant to change');
+    problems.push('the logo drawn from logo/logo.js differs from logo/sauuna-logo.svg: run `make logo` first if the logo is meant to change');
   }
   if (existsSync(LOGO_DARK_FILE) && out.logoDark !== readFileSync(LOGO_DARK_FILE, 'utf8')) {
-    problems.push('the lab\'s logo export in the dark colours differs from logo/sauuna-logo-on-dark.svg');
+    problems.push('the logo drawn in the dark colours differs from logo/sauuna-logo-on-dark.svg');
   }
 }
 

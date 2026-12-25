@@ -1,0 +1,18 @@
+{
+  "copyright": "Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT.",
+  "logoRise": 0.13,
+  "logoOverlap": 0.67,
+  "logoFlip": "off",
+  "logoSteam": "shared",
+  "logoSteamLevel": "aligned",
+  "logoCup": 0.9,
+  "logoBowl": "stem",
+  "logoHandle": "off",
+  "logoSteamWeight": 0.7,
+  "logoSteamGap": 0.06,
+  "logoSteamEnd": "taper",
+  "logoWaves": 2,
+  "logoSteamHeight": 0.4025,
+  "logoSteamAmp": 0.0962,
+  "logoSteamCycles": 1.05
+}

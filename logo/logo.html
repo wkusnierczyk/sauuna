@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!-- The Sauuna logo's page. Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT.
+     Open it from disk by double-click, in a clone of the repository: it needs logo.js beside it and the glyph lab
+     (../design/mocks/glyphs.html), which it loads in a hidden frame and asks for the letters' shapes and the pen by
+     message (a page opened from disk may do neither imports nor reach into another page). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sauuna logo</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f0,#13110f);--panel:light-dark(#ffffff,#1d1a17);--ink:light-dark(#1e1a16,#efe9e2);--muted:light-dark(#6b6259,#a79d92);--line:light-dark(#e2dcd4,#35302a);--heat:light-dark(#d2541a,#f2803f);--cold:light-dark(#1f7fc4,#5cb6f2)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 10px;max-width:68ch}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:40px;align-items:start;padding:24px 16px 48px}
+.view{position:sticky;top:24px;display:grid;gap:12px;max-height:calc(100vh - 48px);overflow-y:auto}
+.view canvas{display:block}
+#light,#dark{width:100%;height:auto;border-radius:14px}
+#light{background:var(--panel);border:1px solid var(--line)}
+#dark,#watch{background:#000}
+#watch{max-width:100%;border-radius:14px}
+.side{display:grid;gap:36px}
+.controls{display:grid;gap:22px}
+.bar,.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button,.seg label{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.bar button:hover,.look:hover{border-color:var(--heat)}
+button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.group h3{margin:0;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 22px}
+.ctl{display:grid;gap:4px;align-content:start}
+.ctl .top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--muted)}
+.ctl input[type=range]{width:100%;accent-color:var(--heat);min-height:28px}
+.seg{gap:6px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:disabled+label{opacity:.4;cursor:default}
+.hint{font-size:14px;color:var(--muted)}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px}
+.favrow{display:flex;gap:10px;align-items:end}
+.favrow canvas{image-rendering:pixelated;border:1px solid var(--line)}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.look{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.look canvas{width:100%;height:auto;display:block}
+#problem{border:2px solid var(--heat);border-radius:14px;padding:12px 16px;max-width:none}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.view{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<main>
+  <aside class="view">
+    <canvas id="light" width="880" height="300" aria-label="The logo in the current settings, on the page"></canvas>
+    <canvas id="dark" width="880" height="300" aria-label="The logo in the current settings, on black as on the watch"></canvas>
+    <canvas id="watch" width="416" height="150" aria-label="The logo in the current settings, at the sizes of a 416 px watch"></canvas>
+    <span class="hint">At a 416 px watch's own pixels: as on the lab's first large page, and on its step page</span>
+    <div class="favs" id="favs"></div>
+    <span class="hint">The product page's favicon at 32 and 16 px, shown twice the size: the logo's waves alone (three in Take A) in its heat on white (first), and the other shapes and colourings for comparison</span>
+    <div class="bar"><button type="button" id="dlSvg">Download SVG</button><button type="button" id="dlPng">Download PNG</button><span class="hint">The logo in the current settings, ink and heat colours, transparent background</span></div>
+  </aside>
+  <div class="side">
+    <p id="problem" role="alert" hidden></p>
+    <section>
+      <h1>The Sauuna logo</h1>
+      <p class="hint">The word sauuna, its s, a and n as the glyph lab draws them, its two u's and their steam shaped here. The settings start from the logo's own, <code>take-a-logo.json</code>, and this browser keeps what you change. To make a setting the logo: Copy settings, paste them over that file, then run <code>make logo</code> and <code>make site</code>.</p>
+      <div class="bar"><button type="button" id="copy">Copy settings</button><button type="button" id="reset">Back to the logo</button><span id="copied" class="hint" role="status"></span></div>
+    </section>
+    <section>
+      <h2>Controls</h2>
+      <div class="controls">
+        <div class="group"><h3>Letters</h3><div class="ctl"><span class="hint" id="lb_base">The lab's settings the letters and the pen are drawn in. The logo is drawn in Take A; to try another weight or width, set it in the glyph lab and pick the lab's own here (it is read again when you come back to this page)</span><div class="seg" id="base" role="radiogroup" aria-labelledby="lb_base"></div></div></div>
+        <div class="group"><h3>Logo</h3><div class="grid" id="logo"></div></div>
+      </div>
+    </section>
+    <section>
+      <h2>Looks</h2>
+      <p>The current settings with a few logo parameters changed. Click a card to load its settings into the controls.</p>
+      <div class="looks" id="looks"></div>
+    </section>
+  </div>
+</main>
+
+<!-- take-a-logo.json as it is, since a page opened from disk cannot fetch it: tools/logo.mjs (`make logo`) copies it
+     here, and `make check` fails when the two differ -->
+<script type="application/json" id="take">
+{
+  "copyright": "Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT.",
+  "logoRise": 0.13,
+  "logoOverlap": 0.67,
+  "logoFlip": "off",
+  "logoSteam": "shared",
+  "logoSteamLevel": "aligned",
+  "logoCup": 0.9,
+  "logoBowl": "stem",
+  "logoHandle": "off",
+  "logoSteamWeight": 0.7,
+  "logoSteamGap": 0.06,
+  "logoSteamEnd": "taper",
+  "logoWaves": 2,
+  "logoSteamHeight": 0.4025,
+  "logoSteamAmp": 0.0962,
+  "logoSteamCycles": 1.05
+}
+</script>
+<script src="logo.js"></script>
+<script>
+'use strict';
+const CONTROLS=[
+  ['logoRise','Rise and drop',0,0.3,0.005,'First u up, second u down, share of x-height'],
+  ['logoOverlap','Overlap',0,1,0.01,'Slide the second u into the first; past about 0.55 it starts inside it'],
+  ['logoFlip','Second u',[['off','As is'],['on','Flipped']]],
+  ['logoSteam','Steam',[['own','One per u'],['shared','Shared']]],
+  ['logoSteamLevel','Steam level',[['attached','With its u'],['aligned','Aligned']]],
+  ['logoCup','u width',0.8,1.6,0.01,'Logo u against the text u'],
+  ['logoBowl','u shape',[['stem','Stem'],['cup','Cup']]],
+  ['logoHandle','Handle',[['off','Off'],['on','On']]],
+  ['logoSteamWeight','Steam weight',0.25,1,0.01,'Share of the stroke weight'],
+  ['logoSteamGap','Steam gap',-0.2,0.3,0.005,'Space between the rim and the steam; below 0 the waves come closer, down to touching the u\'s, never into them (where they already touch at 0, no closer)'],
+  ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]],
+  ['logoWaves','Steam waves',[[0,'None'],[1,'One per u'],[2,'Two per u']]],
+  ['logoSteamHeight','Steam height',0.1,0.6,0.005,'Length of the logo\'s waves, share of cap height'],
+  ['logoSteamAmp','Steam amplitude',0.01,0.15,0.002,'Sideways swing of the logo\'s waves'],
+  ['logoSteamCycles','Steam cycles',0.5,2.5,0.05,'Wiggles from bottom to top in the logo\'s waves']];
+/* the current settings with a few changed; a click loads them */
+const LOOKS=[
+  ['Plain',{logoRise:0,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
+  ['Offset',{logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
+  ['Overlapped',{logoRise:0,logoOverlap:0.4,logoFlip:'off',logoSteam:'shared'}],
+  ['Nested',{logoRise:0.16,logoOverlap:0.62,logoFlip:'off',logoSteam:'own'}],
+  ['Mirrored',{logoRise:0,logoOverlap:0.2,logoFlip:'on',logoSteam:'shared'}],
+  ['Mugs',{logoRise:0,logoOverlap:0,logoFlip:'off',logoCup:1.3,logoBowl:'cup',logoHandle:'on',logoSteamWeight:0.45,logoSteamGap:0.16,logoSteamEnd:'taper'}],
+  ['Chimneys',{logoCup:0.9,logoBowl:'stem',logoHandle:'off',logoSteamWeight:1,logoSteamGap:0.03,logoSteamEnd:'even'}]];
+const FAVS=[['waves','heat','Waves, orange on white: the page\'s'],['waves','orange','Waves, orange on black'],['waves','ink','Waves, black on white'],
+  ['uu','heat','Two u\'s, orange on white'],['uu','orange','Two u\'s, orange on black'],['uu','ink','Two u\'s, black on white']];
+/* take-a-logo.json: its copyright line goes with a copy of the settings */
+const {copyright,...TAKE}=JSON.parse(document.getElementById('take').textContent),TAKE_BASE='Take A',SAVED='saved',KEY='sauuna-logo-v1';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+/* only the logo's own settings, whatever else an object carries */
+const own=o=>Object.fromEntries(Object.entries(o??{}).filter(([k])=>k in TAKE));
+let L={...TAKE},base=TAKE_BASE;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){L={...TAKE,...own(s.logo)};if(typeof s.base==='string')base=s.base;}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({base,logo:L}));}catch(e){}};
+
+/* ---------- the glyph lab, in a hidden frame, asked by message ---------- */
+const lab=(()=>{const frame=document.createElement('iframe'),waiting=new Map();let n=0,listening;
+  const ready=new Promise((res,rej)=>{listening=res;setTimeout(()=>rej(new Error('no answer')),20000);});
+  addEventListener('message',e=>{const m=e.data;if(e.source!==frame.contentWindow||!m)return;
+    if(m.sauunaLab==='ready')listening();
+    else if(m.sauunaLab==='reply'){const w=waiting.get(m.id);waiting.delete(m.id);if(w)m.error?w.rej(new Error(m.error)):w.res(m.value);}});
+  frame.hidden=true;frame.title='The glyph lab';frame.src='../design/mocks/glyphs.html';document.body.append(frame);
+  const ask=async(what,...args)=>{await ready;return new Promise((res,rej)=>{const id=++n;waiting.set(id,{res,rej});frame.contentWindow.postMessage({sauunaLab:what,id,args},'*');});};
+  return {settings:()=>ask('settings'),shapes:(S,list)=>ask('shapes',S,list)};})();
+const failed=e=>{$('problem').textContent=`The glyph lab did not answer (${e.message}). The logo takes its letters from it: open this page inside the repository, with design/mocks/glyphs.html in its place.`;$('problem').hidden=false;};
+
+/* the lab's settings for the letters, by the name picked */
+let labSettings=null;
+async function readLab(){labSettings=await lab.settings();
+  const {presets,saved}=labSettings,box=$('base');
+  if(!box.childElementCount)box.innerHTML=[...Object.keys(presets).map(k=>[k,k]),[SAVED,'The lab\'s, as last left']].map(([v,l],i)=>
+    `<input type="radio" name="base" id="base_${i}" value="${esc(v)}"><label for="base_${i}">${esc(l)}</label>`).join('');
+  if(!(base===SAVED?saved:presets[base]))base=TAKE_BASE;
+  for(const r of document.getElementsByName('base')){r.checked=r.value===base;if(r.value===SAVED)r.disabled=!saved;}}
+const letters=()=>base===SAVED?labSettings.saved:labSettings.presets[base];
+/* the logo in the lab's settings S with the logo settings o */
+const logoIn=async(S,o)=>SauunaLogo(S,o,await lab.shapes(S,SauunaLogo.parts(S,o)));
+
+/* ---------- drawing ---------- */
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
+let turn=0;
+async function redraw(){const t=++turn,S=letters();
+  const [logo,...looks]=await Promise.all([L,...LOOKS.map(([,o])=>({...L,...o}))].map(o=>logoIn(S,o)));
+  if(t!==turn)return;   /* the settings moved on meanwhile: that redraw draws */
+  const ink=tok('--ink'),heat=tok('--heat'),on=(cv,...a)=>logo.draw(cv.getContext('2d'),cv.width,cv.height,...a);
+  on($('light'),ink,heat);on($('dark'),'#FF8A3D','#FFB07A');
+  /* the lab's dials at 416 px: page 1's wordmark (cap 26, at most 170 wide), the step page's (40, 260) */
+  {const c=$('watch').getContext('2d');c.clearRect(0,0,416,150);logo.wordmark(c,208,50,26,170,'#FF8A3D','#FFB07A');logo.wordmark(c,208,130,40,260,'#FF8A3D','#FFB07A');}
+  for(const [sh,sc] of FAVS)for(const n of [32,16])logo.favicon($(`fav_${sh}_${sc}_${n}`),sc,sh);
+  looks.forEach((g,k)=>{const cv=$('look_'+k);g.draw(cv.getContext('2d'),cv.width,cv.height,ink,heat);});
+  document.documentElement.dataset.drawn=t;}
+let raf=0;
+const schedule=()=>{if(!raf&&labSettings)raf=requestAnimationFrame(()=>{raf=0;redraw().catch(failed);});};
+
+/* ---------- controls ---------- */
+const fmt=(v,step)=>(+v).toFixed(step<0.01?3:2);
+$('logo').innerHTML=CONTROLS.map(([id,label,min,max,step,hint])=>Array.isArray(min)
+  ?`<div class="ctl"><div class="top"><span id="lb_${id}">${esc(label)}</span></div><div class="seg" role="radiogroup" aria-labelledby="lb_${id}">${min.map(([v,l])=>`<input type="radio" name="${id}" id="${id}_${v}" value="${v}"><label for="${id}_${v}">${esc(l)}</label>`).join('')}</div></div>`
+  :`<div class="ctl"><div class="top"><label for="${id}">${esc(label)}</label><output id="o_${id}" for="${id}"></output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" aria-describedby="h_${id}"><span class="hint" id="h_${id}">${esc(hint)}</span></div>`).join('');
+$('looks').innerHTML=LOOKS.map(([l],k)=>`<button type="button" class="look" data-look="${k}" aria-label="Load the ${esc(l)} settings"><canvas id="look_${k}" width="640" height="220"></canvas><span class="hint">${esc(l)}</span></button>`).join('');
+$('favs').innerHTML=FAVS.map(([sh,sc,l])=>`<span class="favrow">${[32,16].map(n=>`<canvas id="fav_${sh}_${sc}_${n}" width="${n}" height="${n}" style="width:${2*n}px" aria-label="Favicon, ${esc(l)}, ${n} px"></canvas>`).join('')}<span class="hint">${esc(l)}</span></span>`).join('');
+function sync(){for(const [id,,min,,step] of CONTROLS)if(Array.isArray(min)){const r=$(`${id}_${L[id]}`);if(r)r.checked=true;}else{$(id).value=L[id];$('o_'+id).textContent=fmt(L[id],step);}}
+const load=o=>{L={...L,...own(o)};sync();save();schedule();};
+$('logo').addEventListener('input',e=>{const t=e.target;load(t.type==='range'?{[t.id]:+t.value}:{[t.name]:/^\d+$/.test(t.value)?+t.value:t.value});});
+$('base').addEventListener('change',e=>{base=e.target.value;save();schedule();});
+$('looks').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(b)load(LOOKS[+b.dataset.look][1]);});
+$('reset').addEventListener('click',()=>{base=TAKE_BASE;for(const r of document.getElementsByName('base'))r.checked=r.value===base;load(TAKE);});
+$('copy').addEventListener('click',()=>{const text=JSON.stringify({copyright,...L},null,2)+'\n',st=$('copied');
+  navigator.clipboard.writeText(text).then(()=>{st.textContent='Copied.';},()=>{st.textContent='Copy refused here: '+text.replace(/\s+/g,' ');});});
+const current=()=>logoIn(letters(),L);
+function offer(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('dlSvg').addEventListener('click',async()=>offer('sauuna-logo.svg',new Blob([(await current()).svg()],{type:'image/svg+xml'})));
+$('dlPng').addEventListener('click',async()=>{const u=await (await current()).png(),b=atob(u.slice(u.indexOf(',')+1));
+  offer('sauuna-logo.png',new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type:'image/png'}));});
+sync();
+/* the lab's own settings may have moved while this page was away */
+addEventListener('focus',()=>{if(labSettings)readLab().then(()=>{if(base===SAVED)schedule();},failed);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',schedule);
+/* for tools/logo.mjs: the logo in the page's settings, once the lab has answered; load puts settings into the controls */
+const opened=readLab();opened.then(schedule,failed);
+window.sauunaLogo={load,current:()=>opened.then(current)};
+</script>
+</body>
+</html>

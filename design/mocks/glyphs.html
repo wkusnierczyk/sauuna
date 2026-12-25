@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Sauuna glyph lab. Copyright 2026 Wacław Kuśnierczyk (https://github.com/wkusnierczyk/sauuna). Font Software under the SIL Open Font License 1.1, with Reserved Font Name "Sauuna" (OFL.txt), except the logo's drawing code and settings: all rights reserved (they move to logo/ in #21). -->
+<!-- Sauuna glyph lab. Copyright 2026 Wacław Kuśnierczyk (https://github.com/wkusnierczyk/sauuna). Font Software under the SIL Open Font License 1.1, with Reserved Font Name "Sauuna" (OFL.txt), except the logo's artwork, the block with the id "wordmark" that this page shows: all rights reserved, under neither the OFL nor the MIT licence (logo/README.md). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -40,34 +40,21 @@ figcaption{font-size:14px;color:var(--muted);text-align:center}
 </style>
 <main>
   <aside class="faces">
-    <div class="seg lview" id="lviewSeg" role="radiogroup" aria-label="Left panel shows"><input type="radio" name="lview" id="lv_watch" value="watch" checked><label for="lv_watch">Watch</label><input type="radio" name="lview" id="lv_set" value="set"><label for="lv_set">Glyph sheet</label><input type="radio" name="lview" id="lv_logo" value="logo"><label for="lv_logo">Logo</label></div>
+    <div class="seg lview" id="lviewSeg" role="radiogroup" aria-label="Left panel shows"><input type="radio" name="lview" id="lv_watch" value="watch" checked><label for="lv_watch">Watch</label><input type="radio" name="lview" id="lv_set" value="set"><label for="lv_set">Glyph sheet</label></div>
     <div id="watchView">
     <figure><div class="dial"><canvas id="dialA" width="416" height="416" aria-label="Running screen on a 416 px AMOLED watch"></canvas><div class="haze" id="hazeA"></div></div><figcaption>AMOLED, 416 px (epix Pro 47 mm)</figcaption></figure>
     <figure><div class="dial"><canvas id="dialM" width="280" height="280" aria-label="Running screen on a 280 px MIP watch" style="image-rendering:pixelated"></canvas><div class="haze" id="hazeM"></div></div><figcaption>MIP, 280 px, 64 colours (fēnix 7X)</figcaption></figure>
     </div>
     <div id="sheetSlot" class="sheetslot" hidden></div>
-    <div id="logoView" class="logoview" hidden>
-      <canvas id="pLogoLight" width="880" height="300" aria-label="The wordmark in the current settings, on the page"></canvas>
-      <canvas id="pLogoDark" width="880" height="300" aria-label="The wordmark in the current settings, on black as on the watch"></canvas>
-      <div class="favs"><span class="favrow"><canvas id="fav_waves_heat_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, orange on white, 32 px"></canvas><canvas id="fav_waves_heat_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, orange on white, 16 px"></canvas><span class="hint">Waves, orange on white: the page's</span></span><span class="favrow"><canvas id="fav_waves_orange_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, orange on black, 32 px"></canvas><canvas id="fav_waves_orange_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, orange on black, 16 px"></canvas><span class="hint">Waves, orange on black</span></span><span class="favrow"><canvas id="fav_waves_ink_32" width="32" height="32" style="width:64px" aria-label="Favicon, waves, black on white, 32 px"></canvas><canvas id="fav_waves_ink_16" width="16" height="16" style="width:32px" aria-label="Favicon, waves, black on white, 16 px"></canvas><span class="hint">Waves, black on white</span></span><span class="favrow"><canvas id="fav_uu_heat_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, orange on white, 32 px"></canvas><canvas id="fav_uu_heat_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, orange on white, 16 px"></canvas><span class="hint">Two u's, orange on white</span></span><span class="favrow"><canvas id="fav_uu_orange_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, orange on black, 32 px"></canvas><canvas id="fav_uu_orange_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, orange on black, 16 px"></canvas><span class="hint">Two u's, orange on black</span></span><span class="favrow"><canvas id="fav_uu_ink_32" width="32" height="32" style="width:64px" aria-label="Favicon, two u's, black on white, 32 px"></canvas><canvas id="fav_uu_ink_16" width="16" height="16" style="width:32px" aria-label="Favicon, two u's, black on white, 16 px"></canvas><span class="hint">Two u's, black on white</span></span><span class="hint">The product page's favicon at 32 and 16 px, shown twice the size: the logo's waves alone (three in Take A) in its heat on white (first), and the other shapes and colourings for comparison</span></div>
-      <div class="bar"><button type="button" id="dlSvg">Download SVG</button><button type="button" id="dlPng">Download PNG</button><span class="hint">The wordmark in the current settings, ink and heat colours, transparent background</span></div>
-    </div>
   </aside>
   <div class="side">
 
 <style>
 .hero{display:grid;gap:12px}
-.logoview{display:grid;gap:12px;width:min(440px,100%)}
-.logoview canvas{width:100%;height:auto;display:block;border-radius:14px}
-#pLogoLight{background:var(--panel);border:1px solid var(--line)}
-#pLogoDark{background:#000}
-.favs{display:grid;gap:8px}
-.favrow{display:flex;gap:10px;align-items:end}
-.favrow canvas{image-rendering:pixelated;border:1px solid var(--line)}
 .hero canvas{width:100%;max-width:640px;height:auto;display:block}
 </style>
 <section class="hero">
-  <canvas id="heroLogo" width="1280" height="420" aria-label="The word sauuna drawn in the current settings"></canvas>
+  <canvas id="heroLogo" width="1280" height="420" aria-label="The Sauuna logo"></canvas>
   <h1>Sauuna glyph lab</h1>
   <p class="lede">Every glyph is a skeleton of lines and superelliptic arcs, drawn with one round or flat pen. The controls change all glyphs at once; the watches on the left, the glyph sheet and the fog tests below redraw as you move them. Start from the proposal, then push each control to its ends to see what it does.</p>
 </section>
@@ -146,20 +133,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
   <div class="px"><canvas id="pix"></canvas></div>
 </section>
 
-<style>
-.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.logo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.logo:hover{border-color:var(--heat)}
-.logo:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
-.logo canvas{width:100%;height:auto;display:block}
-</style>
 <style>.ctl.follow input[type=range],.ctl.follow output,.ctl.retired input[type=range],.ctl.retired output{opacity:.4}</style>
-<section>
-  <h2>Logo</h2>
-  <p>The current settings with a few logo parameters changed. Click a card to load its logo settings into the controls. The current settings head this page and the dials.</p>
-  <div class="logos" id="logos"></div>
-</section>
-
 <style>
 .notes ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:70ch}
 </style>
@@ -180,15 +154,106 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
   </div>
 </main>
 
+<!-- The Sauuna logo, a copy of logo/sauuna-logo.svg written by tools/logo.mjs (`make logo`), for this page to show.
+     Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT. -->
+<script type="image/svg+xml" id="wordmark" data-x="640" data-y="358.4813" data-cap="209.1286" data-width="738.0136" data-heat="#d2541a">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="274.1 41.0 732.4 347.2" width="732" height="347" role="img" aria-label="sauuna">
+<title>sauuna</title>
+<path d="M376.56 211.91L376.32 210.85L376.03 209.89L375.71 209.03L375.34 208.24L374.92 207.53L374.46 206.87L373.95 206.26L373.39 205.71L372.78 205.20L372.11 204.73L371.38 204.30L370.59 203.90L369.73 203.55L368.80 203.22L367.78 202.93L366.66 202.67L365.44 202.44L364.08 202.24L362.55 202.07L360.82 201.93L358.80 201.81L356.35 201.73L353.16 201.67L348.11 201.64L336.32 201.63L325.71 201.64L320.06 201.66L316.71 201.72L314.18 201.80L312.11 201.91L310.34 202.04L308.79 202.21L307.40 202.41L306.16 202.63L305.03 202.89L303.99 203.18L303.05 203.50L302.18 203.85L301.38 204.24L300.64 204.66L299.97 205.13L299.35 205.63L298.78 206.18L298.26 206.78L297.80 207.43L297.37 208.13L297.00 208.91L296.66 209.76L296.37 210.70L296.12 211.75L295.91 212.94L295.74 214.32L295.61 215.97L295.52 218.09L295.47 221.22L295.46 230.55L295.46 236.42L295.49 241.42L295.56 243.98L295.66 245.87L295.81 247.39L295.99 248.68L296.22 249.81L296.49 250.81L296.80 251.71L297.15 252.53L297.55 253.27L297.99 253.95L298.48 254.58L299.02 255.15L299.61 255.68L300.25 256.17L300.95 256.62L301.71 257.03L302.54 257.40L303.44 257.74L304.42 258.04L305.50 258.32L306.67 258.56L307.97 258.77L309.42 258.96L311.06 259.11L312.95 259.24L315.19 259.33L318.00 259.40L321.98 259.45L336.32 259.46L336.32 259.46L351.92 259.48L356.25 259.54L359.30 259.65L361.74 259.80L363.79 259.99L365.56 260.23L367.14 260.51L368.55 260.83L369.83 261.21L371.00 261.63L372.07 262.09L373.05 262.61L373.95 263.18L374.78 263.81L375.54 264.50L376.24 265.24L376.88 266.05L377.46 266.93L377.99 267.89L378.47 268.94L378.91 270.08L379.29 271.33L379.63 272.71L379.92 274.24L380.16 275.97L380.37 277.94L380.52 280.28L380.64 283.16L380.71 287.10L380.74 294.74L380.74 303.74L380.73 318.02L380.68 322.83L380.58 326.06L380.44 328.60L380.25 330.71L380.03 332.53L379.76 334.14L379.44 335.58L379.07 336.89L378.66 338.07L378.21 339.16L377.70 340.15L377.13 341.06L376.52 341.91L375.84 342.68L375.11 343.39L374.31 344.04L373.44 344.63L372.50 345.17L371.47 345.66L370.34 346.10L369.11 346.50L367.76 346.84L366.26 347.14L364.57 347.40L362.65 347.61L360.40 347.78L357.65 347.90L354.01 347.98L347.86 348.02L336.32 348.02L323.52 348.02L318.02 347.97L314.55 347.88L311.89 347.75L309.70 347.58L307.82 347.36L306.16 347.10L304.68 346.79L303.35 346.44L302.13 346.04L301.03 345.60L300.01 345.10L299.08 344.55L298.22 343.95L297.43 343.29L296.70 342.57L296.04 341.79L295.43 340.94L294.88 340.01L294.37 339.00L293.92 337.90L293.52 336.70L293.16 335.38L292.85 333.92L292.59 332.28" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M423.51 218.96L423.84 217.16L424.23 215.54L424.67 214.07L425.17 212.73L425.73 211.50L426.34 210.37L427.02 209.34L427.76 208.39L428.56 207.51L429.45 206.71L430.40 205.97L431.45 205.31L432.58 204.70L433.82 204.15L435.17 203.66L436.65 203.23L438.30 202.85L440.13 202.52L442.20 202.24L444.58 202.02L447.43 201.85L451.03 201.73L456.19 201.66L473.68 201.63L480.84 201.63L492.11 201.66L496.94 201.74L500.39 201.87L503.16 202.05L505.49 202.28L507.52 202.56L509.32 202.90L510.94 203.29L512.40 203.73L513.73 204.23L514.96 204.78L516.08 205.40L517.11 206.08L518.05 206.82L518.92 207.64L519.72 208.52L520.45 209.49L521.12 210.53L521.72 211.67L522.27 212.92L522.76 214.28L523.19 215.77L523.57 217.41L523.90 219.25L524.17 221.32L524.40 223.71L524.57 226.55L524.69 230.11L524.77 235.16L524.79 253.34L524.79 348.02" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M524.79 303.74L524.79 269.62L524.79 268.06L524.79 267.12L524.78 266.43L524.78 265.89L524.77 265.45L524.77 265.07L524.76 264.74L524.75 264.44L524.74 264.18L524.73 263.94L524.72 263.72L524.71 263.51L524.69 263.32L524.68 263.15L524.66 262.98L524.64 262.83L524.63 262.68L524.61 262.54L524.59 262.41L524.57 262.29L524.54 262.17L524.52 262.06L524.50 261.95L524.47 261.85L524.44 261.75L524.41 261.65L524.38 261.56L524.35 261.48L524.32 261.39L524.29 261.31L524.25 261.23L524.22 261.16L524.18 261.08L524.14 261.02L524.10 260.95L524.06 260.88L524.01 260.82L523.97 260.76L523.92 260.70L523.87 260.64L523.82 260.59L523.77 260.54L523.72 260.49L523.66 260.44L523.61 260.39L523.55 260.34L523.49 260.30L523.42 260.25L523.36 260.21L523.29 260.17L523.22 260.13L523.15 260.10L523.07 260.06L523.00 260.02L522.91 259.99L522.83 259.96L522.74 259.93L522.66 259.90L522.56 259.87L522.46 259.84L522.36 259.81L522.26 259.79L522.15 259.76L522.04 259.74L521.92 259.72L521.79 259.69L521.66 259.67L521.53 259.65L521.38 259.64L521.23 259.62L521.07 259.60L520.90 259.59L520.72 259.57L520.53 259.56L520.33 259.54L520.11 259.53L519.88 259.52L519.62 259.51L519.35 259.50L519.04 259.49L518.70 259.49L518.32 259.48L517.88 259.47L517.36 259.47L516.74 259.47L515.95 259.46L514.86 259.46L513.07 259.46L473.68 259.46L461.49 259.46L458.10 259.47L455.69 259.48L453.77 259.50L452.13 259.52L450.70 259.54L449.42 259.58L448.25 259.61L447.18 259.65L446.18 259.70L445.25 259.75L444.37 259.80L443.54 259.86L442.75 259.93L442.01 260.00L441.29 260.07L440.61 260.15L439.95 260.24L439.32 260.33L438.72 260.42L438.14 260.52L437.58 260.63L437.03 260.74L436.51 260.85L436.00 260.97L435.51 261.10L435.03 261.23L434.57 261.37L434.12 261.51L433.69 261.66L433.27 261.81L432.86 261.97L432.46 262.13L432.07 262.30L431.70 262.48L431.33 262.66L430.98 262.85L430.63 263.04L430.30 263.24L429.97 263.45L429.65 263.66L429.35 263.88L429.05 264.10L428.75 264.33L428.47 264.57L428.20 264.82L427.93 265.07L427.67 265.33L427.42 265.60L427.17 265.87L426.93 266.15L426.70 266.45L426.48 266.74L426.26 267.05L426.05 267.37L425.85 267.69L425.66 268.03L425.47 268.37L425.28 268.73L425.11 269.09L424.94 269.47L424.77 269.86L424.62 270.26L424.46 270.67L424.32 271.10L424.18 271.54L424.05 271.99L423.92 272.46L423.80 272.95L423.68 273.45L423.57 273.98L423.47 274.52L423.37 275.09L423.28 275.68L423.19 276.30L423.11 276.95L423.04 277.63L422.97 278.35L422.90 279.11L422.85 279.91L422.79 280.78L422.75 281.71L422.70 282.72L422.67 283.83L422.64 285.07L422.61 286.49L422.59 288.16L422.58 290.24L422.57 293.18L422.57 303.74L422.57 314.31L422.58 317.24L422.59 319.33L422.61 321.00L422.64 322.41L422.67 323.65L422.70 324.76L422.75 325.77L422.79 326.71L422.85 327.57L422.90 328.38L422.97 329.14L423.04 329.86L423.11 330.54L423.19 331.19L423.28 331.80L423.37 332.40L423.47 332.96L423.57 333.51L423.68 334.03L423.80 334.54L423.92 335.02L424.05 335.49L424.18 335.95L424.32 336.39L424.46 336.81L424.62 337.23L424.77 337.63L424.94 338.01L425.11 338.39L425.28 338.76L425.47 339.11L425.66 339.45L425.85 339.79L426.05 340.12L426.26 340.43L426.48 340.74L426.70 341.04L426.93 341.33L427.17 341.61L427.42 341.89L427.67 342.15L427.93 342.41L428.20 342.67L428.47 342.91L428.75 343.15L429.05 343.38L429.35 343.61L429.65 343.83L429.97 344.04L430.30 344.24L430.63 344.44L430.98 344.64L431.33 344.82L431.70 345.01L432.07 345.18L432.46 345.35L432.86 345.52L433.27 345.67L433.69 345.83L434.12 345.97L434.57 346.12L435.03 346.25L435.51 346.38L436.00 346.51L436.51 346.63L437.03 346.75L437.58 346.86L438.14 346.96L438.72 347.06L439.32 347.16L439.95 347.25L440.61 347.33L441.29 347.41L442.01 347.48L442.75 347.55L443.54 347.62L444.37 347.68L445.25 347.74L446.18 347.79L447.18 347.83L448.25 347.87L449.42 347.91L450.70 347.94L452.13 347.97L453.77 347.99L455.69 348.00L458.10 348.02L461.49 348.02L473.68 348.02L513.07 348.02L514.86 348.02L515.95 348.02L516.74 348.02L517.36 348.01L517.88 348.01L518.32 348.00L518.70 348.00L519.04 347.99L519.35 347.98L519.62 347.97L519.88 347.96L520.11 347.95L520.33 347.94L520.53 347.93L520.72 347.91L520.90 347.90L521.07 347.88L521.23 347.87L521.38 347.85L521.53 347.83L521.66 347.81L521.79 347.79L521.92 347.77L522.04 347.75L522.15 347.72L522.26 347.70L522.36 347.67L522.46 347.64L522.56 347.62L522.66 347.59L522.74 347.56L522.83 347.53L522.91 347.49L523.00 347.46L523.07 347.42L523.15 347.39L523.22 347.35L523.29 347.31L523.36 347.27L523.42 347.23L523.49 347.19L523.55 347.14L523.61 347.10L523.66 347.05L523.72 347.00L523.77 346.95L523.82 346.89L523.87 346.84L523.92 346.78L523.97 346.72L524.01 346.66L524.06 346.60L524.10 346.54L524.14 346.47L524.18 346.40L524.22 346.33L524.25 346.25L524.29 346.17L524.32 346.09L524.35 346.01L524.38 345.92L524.41 345.83L524.44 345.74L524.47 345.64L524.50 345.53L524.52 345.43L524.54 345.31L524.57 345.19L524.59 345.07L524.61 344.94L524.63 344.80L524.64 344.66L524.66 344.50L524.68 344.34L524.69 344.16L524.71 343.97L524.72 343.77L524.73 343.55L524.74 343.31L524.75 343.04L524.76 342.75L524.77 342.41L524.77 342.03L524.78 341.59L524.78 341.05L524.79 340.37L524.79 339.42L524.79 337.87L524.79 303.74Z" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M566.62 179.89L566.62 253.08L566.62 270.54L566.63 275.40L566.64 278.84L566.66 281.60L566.68 283.94L566.70 285.99L566.74 287.83L566.77 289.50L566.81 291.04L566.86 292.47L566.91 293.80L566.97 295.06L567.03 296.25L567.09 297.37L567.17 298.44L567.24 299.46L567.32 300.44L567.41 301.38L567.50 302.28L567.60 303.15L567.70 303.98L567.80 304.79L567.92 305.56L568.03 306.31L568.16 307.04L568.28 307.74L568.42 308.43L568.56 309.09L568.70 309.73L568.85 310.35L569.00 310.95L569.17 311.54L569.33 312.11L569.50 312.66L569.68 313.20L569.87 313.72L570.06 314.23L570.25 314.73L570.46 315.21L570.66 315.68L570.88 316.13L571.10 316.57L571.33 317.00L571.57 317.42L571.81 317.82L572.06 318.22L572.31 318.60L572.58 318.97L572.85 319.34L573.13 319.69L573.41 320.03L573.71 320.36L574.01 320.68L574.33 320.99L574.65 321.29L574.98 321.58L575.32 321.86L575.67 322.13L576.03 322.39L576.40 322.64L576.78 322.89L577.17 323.12L577.58 323.35L578.00 323.56L578.43 323.77L578.88 323.97L579.34 324.16L579.82 324.34L580.31 324.52L580.82 324.68L581.35 324.84L581.91 324.99L582.48 325.13L583.08 325.26L583.71 325.38L584.37 325.50L585.06 325.61L585.79 325.71L586.56 325.80L587.38 325.88L588.26 325.96L589.20 326.02L590.23 326.08L591.36 326.13L592.62 326.18L594.06 326.21L595.75 326.24L597.86 326.26L600.85 326.27L611.57 326.28L646.21 326.27L647.79 326.27L648.75 326.27L649.45 326.26L649.99 326.26L650.44 326.25L650.83 326.24L651.17 326.23L651.47 326.22L651.74 326.20L651.98 326.19L652.20 326.17L652.41 326.15L652.60 326.13L652.78 326.11L652.95 326.09L653.11 326.07L653.25 326.04L653.39 326.01L653.53 325.98L653.65 325.95L653.77 325.92L653.89 325.89L654.00 325.85L654.10 325.81L654.20 325.77L654.30 325.73L654.39 325.69L654.48 325.65L654.56 325.60L654.65 325.55L654.73 325.50L654.80 325.45L654.88 325.40L654.95 325.34L655.01 325.28L655.08 325.22L655.14 325.16L655.21 325.10L655.27 325.03L655.32 324.96L655.38 324.89L655.43 324.82L655.48 324.74L655.53 324.66L655.58 324.58L655.63 324.49L655.68 324.41L655.72 324.32L655.76 324.22L655.80 324.13L655.84 324.03L655.88 323.92L655.92 323.81L655.95 323.70L655.99 323.59L656.02 323.47L656.05 323.34L656.08 323.22L656.11 323.08L656.14 322.94L656.17 322.80L656.19 322.65L656.22 322.49L656.24 322.33L656.27 322.16L656.29 321.98L656.31 321.79L656.33 321.60L656.35 321.39L656.36 321.18L656.38 320.95L656.40 320.71L656.41 320.45L656.43 320.18L656.44 319.89L656.45 319.57L656.46 319.24L656.47 318.87L656.48 318.48L656.49 318.04L656.50 317.55L656.50 317.00L656.51 316.37L656.51 315.64L656.52 314.75L656.52 313.62L656.52 312.06L656.53 309.49L656.53 253.08" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M656.53 179.89L656.53 326.28" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M610.09 223.38L610.09 296.58L610.09 314.04L610.10 318.90L610.11 322.34L610.13 325.10L610.15 327.44L610.18 329.49L610.21 331.33L610.25 333.00L610.29 334.54L610.33 335.96L610.38 337.30L610.44 338.56L610.50 339.74L610.57 340.87L610.64 341.94L610.71 342.96L610.80 343.94L610.88 344.88L610.97 345.78L611.07 346.65L611.17 347.48L611.28 348.28L611.39 349.06L611.51 349.81L611.63 350.54L611.76 351.24L611.89 351.92L612.03 352.59L612.17 353.23L612.32 353.85L612.48 354.45L612.64 355.04L612.80 355.61L612.98 356.16L613.15 356.70L613.34 357.22L613.53 357.73L613.73 358.23L613.93 358.71L614.14 359.17L614.35 359.63L614.57 360.07L614.80 360.50L615.04 360.92L615.28 361.32L615.53 361.72L615.79 362.10L616.05 362.47L616.32 362.83L616.60 363.18L616.89 363.52L617.18 363.85L617.49 364.17L617.80 364.48L618.12 364.78L618.45 365.07L618.79 365.35L619.14 365.63L619.50 365.89L619.87 366.14L620.25 366.38L620.65 366.62L621.05 366.84L621.47 367.06L621.90 367.27L622.35 367.47L622.81 367.66L623.29 367.84L623.78 368.02L624.29 368.18L624.83 368.34L625.38 368.49L625.96 368.63L626.56 368.76L627.18 368.88L627.84 369.00L628.53 369.10L629.26 369.20L630.03 369.30L630.85 369.38L631.73 369.45L632.68 369.52L633.70 369.58L634.83 369.63L636.09 369.68L637.53 369.71L639.22 369.74L641.34 369.76L644.32 369.77L655.04 369.77L689.69 369.77L691.27 369.77L692.22 369.77L692.92 369.76L693.46 369.76L693.92 369.75L694.30 369.74L694.64 369.73L694.94 369.72L695.21 369.70L695.45 369.69L695.68 369.67L695.88 369.65L696.07 369.63L696.25 369.61L696.42 369.59L696.58 369.56L696.73 369.54L696.87 369.51L697.00 369.48L697.13 369.45L697.25 369.42L697.36 369.39L697.47 369.35L697.57 369.31L697.67 369.27L697.77 369.23L697.86 369.19L697.95 369.15L698.04 369.10L698.12 369.05L698.20 369.00L698.27 368.95L698.35 368.90L698.42 368.84L698.49 368.78L698.55 368.72L698.62 368.66L698.68 368.60L698.74 368.53L698.80 368.46L698.85 368.39L698.90 368.32L698.96 368.24L699.01 368.16L699.06 368.08L699.10 367.99L699.15 367.91L699.19 367.82L699.23 367.72L699.27 367.62L699.31 367.52L699.35 367.42L699.39 367.31L699.42 367.20L699.46 367.09L699.49 366.97L699.52 366.84L699.55 366.71L699.58 366.58L699.61 366.44L699.64 366.30L699.67 366.15L699.69 365.99L699.71 365.83L699.74 365.66L699.76 365.48L699.78 365.29L699.80 365.10L699.82 364.89L699.84 364.67L699.85 364.45L699.87 364.20L699.88 363.95L699.90 363.68L699.91 363.39L699.92 363.07L699.93 362.74L699.94 362.37L699.95 361.97L699.96 361.54L699.97 361.05L699.98 360.50L699.98 359.87L699.99 359.14L699.99 358.25L699.99 357.12L700.00 355.56L700.00 352.99L700.00 296.58" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M700.00 223.38L700.00 369.77" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M741.82 348.02L741.82 201.63" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M741.82 274.83L741.82 218.42L741.83 215.85L741.83 214.29L741.83 213.16L741.84 212.27L741.84 211.54L741.85 210.91L741.86 210.36L741.86 209.87L741.87 209.43L741.89 209.04L741.90 208.67L741.91 208.34L741.92 208.02L741.94 207.73L741.95 207.46L741.97 207.20L741.99 206.96L742.01 206.73L742.03 206.52L742.05 206.31L742.07 206.12L742.10 205.93L742.12 205.75L742.15 205.58L742.17 205.42L742.20 205.26L742.23 205.11L742.26 204.97L742.30 204.83L742.33 204.69L742.36 204.57L742.40 204.44L742.44 204.32L742.48 204.21L742.52 204.10L742.56 203.99L742.60 203.88L742.65 203.78L742.69 203.69L742.74 203.59L742.79 203.50L742.84 203.42L742.90 203.33L742.95 203.25L743.01 203.17L743.07 203.09L743.13 203.02L743.19 202.95L743.26 202.88L743.33 202.81L743.40 202.75L743.47 202.69L743.54 202.63L743.62 202.57L743.70 202.51L743.78 202.46L743.87 202.41L743.96 202.36L744.05 202.31L744.15 202.26L744.25 202.22L744.36 202.18L744.47 202.14L744.58 202.10L744.70 202.06L744.82 202.02L744.95 201.99L745.09 201.96L745.23 201.93L745.39 201.90L745.54 201.87L745.71 201.85L745.89 201.82L746.08 201.80L746.29 201.78L746.50 201.76L746.74 201.74L746.99 201.72L747.27 201.71L747.58 201.69L747.92 201.68L748.30 201.67L748.74 201.66L749.25 201.65L749.87 201.65L750.66 201.64L751.75 201.64L753.55 201.64L792.94 201.63L805.13 201.64L808.52 201.65L810.92 201.67L812.85 201.70L814.48 201.73L815.91 201.78L817.20 201.83L818.37 201.89L819.44 201.96L820.44 202.03L821.37 202.11L822.25 202.21L823.08 202.30L823.86 202.41L824.61 202.53L825.32 202.65L826.01 202.78L826.66 202.92L827.29 203.07L827.90 203.23L828.48 203.39L829.04 203.57L829.58 203.75L830.11 203.94L830.61 204.14L831.11 204.35L831.58 204.56L832.04 204.79L832.49 205.02L832.93 205.27L833.35 205.52L833.76 205.78L834.15 206.05L834.54 206.33L834.92 206.63L835.28 206.93L835.64 207.23L835.98 207.55L836.32 207.88L836.64 208.22L836.96 208.58L837.27 208.94L837.57 209.31L837.86 209.69L838.15 210.09L838.42 210.49L838.69 210.91L838.95 211.34L839.20 211.78L839.44 212.23L839.68 212.70L839.91 213.18L840.14 213.68L840.35 214.19L840.56 214.71L840.76 215.25L840.96 215.80L841.15 216.37L841.33 216.96L841.51 217.56L841.68 218.18L841.84 218.82L842.00 219.48L842.15 220.17L842.30 220.87L842.44 221.60L842.57 222.35L842.70 223.12L842.82 223.93L842.93 224.76L843.04 225.63L843.15 226.53L843.24 227.47L843.34 228.45L843.42 229.47L843.50 230.54L843.58 231.66L843.65 232.85L843.71 234.11L843.77 235.44L843.82 236.87L843.87 238.41L843.91 240.08L843.95 241.92L843.98 243.97L844.00 246.31L844.02 249.07L844.04 252.51L844.04 257.37L844.05 274.83L844.05 348.02" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M886.81 218.96L887.15 217.16L887.53 215.54L887.98 214.07L888.47 212.73L889.03 211.50L889.64 210.37L890.32 209.34L891.06 208.39L891.87 207.51L892.75 206.71L893.71 205.97L894.75 205.31L895.88 204.70L897.12 204.15L898.47 203.66L899.96 203.23L901.60 202.85L903.43 202.52L905.50 202.24L907.89 202.02L910.73 201.85L914.33 201.73L919.49 201.66L936.98 201.63L944.14 201.63L955.42 201.66L960.24 201.74L963.69 201.87L966.46 202.05L968.79 202.28L970.82 202.56L972.62 202.90L974.24 203.29L975.70 203.73L977.04 204.23L978.26 204.78L979.38 205.40L980.41 206.08L981.35 206.82L982.22 207.64L983.02 208.52L983.75 209.49L984.42 210.53L985.02 211.67L985.57 212.92L986.06 214.28L986.49 215.77L986.87 217.41L987.20 219.25L987.47 221.32L987.70 223.71L987.87 226.55L988.00 230.11L988.07 235.16L988.09 253.34L988.09 348.02" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M988.09 303.74L988.09 269.62L988.09 268.06L988.09 267.12L988.09 266.43L988.08 265.89L988.08 265.45L988.07 265.07L988.06 264.74L988.05 264.44L988.04 264.18L988.03 263.94L988.02 263.72L988.01 263.51L987.99 263.32L987.98 263.15L987.96 262.98L987.95 262.83L987.93 262.68L987.91 262.54L987.89 262.41L987.87 262.29L987.85 262.17L987.82 262.06L987.80 261.95L987.77 261.85L987.74 261.75L987.72 261.65L987.69 261.56L987.66 261.48L987.62 261.39L987.59 261.31L987.55 261.23L987.52 261.16L987.48 261.08L987.44 261.02L987.40 260.95L987.36 260.88L987.32 260.82L987.27 260.76L987.22 260.70L987.18 260.64L987.13 260.59L987.08 260.54L987.02 260.49L986.97 260.44L986.91 260.39L986.85 260.34L986.79 260.30L986.73 260.25L986.66 260.21L986.59 260.17L986.52 260.13L986.45 260.10L986.38 260.06L986.30 260.02L986.22 259.99L986.13 259.96L986.05 259.93L985.96 259.90L985.86 259.87L985.77 259.84L985.67 259.81L985.56 259.79L985.45 259.76L985.34 259.74L985.22 259.72L985.09 259.69L984.96 259.67L984.83 259.65L984.68 259.64L984.53 259.62L984.37 259.60L984.20 259.59L984.03 259.57L983.84 259.56L983.63 259.54L983.41 259.53L983.18 259.52L982.93 259.51L982.65 259.50L982.34 259.49L982.00 259.49L981.62 259.48L981.18 259.47L980.67 259.47L980.04 259.47L979.26 259.46L978.17 259.46L976.37 259.46L936.98 259.46L924.79 259.46L921.40 259.47L918.99 259.48L917.07 259.50L915.44 259.52L914.00 259.54L912.72 259.58L911.55 259.61L910.48 259.65L909.48 259.70L908.55 259.75L907.67 259.80L906.84 259.86L906.06 259.93L905.31 260.00L904.59 260.07L903.91 260.15L903.26 260.24L902.63 260.33L902.02 260.42L901.44 260.52L900.88 260.63L900.34 260.74L899.81 260.85L899.30 260.97L898.81 261.10L898.34 261.23L897.87 261.37L897.43 261.51L896.99 261.66L896.57 261.81L896.16 261.97L895.76 262.13L895.38 262.30L895.00 262.48L894.64 262.66L894.28 262.85L893.94 263.04L893.60 263.24L893.27 263.45L892.96 263.66L892.65 263.88L892.35 264.10L892.06 264.33L891.77 264.57L891.50 264.82L891.23 265.07L890.97 265.33L890.72 265.60L890.47 265.87L890.24 266.15L890.01 266.45L889.78 266.74L889.57 267.05L889.36 267.37L889.15 267.69L888.96 268.03L888.77 268.37L888.59 268.73L888.41 269.09L888.24 269.47L888.08 269.86L887.92 270.26L887.77 270.67L887.62 271.10L887.48 271.54L887.35 271.99L887.22 272.46L887.10 272.95L886.98 273.45L886.88 273.98L886.77 274.52L886.67 275.09L886.58 275.68L886.50 276.30L886.41 276.95L886.34 277.63L886.27 278.35L886.21 279.11L886.15 279.91L886.10 280.78L886.05 281.71L886.01 282.72L885.97 283.83L885.94 285.07L885.92 286.49L885.90 288.16L885.88 290.24L885.87 293.18L885.87 303.74L885.87 314.31L885.88 317.24L885.90 319.33L885.92 321.00L885.94 322.41L885.97 323.65L886.01 324.76L886.05 325.77L886.10 326.71L886.15 327.57L886.21 328.38L886.27 329.14L886.34 329.86L886.41 330.54L886.50 331.19L886.58 331.80L886.67 332.40L886.77 332.96L886.88 333.51L886.98 334.03L887.10 334.54L887.22 335.02L887.35 335.49L887.48 335.95L887.62 336.39L887.77 336.81L887.92 337.23L888.08 337.63L888.24 338.01L888.41 338.39L888.59 338.76L888.77 339.11L888.96 339.45L889.15 339.79L889.36 340.12L889.57 340.43L889.78 340.74L890.01 341.04L890.24 341.33L890.47 341.61L890.72 341.89L890.97 342.15L891.23 342.41L891.50 342.67L891.77 342.91L892.06 343.15L892.35 343.38L892.65 343.61L892.96 343.83L893.27 344.04L893.60 344.24L893.94 344.44L894.28 344.64L894.64 344.82L895.00 345.01L895.38 345.18L895.76 345.35L896.16 345.52L896.57 345.67L896.99 345.83L897.43 345.97L897.87 346.12L898.34 346.25L898.81 346.38L899.30 346.51L899.81 346.63L900.34 346.75L900.88 346.86L901.44 346.96L902.02 347.06L902.63 347.16L903.26 347.25L903.91 347.33L904.59 347.41L905.31 347.48L906.06 347.55L906.84 347.62L907.67 347.68L908.55 347.74L909.48 347.79L910.48 347.83L911.55 347.87L912.72 347.91L914.00 347.94L915.44 347.97L917.07 347.99L918.99 348.00L921.40 348.02L924.79 348.02L936.98 348.02L976.37 348.02L978.17 348.02L979.26 348.02L980.04 348.02L980.67 348.01L981.18 348.01L981.62 348.00L982.00 348.00L982.34 347.99L982.65 347.98L982.93 347.97L983.18 347.96L983.41 347.95L983.63 347.94L983.84 347.93L984.03 347.91L984.20 347.90L984.37 347.88L984.53 347.87L984.68 347.85L984.83 347.83L984.96 347.81L985.09 347.79L985.22 347.77L985.34 347.75L985.45 347.72L985.56 347.70L985.67 347.67L985.77 347.64L985.86 347.62L985.96 347.59L986.05 347.56L986.13 347.53L986.22 347.49L986.30 347.46L986.38 347.42L986.45 347.39L986.52 347.35L986.59 347.31L986.66 347.27L986.73 347.23L986.79 347.19L986.85 347.14L986.91 347.10L986.97 347.05L987.02 347.00L987.08 346.95L987.13 346.89L987.18 346.84L987.22 346.78L987.27 346.72L987.32 346.66L987.36 346.60L987.40 346.54L987.44 346.47L987.48 346.40L987.52 346.33L987.55 346.25L987.59 346.17L987.62 346.09L987.66 346.01L987.69 345.92L987.72 345.83L987.74 345.74L987.77 345.64L987.80 345.53L987.82 345.43L987.85 345.31L987.87 345.19L987.89 345.07L987.91 344.94L987.93 344.80L987.95 344.66L987.96 344.50L987.98 344.34L987.99 344.16L988.01 343.97L988.02 343.77L988.03 343.55L988.04 343.31L988.05 343.04L988.06 342.75L988.07 342.41L988.08 342.03L988.08 341.59L988.09 341.05L988.09 340.37L988.09 339.42L988.09 337.87L988.09 303.74Z" fill="none" stroke="#1e1a16" stroke-width="20.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M577.90 135.97L583.36 132.46" fill="none" stroke="#d2541a" stroke-width="14.64" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M583.36 132.46L588.41 128.95" fill="none" stroke="#d2541a" stroke-width="14.24" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M588.41 128.95L592.67 125.45" fill="none" stroke="#d2541a" stroke-width="13.85" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M592.67 125.45L595.82 121.94" fill="none" stroke="#d2541a" stroke-width="13.45" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M595.82 121.94L597.63 118.43" fill="none" stroke="#d2541a" stroke-width="13.05" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M597.63 118.43L597.95 114.92" fill="none" stroke="#d2541a" stroke-width="12.66" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M597.95 114.92L596.77 111.42" fill="none" stroke="#d2541a" stroke-width="12.26" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M596.77 111.42L594.17 107.91" fill="none" stroke="#d2541a" stroke-width="11.86" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M594.17 107.91L590.35 104.40" fill="none" stroke="#d2541a" stroke-width="11.47" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M590.35 104.40L585.60 100.90" fill="none" stroke="#d2541a" stroke-width="11.07" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M585.60 100.90L580.26 97.39" fill="none" stroke="#d2541a" stroke-width="10.67" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M580.26 97.39L574.75 93.88" fill="none" stroke="#d2541a" stroke-width="10.28" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M574.75 93.88L569.47 90.37" fill="none" stroke="#d2541a" stroke-width="9.88" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M569.47 90.37L564.83 86.87" fill="none" stroke="#d2541a" stroke-width="9.48" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M564.83 86.87L561.17 83.36" fill="none" stroke="#d2541a" stroke-width="9.09" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M561.17 83.36L558.76 79.85" fill="none" stroke="#d2541a" stroke-width="8.69" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M558.76 79.85L557.79 76.35" fill="none" stroke="#d2541a" stroke-width="8.30" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M557.79 76.35L558.33 72.84" fill="none" stroke="#d2541a" stroke-width="7.90" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M558.33 72.84L560.34 69.33" fill="none" stroke="#d2541a" stroke-width="7.50" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M560.34 69.33L563.67 65.82" fill="none" stroke="#d2541a" stroke-width="7.11" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M563.67 65.82L568.07 62.32" fill="none" stroke="#d2541a" stroke-width="6.71" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M568.07 62.32L573.20 58.81" fill="none" stroke="#d2541a" stroke-width="6.31" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M573.20 58.81L578.69 55.30" fill="none" stroke="#d2541a" stroke-width="5.92" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M578.69 55.30L584.11 51.79" fill="none" stroke="#d2541a" stroke-width="5.52" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M633.31 135.97L638.77 132.46" fill="none" stroke="#d2541a" stroke-width="14.64" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M638.77 132.46L643.82 128.95" fill="none" stroke="#d2541a" stroke-width="14.24" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M643.82 128.95L648.08 125.45" fill="none" stroke="#d2541a" stroke-width="13.85" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M648.08 125.45L651.23 121.94" fill="none" stroke="#d2541a" stroke-width="13.45" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M651.23 121.94L653.04 118.43" fill="none" stroke="#d2541a" stroke-width="13.05" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M653.04 118.43L653.36 114.92" fill="none" stroke="#d2541a" stroke-width="12.66" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M653.36 114.92L652.18 111.42" fill="none" stroke="#d2541a" stroke-width="12.26" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M652.18 111.42L649.58 107.91" fill="none" stroke="#d2541a" stroke-width="11.86" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M649.58 107.91L645.76 104.40" fill="none" stroke="#d2541a" stroke-width="11.47" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M645.76 104.40L641.01 100.90" fill="none" stroke="#d2541a" stroke-width="11.07" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M641.01 100.90L635.67 97.39" fill="none" stroke="#d2541a" stroke-width="10.67" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M635.67 97.39L630.16 93.88" fill="none" stroke="#d2541a" stroke-width="10.28" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M630.16 93.88L624.89 90.37" fill="none" stroke="#d2541a" stroke-width="9.88" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M624.89 90.37L620.24 86.87" fill="none" stroke="#d2541a" stroke-width="9.48" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M620.24 86.87L616.58 83.36" fill="none" stroke="#d2541a" stroke-width="9.09" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M616.58 83.36L614.17 79.85" fill="none" stroke="#d2541a" stroke-width="8.69" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M614.17 79.85L613.21 76.35" fill="none" stroke="#d2541a" stroke-width="8.30" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M613.21 76.35L613.75 72.84" fill="none" stroke="#d2541a" stroke-width="7.90" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M613.75 72.84L615.75 69.33" fill="none" stroke="#d2541a" stroke-width="7.50" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M615.75 69.33L619.08 65.82" fill="none" stroke="#d2541a" stroke-width="7.11" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M619.08 65.82L623.48 62.32" fill="none" stroke="#d2541a" stroke-width="6.71" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M623.48 62.32L628.61 58.81" fill="none" stroke="#d2541a" stroke-width="6.31" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M628.61 58.81L634.10 55.30" fill="none" stroke="#d2541a" stroke-width="5.92" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M634.10 55.30L639.52 51.79" fill="none" stroke="#d2541a" stroke-width="5.52" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M688.72 135.97L694.18 132.46" fill="none" stroke="#d2541a" stroke-width="14.64" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M694.18 132.46L699.23 128.95" fill="none" stroke="#d2541a" stroke-width="14.24" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M699.23 128.95L703.49 125.45" fill="none" stroke="#d2541a" stroke-width="13.85" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M703.49 125.45L706.64 121.94" fill="none" stroke="#d2541a" stroke-width="13.45" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M706.64 121.94L708.45 118.43" fill="none" stroke="#d2541a" stroke-width="13.05" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M708.45 118.43L708.77 114.92" fill="none" stroke="#d2541a" stroke-width="12.66" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M708.77 114.92L707.59 111.42" fill="none" stroke="#d2541a" stroke-width="12.26" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M707.59 111.42L704.99 107.91" fill="none" stroke="#d2541a" stroke-width="11.86" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M704.99 107.91L701.17 104.40" fill="none" stroke="#d2541a" stroke-width="11.47" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M701.17 104.40L696.42 100.90" fill="none" stroke="#d2541a" stroke-width="11.07" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M696.42 100.90L691.08 97.39" fill="none" stroke="#d2541a" stroke-width="10.67" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M691.08 97.39L685.57 93.88" fill="none" stroke="#d2541a" stroke-width="10.28" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M685.57 93.88L680.30 90.37" fill="none" stroke="#d2541a" stroke-width="9.88" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M680.30 90.37L675.65 86.87" fill="none" stroke="#d2541a" stroke-width="9.48" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M675.65 86.87L671.99 83.36" fill="none" stroke="#d2541a" stroke-width="9.09" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M671.99 83.36L669.59 79.85" fill="none" stroke="#d2541a" stroke-width="8.69" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M669.59 79.85L668.62 76.35" fill="none" stroke="#d2541a" stroke-width="8.30" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M668.62 76.35L669.16 72.84" fill="none" stroke="#d2541a" stroke-width="7.90" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M669.16 72.84L671.17 69.33" fill="none" stroke="#d2541a" stroke-width="7.50" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M671.17 69.33L674.49 65.82" fill="none" stroke="#d2541a" stroke-width="7.11" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M674.49 65.82L678.89 62.32" fill="none" stroke="#d2541a" stroke-width="6.71" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M678.89 62.32L684.02 58.81" fill="none" stroke="#d2541a" stroke-width="6.31" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M684.02 58.81L689.51 55.30" fill="none" stroke="#d2541a" stroke-width="5.92" stroke-linecap="round" stroke-linejoin="miter"/>
+<path d="M689.51 55.30L694.94 51.79" fill="none" stroke="#d2541a" stroke-width="5.52" stroke-linecap="round" stroke-linejoin="miter"/>
+</svg>
+</script>
+
 <script>
 {
 /* ---------- parameters ---------- */
 const PROPOSAL = {weight:0.15,width:0.6,xheight:0.7,squareness:3,aperture:0.55,waist:0.54,terminals:'round',spacing:0.09,
   join:1,taper:0,taperLength:0.3,taperAt:'both',aInset:0.12,fourSlant:0.1,oneFlag:0.32,oneFoot:'on',zero:'plain',four:'open',seven:'straight',aStorey:'double',lTail:'on',iSerif:'on',
-  steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,logoWaves:1,logoSteamHeight:0.391,logoSteamAmp:0.052,logoSteamCycles:1,
+  steam:2,steamHeight:0.34,steamAmp:0.04,steamCycles:1,steamGap:0.1,steamMinPx:20,
   waist_2:0.44,waistFrom_2:'own',waist_3:0.54,waistFrom_3:'match',waist_4:0.3,waistFrom_4:'own',waist_5:0.6,waistFrom_5:'own',waist_69:0.62,waistFrom_69:'own',waist_A:0.312,waistFrom_A:'own',waist_B:0.54,waistFrom_B:'match',waist_E:0.512,waistFrom_E:'own',waist_F:0.512,waistFrom_F:'own',waist_G:0.46,waistFrom_G:'own',waist_H:0.512,waistFrom_H:'own',waist_K:0.406,waistFrom_K:'own',waist_M:0.288,waistFrom_M:'own',waist_P:0.44,waistFrom_P:'own',waist_R:0.44,waistFrom_R:'own',waist_S:0.54,waistFrom_S:'match',waist_W:0.624,waistFrom_W:'own',waist_X:0.5,waistFrom_X:'own',waist_Y:0.453,waistFrom_Y:'own',waist_a:0.66,waistFrom_a:'own',waist_e:0.5,waistFrom_e:'own',waist_s:0.54,waistFrom_s:'match',
   waist_hyphen:0.43,waistFrom_hyphen:'match',waist_endash:0.43,waistFrom_endash:'match',waist_plus:0.455,waistFrom_plus:'match',waist_times:0.455,waistFrom_times:'match',waist_middot:0.455,waistFrom_middot:'match',waist_colon:0.475,waistFrom_colon:'match',waist_degree:1,waistFrom_degree:'match',waist_prime:1,waistFrom_prime:'match',waist_quote:1,waistFrom_quote:'match',waist_dquote:1,waistFrom_dquote:'match',
-    logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own',logoSteamLevel:'attached',logoCup:1,logoBowl:'stem',logoHandle:'off',logoSteamWeight:0.7,logoSteamGap:0.1,logoSteamEnd:'even',fog:0,dialPixels:'aa',dialPage:'large1'};
+    fog:0,dialPixels:'aa',dialPage:'large1'};
 /* the rules of shared heights (design.md §4.11, #26), as the presets other than Take A choose them: the middles of
    2 5 6 9 and E F G H K M X Y on the 8's waist, a and e on the s's middle. PROPOSAL keeps the modes from before #26,
    so a saved state or take without these keys loads as it did */
@@ -201,23 +266,18 @@ const PRESETS = {
   'Light':{...ALIGNED,weight:0.11,spacing:0.08},
   'Heavy':{...ALIGNED,weight:0.21,width:0.64,spacing:0.11,aperture:0.66},
   /* the owner's take of 2026-12-19, also in design/takes/take-a.json; the marks' waists (waist_hyphen … waist_dquote)
-     added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26); lighter and tighter, the
-     logo's u narrower and its waves closer, 2026-12-24 (#26, design/takes/README.md) */
-  'Take A':{"weight":0.1,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.05,"join":0.5,"taper":0,"taperLength":0.05,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"match","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match","logoRise":0.13,"logoOverlap":0.67,"logoFlip":"off","logoSteam":"shared","logoSteamLevel":"aligned","logoCup":0.9,"logoBowl":"stem","logoHandle":"off","logoSteamWeight":0.7,"logoSteamGap":0.06,"logoSteamEnd":"taper"}
+     added at their defaults on 2026-12-23 (#2); a and e on the s's middle, Y on the waist (#26); lighter and tighter,
+     2026-12-24 (#26, design/takes/README.md). Its logo settings are in logo/take-a-logo.json (#21) */
+  'Take A':{"weight":0.1,"width":0.64,"xheight":0.8,"squareness":5.65,"aperture":0.28,"waist":0.6,"terminals":"round","spacing":0.05,"join":0.5,"taper":0,"taperLength":0.05,"taperAt":"both","aInset":0,"fourSlant":0.1,"oneFlag":0.27,"oneFoot":"off","zero":"plain","four":"open","seven":"curved","aStorey":"double","lTail":"off","iSerif":"on","steam":2,"steamHeight":0.35,"steamAmp":0.074,"steamCycles":1.05,"steamGap":0.025,"steamMinPx":18,"waist_2":0.685,"waistFrom_2":"match","waist_3":0.505,"waistFrom_3":"match","waist_4":0.24,"waistFrom_4":"follow","waist_5":0.6,"waistFrom_5":"match","waist_69":0.62,"waistFrom_69":"match","waist_A":0.15,"waistFrom_A":"follow","waist_B":0.54,"waistFrom_B":"match","waist_E":0.545,"waistFrom_E":"match","waist_F":0.345,"waistFrom_F":"match","waist_G":0.46,"waistFrom_G":"match","waist_H":0.545,"waistFrom_H":"match","waist_K":0.58,"waistFrom_K":"match","waist_M":0.288,"waistFrom_M":"match","waist_P":0.245,"waistFrom_P":"follow","waist_R":0.245,"waistFrom_R":"follow","waist_S":0.54,"waistFrom_S":"match","waist_W":0.745,"waistFrom_W":"follow","waist_X":0.54,"waistFrom_X":"match","waist_Y":0.545,"waistFrom_Y":"match","waist_a":0.66,"waistFrom_a":"s","waist_e":0.445,"waistFrom_e":"s","waist_s":0.545,"waistFrom_s":"follow","waist_hyphen":0.43,"waistFrom_hyphen":"match","waist_endash":0.43,"waistFrom_endash":"match","waist_plus":0.455,"waistFrom_plus":"match","waist_times":0.455,"waistFrom_times":"match","waist_middot":0.455,"waistFrom_middot":"match","waist_colon":0.475,"waistFrom_colon":"match","waist_degree":1,"waistFrom_degree":"match","waist_prime":1,"waistFrom_prime":"match","waist_quote":1,"waistFrom_quote":"match","waist_dquote":1,"waistFrom_dquote":"match"}
 };
 const KEY='sauuna-lab-v1';
 /* A take, preset or saved state as it loads. The umlauts always carry two waves (design.md §5), so steam 1 loads as 2.
-   The logo's waves are its own (logoWaves, logoSteamHeight, logoSteamAmp, logoSteamCycles): where a setting predates
-   them, they keep what its steam drew in the logo before (its height ×1.15, its amplitude ×1.3, its cycles).
-   Applied to the incoming settings alone, before they are merged over the proposal. */
-const loaded=o=>{o={...o};
-  if(o.logoWaves==null&&o.steam!=null)o.logoWaves=o.steam;
-  if(o.logoSteamHeight==null&&o.steamHeight!=null)o.logoSteamHeight=o.steamHeight*1.15;
-  if(o.logoSteamAmp==null&&o.steamAmp!=null)o.logoSteamAmp=o.steamAmp*1.3;
-  if(o.logoSteamCycles==null&&o.steamCycles!=null)o.logoSteamCycles=o.steamCycles;
-  if(o.steam===1)o.steam=2;return o;};
-let P = {...PROPOSAL,...PRESETS['Proposal']};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;P={...PROPOSAL,...loaded(s)};}}catch(e){}
+   The lab knows no logo settings: a take or saved state from before #21 that still carries logo* keys loads without
+   them. Applied to the incoming settings alone, before they are merged over the proposal. */
+const loaded=o=>{o=Object.fromEntries(Object.entries(o).filter(([k])=>!k.startsWith('logo')));if(o.steam===1)o.steam=2;return o;};
+/* the state this browser saved last, complete; null if there is none */
+function savedState(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(s.topBowl!=null&&s.waist==null)s.waist=1-s.topBowl;return {...PROPOSAL,...loaded(s)};}}catch(e){}return null;}
+let P = savedState()??{...PROPOSAL,...PRESETS['Proposal']};
 const hot=self.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
 hot?.snapshot(()=>P);
@@ -291,22 +351,6 @@ const GROUPS=[
     ['steamCycles','Cycles',0.5,2.5,0.05,'Wiggles from bottom to top'],
     ['steamGap','Gap',0,0.2,0.005,'Space above the x-height'],
     ['steamMinPx','Smallest size (retired)',8,48,1,'Retired: the waves on ä ö ü never switch off by size. Kept so saved takes load; it changes nothing']]],
-  ['Logo',[
-    ['logoRise','Rise and drop',0,0.3,0.005,'First u up, second u down, share of x-height'],
-    ['logoOverlap','Overlap',0,1,0.01,'Slide the second u into the first; past about 0.55 it starts inside it'],
-    ['logoFlip','Second u',[['off','As is'],['on','Flipped']]],
-    ['logoSteam','Steam',[['own','One per u'],['shared','Shared']]],
-    ['logoSteamLevel','Steam level',[['attached','With its u'],['aligned','Aligned']]],
-    ['logoCup','u width',0.8,1.6,0.01,'Logo u against the text u'],
-    ['logoBowl','u shape',[['stem','Stem'],['cup','Cup']]],
-    ['logoHandle','Handle',[['off','Off'],['on','On']]],
-    ['logoSteamWeight','Steam weight',0.25,1,0.01,'Share of the stroke weight'],
-    ['logoSteamGap','Steam gap',-0.2,0.3,0.005,'Space between the rim and the steam; below 0 the waves come closer, down to touching the u\'s, never into them (where they already touch at 0, no closer)'],
-    ['logoSteamEnd','Steam end',[['even','Even'],['taper','Tapered']]],
-    ['logoWaves','Steam waves',[[0,'None'],[1,'One per u'],[2,'Two per u']]],
-    ['logoSteamHeight','Steam height',0.1,0.6,0.005,'Length of the logo\'s waves, share of cap height'],
-    ['logoSteamAmp','Steam amplitude',0.01,0.15,0.002,'Sideways swing of the logo\'s waves'],
-    ['logoSteamCycles','Steam cycles',0.5,2.5,0.05,'Wiggles from bottom to top in the logo\'s waves']]],
   ['Viewing',[
     ['fog','Fog on the dials',0,1,0.01,'Blur and haze over the watch glass'],
     ['dialPixels','MIP dial',[['aa','Antialiased'],['mono','1-bit']]],
@@ -659,7 +703,7 @@ function drawDial(cv,mode){
   ctx.restore();
   const cap=v=>v*k;
   if(P.dialPage==='large1'||P.dialPage==='large2'){drawLargePage(ctx,cap,C,P.dialPage);quantise(ctx,W,mode);return;}
-  drawWordmark(ctx,C,cap(98),cap(34),cap(200),'#FF8A3D','#FFB07A');
+  showWordmark(ctx,C,cap(98),cap(34),cap(200),'#FF8A3D','#FFB07A');
   drawText(ctx,'Löyly · 86°',C,cap(130),cap(18),'#8E98A2',{align:'center'});
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
   drawText(ctx,t,C,cap(238),fitCap(t,cap(330),cap(92)),'#F3F5F7',{align:'center'});
@@ -682,7 +726,7 @@ function quantise(ctx,W,mode){if(!mode)return;/* MIP: snap to 64 colours, or to 
 function drawLargePage(ctx,cap,C,page){
   const t=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`,z=4,col=ZONE[z],grey='#8E98A2',white='#F3F5F7';
   if(page==='large1'){
-    drawWordmark(ctx,C,cap(92),cap(26),cap(170),'#FF8A3D','#FFB07A');
+    showWordmark(ctx,C,cap(92),cap(26),cap(170),'#FF8A3D','#FFB07A');
     drawText(ctx,t,C,cap(194),fitCap(t,cap(330),cap(79)),white,{align:'center'});
     ctx.fillStyle='#3a4148';ctx.fillRect(C-cap(110),cap(213),cap(220),cap(2));
     const hc=cap(79),hs=String(hr),maxW=textWidth('188')*hc,wv=textWidth(hs)*hc,H=cap(36),gap=cap(13),right=C+(H+gap+maxW)/2;
@@ -691,7 +735,7 @@ function drawLargePage(ctx,cap,C,page){
     ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(C-cap(27),cap(333),cap(54),cap(34),cap(9));ctx.fill();
     drawText(ctx,'Z4',C,cap(358),cap(20),'#000',{align:'center'});
   }else{
-    drawWordmark(ctx,C,cap(132),cap(40),cap(260),'#FF8A3D','#FFB07A');
+    showWordmark(ctx,C,cap(132),cap(40),cap(260),'#FF8A3D','#FFB07A');
     drawText(ctx,'Löyly · 86°',C,cap(186),cap(26),white,{align:'center'});
     drawText(ctx,'Round 2 of 3',C,cap(245),cap(26),white,{align:'center'});
     drawText(ctx,'Next: cold 2:00',C,cap(304),cap(26),grey,{align:'center'});
@@ -767,113 +811,22 @@ function buildPix(){
   const cv=document.getElementById('pix');cv.width=Wpx*S;cv.height=off.height*S;cv.style.width=(Wpx*S)+'px';
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,cv.width,cv.height);
 }
-/* logo looks: the current settings with a few logo parameters changed; a click loads them */
-const LOGO_LOOKS=[
-  ['Plain',{logoRise:0,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
-  ['Offset',{logoRise:0.1,logoOverlap:0,logoFlip:'off',logoSteam:'own'}],
-  ['Overlapped',{logoRise:0,logoOverlap:0.4,logoFlip:'off',logoSteam:'shared'}],
-  ['Nested',{logoRise:0.16,logoOverlap:0.62,logoFlip:'off',logoSteam:'own'}],
-  ['Mirrored',{logoRise:0,logoOverlap:0.2,logoFlip:'on',logoSteam:'shared'}],
-  ['Mugs',{logoRise:0,logoOverlap:0,logoFlip:'off',logoCup:1.3,logoBowl:'cup',logoHandle:'on',logoSteamWeight:0.45,logoSteamGap:0.16,logoSteamEnd:'taper'}],
-  ['Chimneys',{logoCup:0.9,logoBowl:'stem',logoHandle:'off',logoSteamWeight:1,logoSteamGap:0.03,logoSteamEnd:'even'}]];
 function withP(o,fn){const keep=P;P={...P,...o};try{return fn();}finally{P=keep;}}
-/* the logo's u: width, stem or cup, handle; cx is the middle of the cup */
-function logoU(){const X=P.xheight,base=LW(0.92)*P.logoCup,hw=P.logoHandle==='on'?P.weight*2.4+X*0.06:0,g=G(base+hw),b=box(base,0,X);
-  if(P.logoBowl==='cup'){const ry=(b.T-b.B)*0.72;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360),[b.R,b.T]]);}
-  else{const ry=(b.T-b.B)*0.5;g.p([[b.L,b.T],...arc(b.cx,b.B+ry,b.rx,ry,180,360,[3])]);g.p(line([b.R,b.T],[b.R,b.B]));}
-  if(hw)g.p(arc(b.R,b.B+(b.T-b.B)*0.56,hw-P.weight/2,(b.T-b.B)*0.33,90,-90));
-  g.cx=base/2;g.cupW=base;return g;}
-function strokeSteam(ctx,lines,w){
-  for(const l of lines){
-    if(P.logoSteamEnd!=='taper'){ctx.lineWidth=w;ctx.beginPath();l.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();continue;}
-    for(let k=0;k<l.length-1;k++){ctx.lineWidth=w*(1-0.65*k/(l.length-1));ctx.beginPath();ctx.moveTo(...l[k]);ctx.lineTo(...l[k+1]);ctx.stroke();}}}
-/* a logo u's strokes as point lists, each segment cut to pieces no longer than w/2 (its ink: discs of radius w/2) */
-function uInk(g){const step=P.weight/2;return g.d.concat(g.c).map(l=>{const out=[l[0]];
-  for(let j=1;j<l.length;j++){const [x0,y0]=l[j-1],[x1,y1]=l[j],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/step));
-    for(let m=1;m<=n;m++)out.push([x0+(x1-x0)*m/n,y0+(y1-y0)*m/n]);}return out;});}
-/* half the ink width at point k of n of a wave drawn by strokeSteam: the widest piece that meets it */
-const steamHalf=(sw,n,k)=>P.logoSteamEnd!=='taper'?sw/2:sw*(1-0.65*Math.max(0,k-1)/(n-1))/2;
-/* how far the logo's waves start above the x-height: the gap plus a stroke weight, as before, but never
-   so low that the wave's ink would enter the u's rim (its ink top is the x-height) */
-const steamLift=()=>Math.max(P.weight*P.logoSteamWeight/2,P.logoSteamGap+P.weight);
-function drawLogo(ctx,W,H,col,steamCol,word='sauuna'){
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  const tall=P.xheight*(1+P.logoRise)+steamLift()+P.logoSteamHeight+0.1;
-  drawWordmark(ctx,W/2,H*0.9-P.logoRise*P.xheight*H*0.7/tall,H*0.78/tall,W*0.92,col,steamCol,word);
-}
-/* the wordmark's layout in its own units (x from the first glyph's origin, y up from the baseline): the glyphs, their
-   x and lift, and the logo's waves as point lists, with their stroke weight */
-function logoLayout(word='sauuna'){
-  const i0=word.indexOf('uu'),gs=layout(word);
-  if(i0>=0){gs[i0]=logoU();gs[i0+1]=logoU();
-    if(P.logoFlip==='on'){const g=gs[i0+1];mapG(g,([x,y])=>[g.w-x,y]);g.cx=g.w-g.cx;}}
-  const pull=i0>=0?P.logoOverlap*(gs[i0].cupW+2*P.spacing):0;
-  const total=gs.reduce((a,g)=>a+adv(g),0)-pull;
-  const dyOf=i=>i===i0?P.logoRise*P.xheight:i===i0+1?-P.logoRise*P.xheight:0;
-  const y0=P.xheight+steamLift(),h=P.logoSteamHeight,amp=P.logoSteamAmp,sw=P.weight*P.logoSteamWeight;
-  const xs=[];let x=0;gs.forEach((g,i)=>{if(i===i0+1)x-=pull;xs.push(x+P.spacing);x+=adv(g);});
-  const waves=[];
-  /* the logo's own waves (logoWaves), not the umlauts': shared over both u's, one more than per u, at least two */
-  if(i0>=0&&P.logoWaves>0){
-    const ca=xs[i0]+gs[i0].cx,cb=xs[i0+1]+gs[i0+1].cx,top=Math.max(dyOf(i0),dyOf(i0+1));
-    const paths=P.logoSteam==='shared'
-      ?steamPaths((ca+cb)/2,0,Math.max(2,P.logoWaves+1),h,amp,P.logoSteamCycles,Math.max(gs[i0].cupW*0.5,Math.abs(cb-ca)/2))
-      :[i0,i0+1].flatMap(i=>steamPaths(xs[i]+gs[i].cx,0,P.logoWaves,h,amp,P.logoSteamCycles,gs[i].cupW*0.42));
-    /* aligned: every wave at the height of the higher u; attached: each at its own u's height */
-    for(const w of paths){const x0=w[0][0];let dy=P.logoSteamLevel==='aligned'?top:Math.abs(x0-ca)<=Math.abs(x0-cb)?dyOf(i0):dyOf(i0+1);
-      /* below a gap of 0, a wave also stays out of both u's ink, the other u's too where it passes over it: every
-         stroke of the u (stems, bowl, handle), sampled at most w/2 apart, a disc of radius w/2 at each sample, and
-         each point of the wave a disc as wide as the widest piece that meets it; never higher than at a gap of 0, so
-         the slider moves the waves steadily (where they already touch at 0, they come no closer), and from 0 up the
-         drawing is as before */
-      if(P.logoSteamGap<0){let need=0;const hw=P.weight/2;
-        for(const i of [i0,i0+1])for(const l of uInk(gs[i]))for(const [ux,uy] of l){const cx=xs[i]+ux,cy=uy+dyOf(i);
-          w.forEach(([x,y],k)=>{const R=hw+steamHalf(sw,w.length,k),dx=Math.abs(x-cx);
-            if(dx<R)need=Math.max(need,cy+Math.sqrt(R*R-dx*dx)-(y+y0+dy));});}
-        dy+=Math.min(need,Math.max(sw/2,P.weight)-steamLift());}
-      waves.push(w.map(([x,y])=>[x,y+y0+dy]));}}
-  return {i0,gs,xs,dyOf,total,waves,sw};
-}
-/* the wordmark centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW; with no `col`, the
-   waves alone */
-function drawWordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
-  const {gs,xs,dyOf,total,waves,sw}=logoLayout(word),sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
-  ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
-  if(col)gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));strokeG(ctx,g,col);ctx.restore();});
-  if(waves.length){ctx.strokeStyle=steamCol;ctx.lineCap='round';for(const w of waves)strokeSteam(ctx,[w],sw);}
-  ctx.restore();
-}
-/* the product page's favicon (tools/specimen.mjs), in two shapes for the owner to pick from: 'uu', the logo's two
-   u's with no waves (owner, 2026-12-23), and 'waves', the logo's three waves alone, their ink box fitted to the
-   square. The page's is the waves in the logo's heat on white (owner, 2026-12-25): the
-   defaults. The font needs no launcher icon, so the lab shows none */
-const FAVICON={heat:['#fff','#d2541a'],orange:['#000','#FF8A3D'],ink:['#fff','#1e1a16']};
-function drawFavicon(cv,scheme='heat',shape='waves'){const [bg,ink]=FAVICON[scheme],ctx=cv.getContext('2d'),W=cv.width;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,W,W);
-  if(shape==='waves'){
-    /* the waves' ink box from their geometry, not from pixels (so no wave is clipped, and the fit does not hang on
-       anti-aliasing): each point widened by half the widest piece that meets it (strokeSteam's taper) */
-    const {waves,sw}=withP({logoWaves:Math.max(1,P.logoWaves)},()=>logoLayout('uu'));if(!waves.length)return;
-    let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
-    for(const w of waves)w.forEach(([x,y],k)=>{const r=steamHalf(sw,w.length,k);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r);});
-    const S=W*4,k=S*0.84/Math.max(x1-x0,y1-y0),tmp=cellCanvas(S,S),t=tmp.getContext('2d');
-    t.translate(S/2,S/2);t.scale(k,-k);t.translate(-(x0+x1)/2,-(y0+y1)/2);t.strokeStyle=ink;t.lineCap='round';
-    withP({logoWaves:Math.max(1,P.logoWaves)},()=>{for(const w of waves)strokeSteam(t,[w],sw);});
-    ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);return;}
-  const tmp=cellCanvas(W*4,W*4),t=tmp.getContext('2d');
-  withP({logoWaves:0,logoSteamHeight:0,logoSteamGap:-1},()=>drawLogo(t,W*4,W*4,ink,ink,'uu'));
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);}
-function buildLogos(){
-  const el=document.getElementById('logos');
-  if(!el.childElementCount)el.innerHTML=LOGO_LOOKS.map(([l],k)=>`<button type="button" class="logo" data-look="${k}" aria-label="Load the ${esc(l)} logo settings"><canvas id="lg_${k}" width="640" height="220"></canvas><span class="hint">${esc(l)}</span></button>`).join('');
-  const ink=getComputedStyle(document.body).color,heat=tok('--heat');
-  LOGO_LOOKS.forEach(([,o],k)=>{const cv=document.getElementById('lg_'+k);withP(o,()=>drawLogo(cv.getContext('2d'),cv.width,cv.height,ink,heat));});
-  const h=document.getElementById('heroLogo');drawLogo(h.getContext('2d'),h.width,h.height,ink,heat);
-  if(lview==='logo'){const a=document.getElementById('pLogoLight'),d=document.getElementById('pLogoDark');
-    drawLogo(a.getContext('2d'),a.width,a.height,ink,heat);drawLogo(d.getContext('2d'),d.width,d.height,'#FF8A3D','#FFB07A');
-    for(const [sh,sc] of [['waves','heat'],['waves','orange'],['waves','ink'],['uu','heat'],['uu','orange'],['uu','ink']])for(const n of [32,16])drawFavicon(document.getElementById(`fav_${sh}_${sc}_${n}`),sc,sh);}
-}
-document.getElementById('logos').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;
-  Object.assign(P,LOGO_LOOKS[+b.dataset.look][1]);syncControls();save();schedule();});
+/* ---------- the logo's artwork, shown on the dials and at the head of the page ---------- */
+/* The logo is drawn in logo/ (logo/logo.html, #21); the lab only shows it, from the copy of logo/sauuna-logo.svg in the
+   block "wordmark", so this page stays one file. The block's data places it: the middle (x), the baseline (y), the cap
+   height and the wordmark's advance width, in the SVG's units. */
+const WORDMARK=(()=>{const el=document.getElementById('wordmark'),{x,y,cap,width,heat}=el.dataset;
+  const paths=[...new DOMParser().parseFromString(el.textContent,'image/svg+xml').querySelectorAll('path')].map(e=>({p:new Path2D(e.getAttribute('d')),
+    heat:e.getAttribute('stroke')===heat,w:+e.getAttribute('stroke-width'),cap:e.getAttribute('stroke-linecap'),join:e.getAttribute('stroke-linejoin')}));
+  return {x:+x,y:+y,cap:+cap,width:+width,paths};})();
+/* centred on cx, baseline at base, cap height `cap` px unless it must shrink to maxW, in the colours given */
+function showWordmark(ctx,cx,base,cap,maxW,ink,heat){const W=WORDMARK,k=Math.min(cap/W.cap,maxW/W.width);
+  ctx.save();ctx.translate(cx,base);ctx.scale(k,k);ctx.translate(-W.x,-W.y);
+  for(const l of W.paths){ctx.strokeStyle=l.heat?heat:ink;ctx.lineWidth=l.w;ctx.lineCap=l.cap;ctx.lineJoin=l.join;ctx.stroke(l.p);}
+  ctx.restore();}
+function buildHero(){const cv=document.getElementById('heroLogo'),ctx=cv.getContext('2d'),W=WORDMARK;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  showWordmark(ctx,W.x,W.y,W.cap,W.width,getComputedStyle(document.body).color,tok('--heat'));}
 
 /* ---------- controls ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -907,56 +860,40 @@ function syncControls(){syncFollow();
 }
 function stepOf(id){for(const [,items] of GROUPS)for(const it of items)if(it[0]===id&&!Array.isArray(it[2]))return it[2]==='waist'?0.005:it[4];return null;}
 
-/* ---------- logo export: the canvas drawing replayed into SVG paths ---------- */
-/* Records the few canvas calls the wordmark uses; points are transformed, so the SVG has no transforms. */
-class SvgCtx{
-  constructor(){this.m=[1,0,0,1,0,0];this.st=[];this.out=[];this.d='';this.lineWidth=1;this.strokeStyle='#000';this.fillStyle='#000';this.lineCap='butt';this.lineJoin='miter';this.miterLimit=10;this.box=[1e9,1e9,-1e9,-1e9];}
-  setTransform(a,b,c,d,e,f){this.m=[a,b,c,d,e,f];}
-  save(){this.st.push({m:[...this.m],lw:this.lineWidth,ss:this.strokeStyle,fs:this.fillStyle,lc:this.lineCap,lj:this.lineJoin});}
-  restore(){const t=this.st.pop();if(!t)return;this.m=t.m;this.lineWidth=t.lw;this.strokeStyle=t.ss;this.fillStyle=t.fs;this.lineCap=t.lc;this.lineJoin=t.lj;}
-  translate(x,y){const[a,b,c,d,e,f]=this.m;this.m=[a,b,c,d,e+a*x+c*y,f+b*x+d*y];}
-  scale(x,y){const[a,b,c,d,e,f]=this.m;this.m=[a*x,b*x,c*y,d*y,e,f];}
-  k(){return Math.hypot(this.m[0],this.m[1]);}
-  tp(x,y){const[a,b,c,d,e,f]=this.m;return[a*x+c*y+e,b*x+d*y+f];}
-  pt(x,y){const[u,v]=this.tp(x,y);this.pts.push([u,v]);return u.toFixed(2)+' '+v.toFixed(2);}
-  beginPath(){this.d='';this.pts=[];}
-  moveTo(x,y){this.d+='M'+this.pt(x,y);}
-  lineTo(x,y){this.d+='L'+this.pt(x,y);}
-  closePath(){this.d+='Z';}
-  arc(x,y,r,a0,a1){const n=32;for(let i=0;i<=n;i++){const a=a0+(Math.min(a1,a0+2*Math.PI)-a0)*i/n;this.d+=(i||!this.d?(i?'L':'M'):'L')+this.pt(x+r*Math.cos(a),y+r*Math.sin(a));}}
-  rect(x,y,w,h){this.moveTo(x,y);this.lineTo(x+w,y);this.lineTo(x+w,y+h);this.lineTo(x,y+h);this.closePath();}
-  grow(pad){for(const[u,v]of this.pts){this.box[0]=Math.min(this.box[0],u-pad);this.box[1]=Math.min(this.box[1],v-pad);this.box[2]=Math.max(this.box[2],u+pad);this.box[3]=Math.max(this.box[3],v+pad);}}
-  stroke(){const w=this.lineWidth*this.k();this.grow(w/2);this.out.push(`<path d="${this.d}" fill="none" stroke="${this.strokeStyle}" stroke-width="${w.toFixed(2)}" stroke-linecap="${this.lineCap}" stroke-linejoin="${this.lineJoin}"/>`);}
-  fill(){this.grow(0);this.out.push(`<path d="${this.d}" fill="${this.fillStyle}"/>`);}
-  clearRect(){}
-  svg(margin=8){const[x0,y0,x1,y1]=this.box,x=x0-margin,y=y0-margin,w=x1-x0+2*margin,h=y1-y0+2*margin;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img" aria-label="sauuna">\n<title>sauuna</title>\n${this.out.join('\n')}\n</svg>\n`;}
-}
-/* The default colours are the page's light-mode ink and heat; variants pass their own. */
-const LOGO_INK='#1e1a16',LOGO_HEAT='#d2541a';
-function logoSVG(ink=LOGO_INK,heat=LOGO_HEAT){const c=new SvgCtx();drawLogo(c,1280,420,ink,heat);return c.svg();}
-function logoPNG(width=2048,ink=LOGO_INK,heat=LOGO_HEAT){
-  /* the PNG is the SVG rasterised, so the two always match */
-  return new Promise(res=>{const svg=logoSVG(ink,heat),m=svg.match(/width="(\d+)" height="(\d+)"/),w=+m[1],h=+m[2],img=new Image();
-    img.onload=()=>{const cv=document.createElement('canvas');cv.width=width;cv.height=Math.round(width*h/w);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);res(cv.toDataURL('image/png'));};
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
-/* Saving: in the artifact viewer through its downloads capability (the viewer confirms); opened as a
-   plain file, through an ordinary download link. Where neither can save, the buttons hide. */
-let saver=null;const dlBar=document.getElementById('dlSvg').parentNode;
-if(window.claude&&typeof claude.use==='function'){dlBar.hidden=true;claude.use('downloads').then(ns=>{saver=ns;dlBar.hidden=!ns;}).catch(()=>{});}
-async function offer(name,data,mime){
-  if(saver){try{await saver.save({filename:name,data});}catch(e){if(e&&['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(e.code))dlBar.hidden=true;}return;}
-  if(window.claude)return;
-  const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-document.getElementById('dlSvg').addEventListener('click',()=>offer('sauuna-logo.svg',logoSVG(),'image/svg+xml'));
-document.getElementById('dlPng').addEventListener('click',async()=>{const u=await logoPNG(),b=await (await fetch(u)).blob();offer('sauuna-logo.png',b,'image/png');});
-window.sauunaLogo={svg:logoSVG,png:logoPNG,load:o=>{P={...PROPOSAL,...loaded(o),...viewOf(P)};syncControls();schedule();}};
+/* ---------- the shapes and the pen, for what is drawn outside this page (logo/) ---------- */
+/* what strokeG does to a canvas for a glyph, as plain data: a list of strokes and fills, each with its path in the
+   glyph's units and its pen, to be replayed on any canvas */
+function penOps(g){const out=[];let path=[];
+  const c={beginPath(){path=[];},moveTo(x,y){path.push(['moveTo',x,y]);},lineTo(x,y){path.push(['lineTo',x,y]);},closePath(){path.push(['closePath']);},
+    arc(...a){path.push(['arc',...a]);},rect(...a){path.push(['rect',...a]);},
+    stroke(){out.push({op:'stroke',path,lineWidth:c.lineWidth,lineCap:c.lineCap,lineJoin:c.lineJoin,miterLimit:c.miterLimit});},fill(){out.push({op:'fill',path});}};
+  strokeG(c,g,null);return out;}
+/* a shape that is not a glyph: its width and open strokes, each a list of points and of arcs, {arc: arc()'s arguments};
+   mirrored left to right if asked, before the pen */
+function shapeG({w,strokes,mirror}){const g=G(w);for(const l of strokes)g.d.push(l.flatMap(p=>Array.isArray(p)?[p]:arc(...p.arc)));
+  return mirror?mapG(g,([x,y])=>[w-x,y]):g;}
+/* window.sauunaLab: `load` puts settings into the controls (tools/check-lab.mjs); `settings` gives the presets, complete,
+   and this browser's saved state; `shapes(settings, list)` gives each glyph (a character) or shape (shapeG) of the list in
+   those settings, its skeleton and its pen's strokes, and leaves the controls alone. A page that embeds the lab asks the
+   last two by message, since a page opened from disk can neither import the lab nor read its window:
+   {sauunaLab: 'settings' | 'shapes', id, args} is answered with {sauunaLab: 'reply', id, value} or {..., error}, and
+   {sauunaLab: 'ready'} says the lab listens. */
+window.sauunaLab=Object.freeze({
+  load:o=>{P={...PROPOSAL,...loaded(o),...viewOf(P)};syncControls();schedule();},
+  settings:()=>({presets:Object.fromEntries(Object.entries(PRESETS).map(([n,o])=>[n,{...PROPOSAL,...loaded(o)}])),saved:savedState()}),
+  shapes:(settings,list)=>withP({...PROPOSAL,...loaded(settings)},()=>list.map(x=>{const g=typeof x==='string'?GLYPHS[x]():shapeG(x);
+    return {w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves,pen:penOps(g)};}))});
+if(window.parent!==window){
+  addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||!m||!['settings','shapes'].includes(m.sauunaLab))return;
+    const r={sauunaLab:'reply',id:m.id};try{r.value=window.sauunaLab[m.sauunaLab](...(m.args??[]));}catch(err){r.error=String(err);}
+    e.source.postMessage(r,'*');});
+  window.parent.postMessage({sauunaLab:'ready'},'*');}
 
-/* ---------- left panel: watch, the glyph sheet itself, or the logo ---------- */
-let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet'||v==='logo')lview=v;}catch(e){}
+/* ---------- left panel: the watches, or the glyph sheet itself ---------- */
+let lview='watch';try{const v=localStorage.getItem('sauuna-lab-view');if(v==='watch'||v==='sheet')lview=v;}catch(e){}
 const sheetBlock=document.getElementById('sheetBlock'),sheetHome=document.getElementById('sheetMoved');
 function showView(){const slot=document.getElementById('sheetSlot'),onLeft=lview==='sheet';
-  document.getElementById('watchView').hidden=lview!=='watch';document.getElementById('logoView').hidden=lview!=='logo';slot.hidden=!onLeft;sheetHome.hidden=!onLeft;
+  document.getElementById('watchView').hidden=lview!=='watch';slot.hidden=!onLeft;sheetHome.hidden=!onLeft;
   if(onLeft&&sheetBlock.parentNode!==slot)slot.append(sheetBlock);
   if(!onLeft&&sheetBlock.parentNode===slot)sheetHome.before(sheetBlock);
   document.getElementById('lv_'+(onLeft?'set':lview)).checked=true;}
@@ -967,7 +904,7 @@ let raf=0;
 function redraw(){raf=0;
   drawDial(document.getElementById('dialA'),null);
   drawDial(document.getElementById('dialM'),P.dialPixels==='mono'?'mono':'mip');
-  fogDials();buildSheet();buildLadder();buildPix();buildLogos();}
+  fogDials();buildSheet();buildLadder();buildPix();buildHero();}
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(redraw);};
 
 buildControls();syncControls();
