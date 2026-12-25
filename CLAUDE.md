@@ -33,7 +33,7 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 - Licences, in three parts (`design.md` §10): the fonts, the text files that ship with them (`OFL.txt`,
   `FONTLOG.txt`, `bundle/`), their sources (`design/`: the lab, the takes; `font/`: the spec) and
   anything generated from them under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
-  code, wherever it lives (`tools/`, the generator, `Makefile`, workflows), and everything else (the rest
+  code, wherever it lives (`tools/`, the generator in it, `Makefile`, workflows), and everything else (the rest
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
   (`logo/`, the product page, the copy in the lab's block `wordmark`), with its drawing code and settings
   (`logo/`): all rights reserved. Under `site/`: `site/specimen/`, drawn from `design/`, under the OFL;
@@ -81,11 +81,12 @@ One integration branch per release, as the family rules and the playbook's `rele
 
 ## Build
 
-Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` once (`npm ci` and
-Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
+Node (22 or newer) and Playwright, pinned by `package-lock.json`; for the font Python (3.9, macOS's own, or newer) and the packages
+`tools/generator/requirements.txt` pins with their hashes, in `.venv/`, which `make` creates by `tools/generator/python.sh`, one
+environment for each Python and set of pins, made again when it no longer runs or was left half installed (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: for now the lab check (#17), the spec check (#3), the logo check (#21) and the site check (#8). The lab check,
+- `make check`: for now the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The lab check,
   `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
   error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
   §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
@@ -125,7 +126,19 @@ distributions install them themselves), then:
   inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's drawing (its `strokeG`, 8 times finer and averaged),
   every character, to 0.15 of a pixel at 100 to the cap height, so an edge 0.002 of the cap height off shows; and the curves turn no
   more at a point than `font/README.md` says. `--spec <file>` checks
-  another copy, `--take <file>` exports another take. The logo check,
+  another copy, `--take <file>` exports another take. The generator check, `make check-font` (`tools/generator/check.py`): the
+  font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0007 of the cap height, by the rule of
+  `font/README.md` and code apart from the generator's, along the edges and on rows a unit apart over each glyph, with the same number
+  of parts and holes; no contour crosses another or itself, each is wound right and has points at
+  its extremes; the outlines are as smooth as the ink (`tools/generator/smoothness.py`, which shares no code with the generator:
+  their direction against that of the ink's edge, 1.8° off at most in a bend and 0.9° along a side, no kink above 2.5°, no
+  turning back, symmetrical parts drawn symmetrically, straight sides straight, and the ink's sharp corners neither rounded nor cut off; distance alone passed a font whose rounds had peaks and facets at large sizes),
+  and a peak, a wave, a corner, a lean and an uneven side put into a ring of its own, a small dot drawn with eight corners, an inner corner cut off or rounded and bowed sides are seen; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
+  control (`prep`, the only program), names and the version in both its places, licence fields (against `OFL.txt`) and
+  characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
+  strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
+  `ots-sanitize` takes both files (no package for Linux arm64: there it says it was not run). `--spec <file>` checks the font of
+  another spec: run it on a few exports far from Take A after a change to the generator. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
@@ -138,6 +151,11 @@ distributions install them themselves), then:
   SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
   hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
   `make check` until `make site` is run and its output committed (expected when #2 lands).
+- `make font`: `build/Sauuna-Regular.ttf` and `.woff2`, `tools/generator/build.py` (#4), from `font/sauuna.json` alone, as
+  `design.md` §8 says; `make clean` removes `build/`. The version is `VERSION`'s, for the font, the bundle and the release;
+  a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
+  To keep it so, the geometry (`ink.py`, `curves.py`, `fit.py`) uses only `+ - * /` and `sqrt`, which round alike everywhere: no
+  `math.sin`, `hypot` or `**`, and no `sum` of floats. A new version of a package may change the bytes; the pins are the same for every Python.
 - `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.
   It refuses settings whose pen the format does not have: taper, flat terminals, heat waves.
 - `make logo`: the logo's files, `tools/logo.mjs` (#21), after a deliberate change to
@@ -166,8 +184,7 @@ distributions install them themselves), then:
 
 Planned by the 0.1.0 issues:
 
-- `make font`: generate `build/Sauuna-Regular.ttf` and `.woff2` from `font/sauuna.json` alone (#4).
-- `make check` grows: character set, outline validity, and the font compared with the lab's drawing
+- `make check` grows: the font compared with the lab's drawing
   (#5, which adds its steps to `build.yml`).
 - `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists; a tag `v<version>` attaches
   the bundle to its GitHub release (#7).
