@@ -8,7 +8,8 @@ lab nor a browser.
 The file is made, not edited: the glyph lab draws the shapes, and `make spec` exports them
 ([`tools/font-spec.mjs`](../tools/font-spec.mjs)) in the settings of
 [`take-a.json`](../design/takes/take-a.json). `make check` exports them again and fails unless the result is this file,
-byte for byte; then it draws every character from this file alone and fails unless the lab's glyph sheet shows the same.
+byte for byte; then it compares its numbers with the lab's own, taken past the export, draws every character from this
+file alone, and fails unless the lab's glyph sheet shows the same.
 
 Copyright 2026 Wacław Kuśnierczyk. The spec is Font Software, under the SIL Open Font License 1.1 with
 Reserved Font Name "Sauuna" ([`OFL.txt`](../OFL.txt)).
@@ -24,7 +25,7 @@ holds nothing that may be skipped, and any change to what it can say changes the
 | `format` | `1` |
 | `licence` | the copyright and the licence, as text |
 | `pen` | how the strokes are inked: `weight`, the stroke's width; `cap` and `join`, both always `"round"` |
-| `metrics` | `capHeight` (always 1), `xHeight`, and the lines the ascenders' ink ends on (`ascender`) and the descenders' (`descender`, below 0) |
+| `metrics` | `capHeight` (always 1), `xHeight`, and the lines the ascenders' ink ends on (`ascender`) and the descenders' (`descender`); always `descender` < 0 < `xHeight` ≤ `capHeight` ≤ `ascender` |
 | `glyphs` | the characters, in the order of §12.1; each as below |
 | `parameters` | the lab's settings the shapes were made with, in the lab's names. For the record: a reader needs none of them |
 

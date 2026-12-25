@@ -114,8 +114,10 @@ distributions install them themselves), then:
   owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The spec check,
   `node tools/font-spec.mjs --check`: the lab, in `design/takes/take-a.json`, exports `font/sauuna.json` byte for byte (it did
   on macOS, Linux arm64 and Linux amd64), so a change to the shapes fails until `make spec` is run and its output committed; and
-  the committed file alone, read and inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's glyph
-  sheet in the file's own settings, every character, to 0.4 of a pixel (0.004 of the cap height). `--spec <file>` checks
+  so that a fault in the export cannot vouch for itself, the file's metrics, pen, settings, advances and points are those the lab
+  gives elsewhere (`window.sauunaGeometry`, the take's settings loaded) to 1e-6 of the cap height, and the file alone, read and
+  inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's glyph sheet, every character, from the
+  same origin, to 0.4 of a pixel (0.004 of the cap height). `--spec <file>` checks
   another copy, `--take <file>` exports another take. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte

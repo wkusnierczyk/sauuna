@@ -4,10 +4,12 @@
 // (design/mocks/glyphs.html, opened from disk in headless Chromium, `window.sauunaLab.spec`), in a take's settings.
 //
 //   node tools/font-spec.mjs            `make spec`: write it, after a change to the shapes or to Take A
-//   node tools/font-spec.mjs --check    `make check`: exporting again gives the committed file, byte for byte; and the
-//                                       file alone, inked by tools/render-spec.mjs, which shares no code with the lab,
-//                                       is what the lab's glyph sheet shows in the file's own settings, character by
-//                                       character; nothing is written
+//   node tools/font-spec.mjs --check    `make check`: exporting again gives the committed file, byte for byte; its
+//                                       numbers are the lab's as the lab gives them elsewhere than in the export
+//                                       (`window.sauunaGeometry`), in the take's settings; and the file alone, inked by
+//                                       tools/render-spec.mjs, which shares no code with the lab, is what the lab's glyph
+//                                       sheet shows, character by character. So a fault in the export cannot vouch for
+//                                       itself. Nothing is written
 //   --take FILE    another take (default design/takes/take-a.json)
 //   --spec FILE    another spec to write or check (default font/sauuna.json)
 //
@@ -34,8 +36,10 @@ const LICENCE = 'Copyright 2026 Wacław Kuśnierczyk. Font Software under the SI
 // How far the ink's share of a pixel of the sheet may be from the spec's. Up to 0.32 is the canvas's own (macOS and Linux):
 // where two strokes share an edge it lays one half-covered pixel over the other, and it samples a pixel in few rows. An
 // edge moved by 0.4 of a pixel, 0.004 of the cap height in the sheet's cells, shows. This is what tells whether the file
-// says everything the pen does; that its numbers are the lab's, the comparison of the bytes tells, exactly.
+// says everything the pen does; its numbers are compared with the lab's as numbers.
 const INK_TOLERANCE = 0.4;
+// How far a number of the spec, or a point, may be from the lab's, in cap heights: what the rounding to 6 decimals moves.
+const ROUNDING = 1e-6;
 // Until #34 lands, Take A still has heat waves on its umlauts, which the font will not: plain dots instead.
 const UNTIL_34 = { steam: 0 };
 
@@ -137,15 +141,19 @@ function difference(have, want) {
   return `the first difference is on line ${i + 1}${at ? `, in the glyph ${at}` : ''}`;
 }
 
-// The spec's glyphs inked by render-spec.mjs into cells like the glyph sheet's, against the sheet in the spec's settings.
+// The spec against the lab in the take's settings: its numbers against window.sauunaGeometry's, which the export does not
+// use, and its glyphs, inked by render-spec.mjs into cells like the glyph sheet's, against the sheet.
 async function compare(page, spec) {
-  const sheet = await page.evaluate(async (parameters) => {
-    window.sauunaLab.load(parameters);
+  const lab = await page.evaluate(async (take) => {
+    window.sauunaLab.load(take);
     for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); // the lab redraws in the next frame
-    const { cap, base } = window.sauunaGeometry.sheetFrame(), rgb = (css) => css.match(/\d+/g).slice(0, 3).map(Number);
-    const ink = rgb(getComputedStyle(document.body).color), xheight = window.sauunaGeometry.metrics().xheight;
+    const G = window.sauunaGeometry, { cap, base } = G.sheetFrame(), rgb = (css) => css.match(/\d+/g).slice(0, 3).map(Number);
+    const ink = rgb(getComputedStyle(document.body).color), { xheight, spacing } = G.metrics();
     const guides = [base, base - cap * xheight, base - cap].map(Math.round);
-    return { cap, base, cells: [...document.querySelectorAll('#sheet canvas')].map((cv) => {
+    // the metrics are where the lab's own letters end, by their ink
+    const ends = (ch) => G.strokeInk(ch).d.flat(), top = (ch) => Math.max(...ends(ch));
+    const metrics = { capHeight: top('H'), xHeight: top('x'), ascender: top('l'), descender: Math.min(...ends('p')) };
+    return { cap, base, spacing, metrics, weight: G.pen().weight, cells: [...document.querySelectorAll('#sheet canvas')].map((cv) => {
       const { width, height } = cv, { data } = cv.getContext('2d').getImageData(0, 0, width, height), cover = [];
       // the ink's share of a pixel: its opacity, or, on a guide line (a row of its own colour, which the ink covers), how
       // far the colour has gone from the line's, read at the row's start, to the ink's
@@ -153,32 +161,43 @@ async function compare(page, spec) {
         const i = (y * width + x) * 4, line = (y * width + 4) * 4;
         cover.push(guides.includes(y) && x >= 4 && x < width - 4 ? (data[line] - data[i]) / (data[line] - ink[0]) : data[i + 3] / 255);
       }
-      return { char: cv.getAttribute('aria-label'), width, height, cover };
+      const label = cv.getAttribute('aria-label'), char = label === 'space' ? ' ' : label, { w, d, c, dots } = G.glyph(char);
+      return { char, width, height, cover, advance: w + 2 * spacing, open: d, closed: c, dots };
     }) };
-  }, spec.parameters);
+  }, take);
 
-  const have = spec.glyphs.map((g) => g.char).join(''), want = sheet.cells.map((c) => (c.char === 'space' ? ' ' : c.char)).join('');
-  if (have !== want) return problems.push(`${name(specFile)} holds the characters "${have}", the glyph sheet "${want}"`);
+  const near = (a, b) => Math.abs(a - b) <= ROUNDING, bad = (what) => problems.push(`${name(specFile)}: ${what}`);
+  for (const [k, v] of Object.entries(lab.metrics)) if (!near(spec.metrics[k], v)) bad(`${k} is ${spec.metrics[k]}, the lab's letters end at ${v}`);
+  if (!near(spec.pen.weight, lab.weight)) bad(`the pen's weight is ${spec.pen.weight}, the lab's ${lab.weight}`);
+  for (const [k, v] of Object.entries(take)) if (spec.parameters[k] !== v) bad(`the parameter ${k} is ${spec.parameters[k]}, the take's ${v}`);
+  const have = spec.glyphs.map((g) => g.char).join(''), want = lab.cells.map((c) => c.char).join('');
+  if (have !== want) return bad(`it holds the characters "${have}", the glyph sheet "${want}"`);
+
   spec.glyphs.forEach((g, n) => {
-    // a cell holds its glyph with the advance centred
-    const { width, height, cover } = sheet.cells[n], scale = sheet.cap, x0 = (width - g.advance * scale) / 2;
-    const mine = inkCoverage(g, spec.pen, { width, height, scale, x0, y0: sheet.base });
-    if (g.char === ' ') {
-      // no ink: its cell shows a bracket, 2 px wide and centred on its ends, over its width without the spacing
-      const inked = cover.flatMap((c, i) => (c > 0.5 ? [i % width] : [])), ends = [Math.min(...inked) + 1, Math.max(...inked)];
-      const own = [x0 + spec.parameters.spacing * scale, width - x0 - spec.parameters.spacing * scale];
-      if (mine.some((c) => c > 0)) problems.push('the space has ink in the spec');
-      if (!ends.every((e, i) => Math.abs(e - own[i]) <= 1)) problems.push(`the space's advance is not the one the glyph sheet shows: its bracket ends at ${ends.join(' and ')} px, not ${own.map((v) => v.toFixed(1)).join(' and ')}`);
-    } else {
-      let off = 0, at = 0, bad = 0;
-      mine.forEach((c, i) => { const d = Math.abs(c - cover[i]); if (d > INK_TOLERANCE) bad++; if (d > off) [off, at] = [d, i]; });
-      if (off > worst.off) worst = { off, char: g.char };
-      if (bad) {
-        const x = (at % width + 0.5 - x0) / scale, y = (sheet.base - Math.floor(at / width) - 0.5) / scale;
-        problems.push(`"${g.char}" from the spec alone is not what the glyph sheet shows: ${bad} pixels differ, most (${off.toFixed(2)} of a pixel) near [${x.toFixed(2)}, ${y.toFixed(2)}]`);
-      }
+    const cell = lab.cells[n];
+    if (!near(g.advance, cell.advance)) bad(`"${g.char}" has the advance ${g.advance}, the lab's is ${cell.advance}`);
+    // every point of a stroke, or dot, is one of the lab's, and the other way round (a point the lab repeats is there once)
+    const at = ([x, y, ...r]) => [x + lab.spacing, y, ...r], within = (p, l) => l.some((q) => Math.hypot(...p.map((v, i) => v - q[i])) <= ROUNDING);
+    const same = (a, b) => a.every((p) => within(p, b)) && b.every((p) => within(p, a));
+    for (const kind of ['open', 'closed', 'dots']) {
+      const [mine, theirs] = kind === 'dots' ? [[g.dots], [cell.dots]] : [g[kind], cell[kind]];
+      if (mine.length !== theirs.length || !mine.every((l, i) => same(l, theirs[i].map(at)))) bad(`"${g.char}" has other points than the lab's in "${kind}"`);
     }
+    // both from one origin: the sheet centres the lab's advance in the cell, whatever the spec says it is
+    const { width, height, cover } = cell, scale = lab.cap, x0 = (width - cell.advance * scale) / 2;
+    const mine = inkCoverage(g, spec.pen, { width, height, scale, x0, y0: lab.base });
     count++;
+    if (g.char === ' ') { // the sheet shows a bracket for its width, not ink
+      if (mine.some((c) => c > 0)) bad('the space has ink');
+      return;
+    }
+    let off = 0, where = 0, differ = 0;
+    mine.forEach((c, i) => { const d = Math.abs(c - cover[i]); if (d > INK_TOLERANCE) differ++; if (d > off) [off, where] = [d, i]; });
+    if (off > worst.off) worst = { off, char: g.char };
+    if (differ) {
+      const x = (where % width + 0.5 - x0) / scale, y = (lab.base - Math.floor(where / width) - 0.5) / scale;
+      problems.push(`"${g.char}" from the spec alone is not what the glyph sheet shows: ${differ} pixels differ, most (${off.toFixed(2)} of a pixel) near [${x.toFixed(2)}, ${y.toFixed(2)}]`);
+    }
   });
 }
 
@@ -189,6 +208,7 @@ if (problems.length) {
 }
 if (args.check) {
   console.log(`font-spec: exporting again gives ${name(specFile)}, byte for byte`);
+  console.log("font-spec: its metrics, pen, settings, advances and points are the lab's own, to 1e-6 of the cap height");
   console.log(`font-spec: ${count} characters inked from it alone match the lab's glyph sheet (no pixel off by more than ${worst.off.toFixed(3)} of its area, "${worst.char}")`);
 } else {
   writeFileSync(specFile, text);

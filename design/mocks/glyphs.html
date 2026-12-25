@@ -1002,8 +1002,9 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
    pen and the lines. Not the export: that is window.sauunaLab.spec (design.md §8, #3) */
 window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
   pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
-  /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), and the rounds' exponent */
-  metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness}),
+  /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), the rounds' exponent, and the
+     space on each side of a glyph */
+  metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness,spacing:P.spacing}),
   /* where a cell of the glyph sheet, as last drawn, has its cap height (cap) and baseline (base), in its pixels */
   sheetFrame:()=>({...sheetFrame}),
   /* the lowest and highest y of each stroke's ink, as strokeG draws it with round joins (exact there): an open stroke's

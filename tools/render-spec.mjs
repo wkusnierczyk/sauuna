@@ -25,10 +25,15 @@ export function readSpec(text) {
   if (s.format !== 1) fail(`the spec's format is ${s.format}, not 1`);
   keys(s.pen, ['weight', 'cap', 'join'], 'the pen');
   number(s.pen.weight, "the pen's weight");
+  if (s.pen.weight <= 0) fail("the pen's weight is not above 0");
   if (s.pen.cap !== 'round' || s.pen.join !== 'round') fail(`the pen's cap and join are ${s.pen.cap} and ${s.pen.join}, not round`);
   keys(s.metrics, ['capHeight', 'xHeight', 'ascender', 'descender'], 'the metrics');
   for (const [k, v] of Object.entries(s.metrics)) number(v, `the metrics' ${k}`);
-  if (s.metrics.capHeight !== 1) fail('the cap height is not 1');
+  const { capHeight, xHeight, ascender, descender } = s.metrics;
+  if (capHeight !== 1) fail('the cap height is not 1');
+  if (!(descender < 0 && 0 < xHeight && xHeight <= capHeight && capHeight <= ascender)) {
+    fail(`the metrics are out of order: descender ${descender}, baseline 0, x-height ${xHeight}, cap height ${capHeight}, ascender ${ascender}`);
+  }
   if (!Array.isArray(s.glyphs)) fail('the glyphs are not a list');
   const seen = new Set();
   for (const g of s.glyphs) {
@@ -38,6 +43,7 @@ export function readSpec(text) {
     if (seen.has(g.code)) fail(`${name} is there twice`);
     seen.add(g.code);
     number(g.advance, `${name}'s advance`);
+    if (g.advance <= 0) fail(`${name}'s advance is not above 0`);
     for (const [kind, least] of [['open', 2], ['closed', 3]]) {
       if (!Array.isArray(g[kind])) fail(`${name}'s "${kind}" is not a list`);
       for (const l of g[kind]) {
@@ -47,6 +53,7 @@ export function readSpec(text) {
       }
     }
     lists(g.dots, 0, 3, `${name}'s dots`);
+    if (g.dots.some(([, , r]) => r <= 0)) fail(`${name} has a dot whose radius is not above 0`);
   }
   return s;
 }
