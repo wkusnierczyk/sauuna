@@ -34,7 +34,7 @@ const FAVICON={heat:['#fff','#d2541a'],orange:['#000','#FF8A3D'],ink:['#fff','#1
    piece, so they join without a kink. A corner stays one: the letters' are right angles, where the points of the tightest
    round the settings allow turn by half that. A segment of LONG or more is a
    straight line. Lengths are in cap heights */
-const NEAR=1e-4,LONG=0.1,TURN=Math.cos(65*Math.PI/180);
+const NEAR=1e-4,FLAT=5e-5,LONG=0.1,TURN=Math.cos(65*Math.PI/180);
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.sqrt(dot(a,a)),unit=a=>{const l=len(a);return [a[0]/l,a[1]/l];};
 const along=(a,d,k)=>[a[0]+d[0]*k,a[1]+d[1]*k];
 const bezier=([a,b,c,d],t)=>{const u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i]);};
@@ -63,6 +63,12 @@ function curved(path){const shut=path[path.length-1][0]==='closePath';
   const p=[];for(const [f,x,y] of path)if(f!=='closePath'&&!(p.length&&len(sub([x,y],p[p.length-1]))<1e-9))p.push([x,y]);
   if(shut&&len(sub(p[0],p[p.length-1]))>1e-9)p.push(p[0]);
   const n=p.length-1;if(n<2||path.some(([f])=>f!=='moveTo'&&f!=='lineTo'&&f!=='closePath'))return path;
+  /* the flats exactly flat: at a round's top or side, the points beside it within FLAT of its line go onto it. Edges that run
+     all but together, as two strokes' do at a joint, leave a faint streak inside the ink in Chromium; edges that run as one do not */
+  const q=k=>shut?(k+n)%n:k;
+  for(let e=0;e<n;e++)for(const c of [0,1]){const off=k=>p[q(k)]?p[q(k)][c]-p[e][c]:NaN;if(!(off(e-1)*off(e+1)>=0))continue;
+    for(const d of [1,-1])for(let k=e+d;Math.abs(k-e)<n&&Math.abs(off(k))<FLAT;k+=d)p[q(k)]=p[q(k)].map((v,i)=>i===c?p[e][c]:v);}
+  if(shut)p[n]=p[0];
   const h=[],u=[];for(let i=0;i<n;i++){const d=sub(p[i+1],p[i]);h.push(len(d));u.push(unit(d));}
   /* the direction at each point, or none at a corner or an end: a straight line's beside one, level or upright at the top, the
      bottom and the sides of a round, elsewhere that of the parabola through the point and its neighbours */
