@@ -8,7 +8,9 @@
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
-// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. And
+// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. Under
+// every preset, and Take A with flat terminals and with taper, no glyph's drawn ink passes its advance, and at the ends
+// of the controls the r is sound by rules of its own (#38). And
 // a saved state from before the logo left the lab (#21) loads with its logo settings dropped, and one with a Waists mode
 // its row does not offer loads it as Own (#34). And the bar that saves
 // the owner's choices (#33) sends them when asked, and only then, to a stand-in for the artifact's database.
@@ -314,7 +316,8 @@ try {
   //   the tops of the bowls of 5 and 6, and - – + · on the 8's waist;
   // - P's and R's bowls deliberately larger than B's lower bowl, and R's as tall as P's;
   // - the comma's ink ends at the parentheses' depth, both as drawn (strokeInk), with any terminals and taper;
-  // - the arches of n h m r and the bowls of u y spring from their stems at one height;
+  // - the arches of n h m and the bowls of u y spring from their stems at one height (r's arm is not of this family: it
+  //   springs higher, by rules of its own, below, #38);
   // - the dots: j's, and the umlauts', at the height of the i's dot: in Take A as it loads, two dots and no waves
   //   (design.md §5), and in every other setting with Waves set to None; the umlauts' two with clear space between their
   //   ink, and centred on their letter as the i's is on its stem.
@@ -462,7 +465,7 @@ try {
         if (pen.terminals === 'round' && pen.taper === 0) at('comma depth', "the parentheses' ink bottom at -0.16", paren, -0.16);
         // arches and bowls spring at one height
         const spring = g('n').d[1][0][1];
-        for (const [ch, y] of [['h', g('h').d[1][0][1]], ['m', g('m').d[1][0][1]], ['m (second arch)', g('m').d[2][0][1]], ['r', g('r').d[1][0][1]], ['u', g('u').d[0][1][1]], ['y', g('y').d[0][1][1]]])
+        for (const [ch, y] of [['h', g('h').d[1][0][1]], ['m', g('m').d[1][0][1]], ['m (second arch)', g('m').d[2][0][1]], ['u', g('u').d[0][1][1]], ['y', g('y').d[0][1][1]]])
           at('springs', `${ch} springs at n's height`, y, spring);
         // and each arch or bowl springs at one height on both sides: its arc's ends at 180° and at 0° (or 360°)
         for (const [ch, l, k] of [['n', g('n').d[1], -2], ['h', g('h').d[1], -2], ['m', g('m').d[1], -2], ['m (second arch)', g('m').d[2], -2], ['u', g('u').d[0], -1], ['y', g('y').d[0], -1]])
@@ -502,6 +505,91 @@ try {
       if (name === TAKE) report.push(`family rules: ${fams.size} families (${[...fams].join(', ')})`);
     }
     report.push(`family rules: ${rules} rules checked in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')})`);
+  })();
+  // No glyph's ink passes its advance, left or right (#38: the arm of r did, by 0.10 in Take A, and rn read as m). The
+  // advance is the glyph's width and Spacing on each side of it; the ink is as drawn, terminals and taper counted, to a
+  // pixel at 2000 px a cap height. Under every preset, and Take A with flat terminals and with two tapers. KNOWN lists
+  // what is known to pass it, on which side, and by how much at most: named in the report, a problem if it passes by more, or no longer
+  // (then it comes off the list).
+  await (async () => {
+    const FLAT = `${TAKE}, flat terminals`;
+    // the 2's sharp corner is mitred at the lower left, which only flat terminals draw; nothing ships with them (§4.11)
+    const KNOWN = { [FLAT]: { 2: { left: 0.015 } } };
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    const presets = await page.evaluate(() => window.sauunaLab.settings().presets);
+    const settings = [...Object.entries(presets), [FLAT, { ...take, terminals: 'flat' }],
+      ...[0.05, 0.8].map((v) => [`${TAKE}, taper 0.85 over ${v}`, { ...take, taper: 0.85, taperLength: v, taperAt: 'both' }])];
+    const glyphs = REQUIRED.filter((c) => c !== 'space'), known = [];
+    for (const [name, o] of settings) {
+      const over = await page.evaluate(([o, glyphs]) => {
+        window.sauunaLab.load(o);
+        const G = window.sauunaGeometry;
+        return glyphs.map((ch) => { const [x0, , x1] = G.ink(ch); return [ch, -x0 - o.spacing, x1 - G.glyph(ch).w - o.spacing]; });
+      }, [o, glyphs]);
+      for (const [ch, left, right] of over) {
+        for (const [side, by] of Object.entries({ left, right })) {
+          const leave = KNOWN[name]?.[ch]?.[side], what = `${ch} by ${by.toFixed(4)} on the ${side}`;
+          if (!(by <= (leave ?? 0) + INK_EPS)) problems.push(`in ${name}, ink passes the advance: ${what}${leave ? `, more than the ${leave} known` : ''}`);
+          else if (leave && by <= INK_EPS) problems.push(`in ${name}, ${ch} no longer passes its advance on the ${side}: take it off the known list`);
+          else if (leave) known.push(`${what} in ${name}`);
+        }
+      }
+    }
+    report.push(`ink inside the advance: ${glyphs.length} glyphs in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')}); known to pass it: ${known.join(', ') || 'none'}`);
+  })();
+  // The r by its own rules (#38, design.md §4.11), from the skeletons, at both ends and the middle of every control that
+  // shapes it, in every combination, and under every preset, to EPS:
+  // - its arm springs from the stem 0.22 of the x-height box from the top, so higher than n's arch;
+  // - its skeleton stays half a weight inside its own box, so its ink, with round joins, stays in it: it needs none of
+  //   the spacing;
+  // - the arm ends lower than its top (it turns down) and, ink to ink, a quarter of a weight clear of the stem, or r is as
+  //   wide as n, the most it may be, and the arm's end clear by half of n's counter; only where n's counter is closed too
+  //   (a weight near the width of the letter) is nothing promised;
+  // - the notch where the arm meets the stem is no deeper than n's: how far the ink's upper edge, of round pens, dips
+  //   under the x-height between the stem and the middle of the arch.
+  await (async () => {
+    const out = await page.evaluate((EPS) => {
+      const { presets } = window.sauunaLab.settings(), A = presets['Take A'], sets = Object.entries(presets), bad = [];
+      const range = (id) => { const { min, max } = document.getElementById(id); return [+min, (+min + +max) / 2, +max]; };
+      let grid = [[]];
+      for (const id of ['weight', 'width', 'xheight', 'squareness', 'aperture', 'join']) grid = grid.flatMap((g) => range(id).map((v) => [...g, [id, v]]));
+      for (const g of grid) sets.push([g.map(([k, v]) => `${k} ${v}`).join(', '), { ...A, ...Object.fromEntries(g) }]);
+      const notch = ({ d }, w, X) => {
+        const pts = [], L = d[0][0][0], mid = d[1].reduce((a, p) => (p[1] > a[1] ? p : a))[0];
+        for (const l of d.slice(0, 2)) for (let i = 1; i < l.length; i++) {
+          const [[x0, y0], [x1, y1]] = [l[i - 1], l[i]], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (w / 20));
+          for (let k = 0; k <= n; k++) { pts.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); }
+        }
+        let low = 0;
+        for (let i = 0; i <= 40; i++) {
+          const x = L + (mid - L) * i / 40;
+          low = Math.max(low, X - Math.max(...pts.filter((p) => Math.abs(p[0] - x) < w / 2).map((p) => p[1] + Math.sqrt(w * w / 4 - (p[0] - x) ** 2))));
+        }
+        return low;
+      };
+      let asWide = 0, closed = 0;
+      for (const [name, s] of sets) {
+        const [r, n] = window.sauunaLab.shapes(s, ['r', 'n']), w = s.weight, X = s.xheight, h = X - w, [stem, arm] = r.d, end = arm[arm.length - 1];
+        const ok = (rule, good, got) => { if (!good) bad.push(`in ${name}: ${rule} (${got})`); };
+        const spring = X - w / 2 - 0.22 * h, xs = r.d.flat().map((p) => p[0]), clear = end[0] - stem[0][0] - w, counter = n.w - 2 * w;
+        ok("its arm springs from the stem, 0.22 of the x-height box from the top, higher than n's arch",
+          Math.abs(arm[0][0] - stem[0][0]) <= EPS && Math.abs(arm[0][1] - spring) <= EPS && arm[0][1] > n.d[1][0][1], `${arm[0]}`);
+        ok('its ink stays in its box', Math.min(...xs) >= w / 2 - EPS && Math.max(...xs) <= r.w - w / 2 + EPS, `${Math.min(...xs)} to ${Math.max(...xs)} in ${r.w}`);
+        ok('its arm ends lower than its top', end[1] < X - w / 2 - EPS, `${end[1]}`);
+        const wide = Math.abs(r.w - n.w) <= EPS;
+        if (wide) asWide++;
+        ok('it is no wider than n', r.w <= n.w + EPS, `${r.w} against ${n.w}`);
+        ok("its arm's end is a quarter of a weight clear of the stem, or it is as wide as n", clear >= w / 4 - EPS || wide, `${clear}`);
+        if (counter <= EPS) closed++;
+        else if (wide) ok("as wide as n, its arm's end is clear of the stem by half of n's counter", clear >= counter / 2 - EPS, `${clear}, n's counter ${counter}`);
+        const [a, b] = [notch(r, w, X), notch(n, w, X)];
+        ok("its notch is measured, and no deeper than n's", Number.isFinite(a) && Number.isFinite(b) && a <= b + 1e-3 * w, `${a} against ${b}`);
+      }
+      return { bad, sets: sets.length, asWide, closed };
+    }, EPS);
+    for (const b of out.bad.slice(0, 10)) problems.push(`the r, ${b}`);
+    if (out.bad.length > 10) problems.push(`the r: ${out.bad.length - 10} more failures of its rules`);
+    report.push(`the r: its own rules checked in ${out.sets} settings, every preset and the ends of its controls (in ${out.asWide} it is as wide as n, in ${out.closed} of them n's counter is closed)`);
   })();
   // The Waists row of P and R shows the share P is drawn at (bowlShare()), and "held" where the floor holds it.
   await (async () => {

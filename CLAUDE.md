@@ -102,9 +102,13 @@ distributions install them themselves), then:
   height, and their ink as drawn on them, exact with round joins (no overshoot; a taper may leave an open
   stroke's ink short of the line by taper × w/2 at most; flat terminals: the centre lines only); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
-  depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dot of `j` and the
+  depth; the arches of `n h m` and the bowls of `u y` springing at one height; the dot of `j` and the
   umlauts' dots at the height of the `i`'s, the umlauts' two apart and centred on their letter (in Take A
-  as it loads, with no waves; elsewhere with Waves set to None). It
+  as it loads, with no waves; elsewhere with Waves set to None). Under every preset, and Take A with flat
+  terminals and with taper, no glyph's drawn ink passes its advance, but for a list of known ones the check
+  names (Take A's `2` with flat terminals). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
+  (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the
+  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
