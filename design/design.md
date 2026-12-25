@@ -1,8 +1,8 @@
 # Sauuna. Design
 
 Status: Draft  
-Version: 0.4  
-Date: 2026-12-24  
+Version: 0.5  
+Date: 2026-12-25  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
@@ -14,7 +14,7 @@ Glyph mock: [mocks/glyphs.html](mocks/glyphs.html)
 2. [The name](#2-the-name)
 3. [Scope](#3-scope)
 4. [Design considerations](#4-design-considerations)
-5. [Heat waves on the umlauts](#5-heat-waves-on-the-umlauts)
+5. [The umlauts](#5-the-umlauts)
 6. [The logo](#6-the-logo)
 7. [Parameters](#7-parameters)
 8. [Pipeline](#8-pipeline)
@@ -63,37 +63,37 @@ Roughly in order of effect on reading small, blurred text:
 2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`.
 3. **Counters.** Room inside `o d b p 0 8 6 9`. Heavier strokes add contrast but eat counters, so the weight is chosen per size, slightly heavier at the smallest.
 4. **Even strokes.** Monolinear, or nearly: thin parts disappear on a small or blurred screen.
-5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures: `1` with a flag and a foot, `7` with a straight stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
-6. **Width and spacing.** Normal to slightly wide, not condensed; generous spacing at small sizes, since touching letters merge when blurred. **All figures one width** (tabular), so ticking numbers never shift.
+5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures, as Take A draws them: `1` with a flag and no foot, `7` with a curved stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
+6. **Width and spacing.** Normal to slightly wide, not condensed; generous spacing at small sizes, since touching letters merge when blurred: 0.16 of the cap height between two stems (Take A, owner, 2026-12-25; it was 0.10, where common sans serifs have 0.18 to 0.24). **All figures one width** (tabular), so ticking numbers never shift.
 7. **Roundness.** Below about one pixel a corner radius disappears, so roundness shows through rounded terminals and soft corners, and through superelliptic curves (squarish rounds, as in DIN or B612). Squarish rounds also sit better on the pixel grid than circles. A fully geometric face (circular `o`, single-storey `a`) looks calm but has a small x-height and ambiguous shapes; humanist faces read best small.
 8. **Terminals.** Horizontal or rounded stroke ends stay crisp; angled cuts become jagged in a bitmap.
 9. **Pixel fit.** Below about 20 px the automatic conversion turns muddy; those sizes are tuned by hand. On MIP displays, check with few colours and little antialiasing.
-10. **Character.** Warmth comes from the soft corners and the steam (§5), not from quirks in the letters: legibility first. Tapered stroke ends are an experiment that works against even strokes (4): a thinned end is the first part blur and small pixels lose, so taper belongs at display sizes, if anywhere.
+10. **Character.** Warmth comes from the soft corners, not from quirks in the letters: legibility first. Tapered stroke ends are an experiment that works against even strokes (4): a thinned end is the first part blur and small pixels lose, so taper belongs at display sizes, if anywhere.
 11. **Shared heights** (owner, 2026-12-23, #26). Features a reader compares line up exactly, by rule, not by eye: each family computes its height from one value, for every setting, and `make check` holds it to 1e-9 of the cap height under every preset.
     - **Lowercase middles:** the bar that closes `a`'s bowl and `e`'s bar lie on the centre line of the `s`'s middle stroke (`s` leads; Waists, "s middle").
     - **The lines, without overshoot:** every round and arch (`o c e s a d b p q g`, the bowls of `u y`, the arches of `n m h r`, and the capitals and figures likewise) has its ink exactly on the baseline, the x-height or the cap height. No round overshoots: squarish rounds have long flat tops and bottoms, which need none (7), and at watch sizes an overshoot is a fraction of a pixel that only blurs the line (9). `a`'s bowl sits on the baseline. Their stroke's centre line lies half a weight inside the line, so an untapered pen with round ends and joins draws its ink exactly on it (with flat terminals the mitred joins of a sampled curve pass it by under 3e-7; flat terminals are out of scope, below). With taper (10), an open stroke thins toward its free ends, and where the taper reaches a round's top or bottom its ink stops short of the line, by at most taper × half a weight, never past it; closed rounds are never tapered and stay on the line.
     - **Capital middles:** `B`'s waist, the bars of `E F G H`, `K`'s junction, `M`'s vertex, `S`'s waist, `X`'s crossing and `Y`'s fork on the 8's waist.
     - **Figures:** the 2's hook (the bottom of the superellipse its hook is drawn on, as the 3's upper bowl bottoms there; the drawn hook turns into the diagonal at −32° on it, above the waist: 0.036 above in Take A, the 2's look), the 3's middle, the bowls of `5` and `6`, and `- – + × ·` on the 8's waist; the colon's dots at the centres of its bowls (§12.1).
-    - **`P` and `R`** (owner, 2026-12-24): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R` draws `P`'s bowl (one setting, Waists' "P R bowl"). `P` takes its height from Waists, but its bowl is never less than 0.01 of the cap height taller than the larger of `B`'s two bowls: a continuous floor, which holds it at a high waist with `P` low (Take A at a waist of 0.66) or at a low waist with `P` at Match (0.46), and never lets it close at the baseline. Take A's and the presets' bowls lie above the floor (Heavy's nearest: 0.016 taller than `B`'s lower bowl). The margin, 0.01, can be changed.
-    - **Springs:** the arches of `n h m r` and the bowls of `u y` leave their stems at one height, half the x-height.
+    - **`P` and `R`** (owner, 2026-12-24; the bowl's height 2026-12-25): their bowls deliberately larger than `B`'s lower bowl, and not like its upper bowl either; `R` draws `P`'s bowl (one setting, Waists' "P R bowl"). `P` takes its height from Waists, but its bowl is never less than 0.01 of the cap height taller than the larger of `B`'s two bowls: a continuous floor, which holds it at a high waist with `P` low (the Proposal at a waist of 0.66) or at a low waist with `P` at Match (0.46), and never lets it close at the baseline. Take A's bowl has a height of its own (Own, 0.245), as the owner saved it on 2026-12-25: 0.680 tall, 0.140 taller than `B`'s lower bowl, deeper than the 0.626 (Follow) kept the day before. It and the presets' bowls lie above the floor (Heavy's nearest: 0.016 taller than `B`'s lower bowl). The margin, 0.01, can be changed.
+    - **Springs:** the arches of `n h m` and the bowls of `u y` leave their stems at one height, half the x-height.
+    - **`r` on its own** (owner, 2026-12-25, #38), out of the springs on purpose. Its arm was a piece of `n`'s arch and ran on into the next letter, past the advance in Take A, so `rn` read as `m` (5). The arm is now an arc of its own that turns down at its end, as the ends of `a c s` do. It turns within 0.22 of the x-height (between the strokes' centres), about as deep as the `s`'s upper bowl, so it springs higher than `n`'s arch, and the space under it stays open: that keeps `r` apart from `n`, and `rn` from `m`. Its top is on the x-height as every arch's is. Its ink stays inside `r`'s own width, and the arm's end a quarter of a weight clear of the stem: where a heavy or narrow setting would bring it closer (Softer and Heavy among the presets), `r` is just that much wider, but never wider than `n`. An `r` as wide as `n` may have its arm's end nearer to the stem than that, but clear of it by at least half of `n`'s counter, turned further down if need be (a low squareness with a wide aperture turns it down a little in a narrower `r` too); only where `n`'s own counter is closed (a weight of 0.46 of the width or more) does `r`'s close too. No preset is that heavy. Take A needs none of this: its arm's end is two weights clear.
+    - **Inside the advance** (#38): no glyph's ink passes its advance, left or right, in Take A or any preset, so no letter runs into the next.
     - **Under the baseline:** the comma's ink ends at the parentheses' depth (−0.16 with round ends).
-    - **Dots** (owner, 2026-12-24): the umlauts' dots, where they replace the waves (Waves: None), and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03.
+    - **Dots** (owner, 2026-12-24): the umlauts' dots (§5) and the dot of `j` sit at the height of the `i`'s dot: the x-height plus 1.6 weights plus 0.03.
 
     Apart on purpose: the `9`'s bowl, the `6`'s turned, so it is large (5) and its bottom is not on the waist; the `4`'s bar, low under its open top (5); `A`'s crossbar, low, so the triangle above it stays a counter (3); `W`'s middle vertex, a point, not a bar. `t` has no rule: it need not reach the ascender. Flat terminals are not aligned: their stems end half a weight short of the lines, and nothing ships with them.
 
-## 5. Heat waves on the umlauts
+## 5. The umlauts
 
-The heat waves live on the umlauts, not on the `u` (owner, 2026-12-19).
+`ä ö ü` carry two plain dots (owner, 2026-12-25, #34).
 
-- **`u` is always plain.** Text that needs a `u` gets the ordinary letter, at every size.
-- **`ä ö ü` carry heat waves in place of the diaeresis**: always two short waves, where the two dots would be, drawn with the steam parameters (§7). Small, they read as a diaeresis, which is what they stand for; large, they read as steam. The double reading is the point: "löyly" carries its steam.
-- **The waves end at the ascender at most** (owner, 2026-12-19): at the ascenders' ink, tapered or not, for round and flat terminals alike, whatever the steam height and gap say; below it, the height control shapes them. A wave is never shorter than the dots it replaces (owner, 2026-12-20), and never reaches into the letter. Where the room between the letter and the ascender is too small for a wave a dot long (a dot's diameter plus the wave's pen), the ascender and the letter win and the wave fills the room. Where not even the wave's pen fits (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), the letter still wins: the wave lies flat on the letter's top, as tall as its pen, and passes the ascender by the shortfall only.
-- **An app asks for a steamy letter by writing the umlaut.** The sauna app writes `ü` where it wants the waves, and `u` everywhere else. No OpenType feature is involved, so the waves survive Garmin's bitmap pipeline, which keeps no features.
-- **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps cannot ask.
-- **The waves never switch off by size.** They are the letter's mark, as the dots are. The steam threshold of the mock (`steamMinPx`) no longer applies to them.
+- **The dots** are round, as the `i`'s is, and sit at its height (§4.11), apart and centred over the letter, at every size.
+- **No heat waves in the font.** From 2026-12-19 the umlauts were to carry two short heat waves in place of the dots, small a diaeresis, large steam. The owner chose plain dots in the lab.
+- **The lab keeps the waves as an option** (Steam, §7), off in Take A, for trying and for settings saved with them: always two, ending at the ascenders' ink at most, and never reaching into the letter. Only at extreme settings, where not even the waves' pen fits between the letter and the ascenders (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), do they pass the ascenders, by the shortfall.
+- **`u` is always plain**, at every size.
+- **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps, which keep no OpenType features, cannot ask.
 - **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).
-- **No waves on the figures.** They stay plain for legibility.
-- **The logo keeps its own steam:** three waves over the pair of u's, drawn as artwork (§6), not as text. Its waves have parameters of their own (number, height, amplitude, cycles), so tuning the umlauts' waves never changes the logo.
+- **The steam is the logo's:** three waves over the pair of u's, drawn as artwork (§6), not as text, with parameters of their own.
 
 ## 6. The logo
 
@@ -102,7 +102,7 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 - **Rise and drop:** the first u raised, the second lowered.
 - **Overlap:** the second u slid into the first, from touching, through sharing a stem, to starting inside the first u's opening.
 - **Flip:** the second u mirrored, so its stem is on the left and the pair is symmetric.
-- **Steam:** none, one or two waves per u, each u with its own, or one group shared over both (one wave more than per u, at least two: Take A's three); aligned at one height above the higher u, or each wave at a constant distance above its own u; the waves' height, amplitude and cycles, independent of the umlauts' waves.
+- **Steam:** none, one or two waves per u, each u with its own, or one group shared over both (one wave more than per u, at least two: Take A's three); aligned at one height above the higher u, or each wave at a constant distance above its own u; the waves' height, amplitude and cycles.
 - **Vessel:** the u's width, a plain stem or a round cup, and a handle.
 - **Steam weight, gap and end:** how heavy the waves are, how far above the rim they start, and whether they taper.
 
@@ -124,7 +124,7 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Width | glyph width, as a share of the cap height; figures share one width |
 | x-height | lowercase height, as a share of the cap height |
 | Squareness | the superellipse exponent of every round: 2 is a circle, higher is squarer |
-| Aperture | how far `c e s 2 3 5 6 9` open |
+| Aperture | how far `c e s 2 3 5 6 9` open, and how far the end of `r`'s arm turns down |
 | Waists | the waist of `8` (where its bowls meet), and the height of the middle part of `2 3 4 5 6 9`, `A B E F G H K M P R S W X Y` and `a e s` (bar, bowl, junction, fork or vertex), each its own, following the waist with its own offset, or matching it; `6 9` and `a` can also match the 8's top bowl; `a` and `e` can follow the `s`'s middle, as the presets do; `P` and `R` share one row, which the floor of §4.11 holds above `B`'s bowls; and the marks between figures (§12.1): `- – + × ·` on the waist, the dots of `:` and the upper dot of `;` at the centres of the 8's bowls, the ink of `° ′ ' "` ending at the cap height as drawn, whatever the terminals and taper, each matching by default or at a height of its own |
 | a bowl to stem | how far the bowl of `a` stops short of its stem; 0 puts the bowl's side on the stem |
 | Terminals | round or flat stroke ends |
@@ -132,8 +132,8 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10); a tip is (1 − taper) of the weight |
-| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (the logo's row) |
-| The logo's, in `logo/` | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
+| Steam | what `ä ö ü` carry (§5): dots, as in Take A and the font, or, in the lab only, two heat waves, with their amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (the logo's row) |
+| The logo's, in `logo/` | letter spacing (its own, so the font's does not move it), rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
 Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). A take holds no logo settings: Take A's are in `logo/take-a-logo.json`. `takes/README.md` lists the rules that keep a take reproducible.
 
@@ -187,7 +187,7 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 | Question | Notes |
 |---|---|
 | Trademark | A search in IGE and EUIPO before registering or selling under the name. The OFL release itself sells nothing. |
-| Capital umlauts | `Ä Ö Ü` with waves need room above the capitals; a design of their own, after 0.1.0. |
+| Capital umlauts | `Ä Ö Ü` need room above the capitals for their dots; a design of their own, after 0.1.0. |
 | Characters beyond the app's | Latin accents, more punctuation, symbols: wanted, not scheduled. |
 | Weights | One Regular in 0.1.0; a Bold, or a weight per size, later. |
 | Text and display | Whether the face splits into a text style for the watch (even strokes) and a display style for the logo and large sizes (taper), drawn from the same skeletons. |
@@ -200,7 +200,7 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 The first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
-- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü` with heat waves; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`. The no-break space (U+00A0) is mapped to the space's glyph; it is not a character of the lab or the spec.
+- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`. The no-break space (U+00A0) is mapped to the space's glyph; it is not a character of the lab or the spec.
 - **Punctuation off the baseline follows the waist and the bowls** (owner, 2026-12-19), so it sits in the same geometry as the figures it stands between (`12:45`, `2× 3:00`, `-5°`):
   - the dashes, `+`, `×` and `·` are centred on the 8's waist (§7, Waists);
   - the colon's dots sit at the centres of the 8's two bowls; the semicolon's upper dot sits like the colon's;
@@ -233,7 +233,7 @@ The version is semantic: 0.x while the shapes may still change; a change to a sh
 A page for the font, not for the app, on GitHub Pages (`wkusnierczyk.github.io/sauuna`), built from `site/` in the repository:
 
 - what Sauuna is for: reading a watch in the sauna, through fog, without glasses;
-- a specimen set in the font itself: the alphabet, the figures, the umlauts' heat waves, a sample at watch sizes, the logo;
+- a specimen set in the font itself: the alphabet, the figures, the umlauts, a sample at watch sizes, the logo;
 - what makes it legible (§4), briefly;
 - **Download**, pointing at the latest release's bundle;
 - the licence, and a link to the repository.
