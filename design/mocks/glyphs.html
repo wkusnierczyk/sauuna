@@ -827,6 +827,7 @@ function drawGlyphCell(cv,ch,fr){
   if(ch===' '){const a=Math.round(x0+P.spacing*cap),b=Math.round(x0+(P.spacing+g.w)*cap),y=Math.round(base),h=Math.round(cap*0.12);
     ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,y-h);ctx.lineTo(a,y);ctx.lineTo(b,y);ctx.lineTo(b,y-h);ctx.stroke();}
 }
+let sheetFrame=null;   /* the frame the sheet was last drawn in */
 function buildSheet(){
   const el=document.getElementById('sheet');if(!el.childElementCount){el.innerHTML=sheetChars.map((c,i)=>`<div class="cell"><canvas id="g${i}" width="172" height="172" aria-label="${c===' '?'space':esc(c)}"></canvas>${c===' '?'<span>space</span>':''}</div>`).join('');}
   const alts=[['0','zero','plain'],['0','zero','dot'],['0','zero','slash'],['1','oneFoot','on'],['1','oneFoot','off'],['4','four','open'],['4','four','closed'],['7','seven','straight'],['7','seven','curved'],['a','aStorey','double'],['a','aStorey','single'],['l','lTail','on'],['l','lTail','off'],['I','iSerif','on'],['I','iSerif','off'],['ä','steam'],['ö','steam'],['ü','steam']];
@@ -834,7 +835,7 @@ function buildSheet(){
   /* ä ö ü (no value): drawn in the current settings, so the waves the Steam controls set are shown */
   if(!ae.childElementCount)ae.innerHTML=alts.map(([c,k,v],i)=>`<div class="cell"><canvas id="a${i}" width="172" height="172" aria-label="${c} ${k} ${v??''}"></canvas><span>${c}${v==null?'':' · '+String(v)}</span></div>`).join('');
   const alt=([,k,v],fn)=>v==null?fn():withP({[k]:v},fn);
-  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);
+  const fr=cellFrame([...sheetChars.map(c=>GLYPHS[c]()),...alts.map(a=>alt(a,()=>GLYPHS[a[0]]()))],172,172);sheetFrame=fr;
   sheetChars.forEach((c,i)=>drawGlyphCell(document.getElementById('g'+i),c,fr));
   alts.forEach((a,i)=>alt(a,()=>drawGlyphCell(document.getElementById('a'+i),a[0],fr)));
 }
@@ -919,17 +920,31 @@ function penOps(g){const out=[];let path=[];
    mirrored left to right if asked, before the pen */
 function shapeG({w,strokes,mirror}){const g=G(w);for(const l of strokes)g.d.push(l.flatMap(p=>Array.isArray(p)?[p]:arc(...p.arc)));
   return mirror?mapG(g,([x,y])=>[w-x,y]):g;}
+/* the font's spec in the current settings, its numbers not yet rounded: the pen, the metrics, every character of the
+   sheet, and the settings. The format is font/README.md's; tools/font-spec.mjs writes the file. A glyph's x runs from the
+   start of its advance, so the space on its left is in its points. The format's pen is round and of one width, so
+   settings that draw with any other are refused, not exported as something they are not */
+function fontSpec(){const gs=sheetChars.map(ch=>[ch,GLYPHS[ch]()]),wavy=gs.filter(([,g])=>g.waves.length).map(([ch])=>ch),
+    no=[P.taper>0&&`tapered strokes (taper ${P.taper}; it must be 0)`,P.terminals!=='round'&&`${P.terminals} terminals (they must be round)`,
+      wavy.length&&`heat waves on ${wavy.join(' ')} (Waves, steam, must be 0: dots)`].filter(Boolean);
+  if(no.length)throw new Error(`the font's spec cannot hold ${no.join(', nor ')}`);
+  const at=([x,y,...r])=>[x+P.spacing,y,...r];
+  return {pen:{weight:P.weight,cap:'round',join:'round'},metrics:{capHeight:1,xHeight:P.xheight,ascender:ASC,descender:DESC},
+    glyphs:gs.map(([char,g])=>({char,advance:adv(g),open:g.d.map(l=>l.map(at)),closed:g.c.map(l=>l.map(at)),dots:g.dots.map(at)})),
+    parameters:Object.fromEntries(Object.entries(P).filter(([k])=>!VIEW_KEYS.includes(k)))};}
 /* window.sauunaLab: `load` puts settings into the controls (tools/check-lab.mjs); `settings` gives the presets, complete,
    and this browser's saved state; `shapes(settings, list)` gives each glyph (a character) or shape (shapeG) of the list in
-   those settings, its skeleton and its pen's strokes, and leaves the controls alone. A page that embeds the lab asks the
-   last two by message, since a page opened from disk can neither import the lab nor read its window:
+   those settings, its skeleton and its pen's strokes, and leaves the controls alone; so does `spec(settings)`, the font's
+   spec in those settings (fontSpec). A page that embeds the lab asks the
+   middle two by message, since a page opened from disk can neither import the lab nor read its window:
    {sauunaLab: 'settings' | 'shapes', id, args} is answered with {sauunaLab: 'reply', id, value} or {..., error}, and
    {sauunaLab: 'ready'} says the lab listens. */
 window.sauunaLab=Object.freeze({
   load:o=>{P={...PROPOSAL,...loaded(o),...viewOf(P)};syncControls();schedule();},
   settings:()=>({presets:Object.fromEntries(Object.entries(PRESETS).map(([n,o])=>[n,{...PROPOSAL,...loaded(o)}])),saved:savedState()}),
   shapes:(settings,list)=>withP({...PROPOSAL,...loaded(settings)},()=>list.map(x=>{const g=typeof x==='string'?GLYPHS[x]():shapeG(x);
-    return {w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves,pen:penOps(g)};}))});
+    return {w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves,pen:penOps(g)};})),
+  spec:settings=>withP({...PROPOSAL,...loaded(settings)},fontSpec)});
 if(window.parent!==window){
   addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||!m||!['settings','shapes'].includes(m.sauunaLab))return;
     const r={sauunaLab:'reply',id:m.id};try{r.value=window.sauunaLab[m.sauunaLab](...(m.args??[]));}catch(err){r.error=String(err);}
@@ -984,11 +999,13 @@ function tick(ts){if(ts-lastTick>1000){lastTick=ts;secs=secs>0?secs-1:15*60;hr=M
   drawDial(document.getElementById('dialA'),null);drawDial(document.getElementById('dialM'),P.dialPixels==='mono'?'mono':'mip');}
   requestAnimationFrame(tick);}
 /* read-only geometry for the checks (tools/check-lab.mjs): a glyph's skeleton in the current settings, as a copy, the
-   pen and the lines. Not the export: that is window.sauunaModel (design.md §8, #3) */
+   pen and the lines. Not the export: that is window.sauunaLab.spec (design.md §8, #3) */
 window.sauunaGeometry=Object.freeze({glyph:ch=>{const g=GLYPHS[ch]();return JSON.parse(JSON.stringify({w:g.w,d:g.d,c:g.c,dots:g.dots,waves:g.waves}));},
   pen:()=>({weight:P.weight,terminals:P.terminals,taper:P.taper,taperAt:P.taperAt,taperLength:P.taperLength}),
   /* the lines the glyphs stand on, in cap heights (the cap height is 1, the baseline 0), and the rounds' exponent */
   metrics:()=>({xheight:P.xheight,ascender:ASC,descender:DESC,squareness:P.squareness}),
+  /* where a cell of the glyph sheet, as last drawn, has its cap height (cap) and baseline (base), in its pixels */
+  sheetFrame:()=>({...sheetFrame}),
   /* the lowest and highest y of each stroke's ink, as strokeG draws it with round joins (exact there): an open stroke's
      from strokeYs (caps, butt corners, taper), a closed one (never capped or tapered) half a weight past its skeleton.
      Flat terminals draw mitred joins, which neither models: a polyline's vertex there passes these by under 3e-7 */
