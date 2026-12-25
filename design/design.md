@@ -60,7 +60,7 @@ Every glyph the app draws must be in the set: the degree sign, `ö` of löyly an
 Roughly in order of effect on reading small, blurred text:
 
 1. **x-height.** A tall lowercase relative to the capitals: bigger shapes in the same line height. The largest single gain at small sizes.
-2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`.
+2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`. This is the aim: Take A's present settings are on the closed side, with `c` and `e` open, but `a`, the right of `s`, `6` and `9` fairly closed.
 3. **Counters.** Room inside `o d b p 0 8 6 9`. Heavier strokes add contrast but eat counters, so the weight is chosen per size, slightly heavier at the smallest.
 4. **Even strokes.** Monolinear, or nearly: thin parts disappear on a small or blurred screen.
 5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures, as Take A draws them: `1` with a flag and no foot, `7` with a curved stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
@@ -143,13 +143,24 @@ Once the parameters settle, the generator writes the font with `fontTools`, and 
 
 ## 8. Pipeline
 
-The glyph lab is the source of the shapes. The generator reads them from it, so the lab and the font cannot drift.
+The font is built from its spec, `font/sauuna.json`; the glyph lab makes the spec (owner, 2026-12-25). The lab is a tool and the spec is its outcome, and they are kept apart: the spec is complete and committed, so building the font needs neither the lab nor a browser. A shape is changed in the lab, or by a setting of Take A, and exported again, never edited in the spec or in the generator.
 
-1. **Export** the skeletons: the lab, opened headless with a take loaded (Take A for 0.1.0), writes every glyph's skeleton as JSON: its advance, open and closed polylines, dots (the umlauts' among them, §5), and the pen (weight, terminals). One function on the page does this (`window.sauunaModel`), and its output format is versioned with the font.
-2. **Generate** the outlines (Python): each stroke is expanded by its pen into an outline, round or flat at the ends and the joins as the terminals say, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the take.
-3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
-4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
-5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
+1. **Export** the spec (`make spec`): the lab, opened headless with a take loaded (Take A for 0.1.0), gives every character of the set as its code point, advance and strokes (open and closed polylines, dots), with the pen, the metrics and the settings they came from (`window.sauunaLab.spec`), and `tools/font-spec.mjs` writes them to `font/sauuna.json`. Its format, versioned by a number in the file, is documented in [`font/README.md`](../font/README.md). The pen is round and of one width, the only one the font uses: settings that draw with another (taper, flat terminals, heat waves) are refused. `make check` exports again and fails unless the committed file comes out byte for byte; and, so that a fault in the export cannot vouch for itself, it compares the file's metrics, pen, advances and points with the lab's own, taken past the export, and inks every character from the file alone, by code that shares nothing with the lab, and compares it with the lab's drawing.
+2. **Generate** the outlines (`make font`; Python, `tools/generator/`), from the spec alone. A format, a pen or a key it does not know is refused, and so is a spec whose characters are not exactly §12.1's, in its order (`tools/generator/characters.py`, the one list of them the generator and its check share).
+   - **One shape per glyph.** The generator follows the edge of the ink that the spec's rule describes ([`font/README.md`](../font/README.md)), so strokes and dots that meet or cross are one outline from the start and no overlap is left to remove. Every edge is found, those of holes included; strokes that only just share a side are one shape. Outer contours run clockwise and holes anticlockwise, as TrueType wants.
+   - **Curves** are quadratic, cut at the corners, at the ends of straight lines and at the extremes, which always have a point. Between two cuts, a curve has off-curve points only, so rounding puts no kink in it.
+   - **Tolerance:** an outline is nowhere further than 0.0015 of the cap height (about one unit) from the ink of the spec, the rounding to whole units included. `make check` measures it.
+   - **What it refuses**, naming the glyph: ink that whole units cannot draw, such as a dot with a radius below 0.004 of the cap height, a pen thinner than 0.03, or parts joined by a neck less than about a unit wide. What it still draws wrong, `make check` finds. A hole less than about a unit across is filled, which is within the tolerance.
+   - **Units:** 1000 to the em, the cap height at 700. Heights are rounded together over the whole font, so those equal in the spec (§4.11) are equal in the font.
+3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`:
+   - **Vertical metrics** are the ink's: the ascent is the highest point of any glyph (the dots of `Ä Ö Ü`, 1.252 of the cap height in Take A; the ascenders end at 1.04), the descent the lowest, the same in `hhea` and in both sets of `OS/2`. Nothing is clipped, and a watch's line holds the ink and nothing more; the dots of `Ä Ö Ü` make it 0.2 of the cap height taller than those of `i j ä ö ü` would (1.51, not 1.31). The space between lines is a line gap apart from them, which makes a line 1.2 em.
+   - **Advances** are the spec's, rounded; all ten figures are one width.
+   - **Names:** family Sauuna, style Regular, the copyright with the reserved name, the OFL and its URL; embedding is unrestricted. The version is the file `VERSION`'s at the repository's root, the one place it is written, for the bundle and the release too; the font says it as `Version 0.0100; 0.1.0`, the number first being the one in its `head` table, which grows with every release (0.1.1 is 0.0101).
+   - **Characters:** exactly §12.1's, the no-break space, which has the space's glyph, and `.notdef`, a box as tall as the capitals, which stands for any other character. No kerning, no features.
+   - **No hinting, but dropout control:** drawn in one bit a pixel, without greys, a stroke thinner than a pixel can fall between the pixels' centres and vanish, as in `8` and `A` at 9 to 12 px to the em. The font's only program (`prep`, seven bytes, the usual one for unhinted fonts) turns on the filling of such gaps at every size. It moves no point.
+   - **Reproducible:** the same spec, version and pinned packages (`tools/generator/requirements.txt`) give the same bytes on macOS and Linux. The dates in the font are fixed, not the build's.
+4. **Check** (`make check`): the font the generator builds is compared with the ink of the spec, by code apart from the generator's, along both their edges and on rows a unit apart over the whole glyph, on which the separate parts and the holes are counted too; its outlines do not cross and are wound right; its heights, metrics, names and characters are right; building twice gives the same bytes; and OpenType Sanitizer, the check browsers make, takes both files (where it is to be had: not on Linux arm64). With step 1's check this holds the font to the lab's drawing: the spec is what the lab draws, to about 0.002 of the cap height, and the font is the ink of the spec, to 0.0015, each by code that shares nothing with what it checks, the reading of the spec included. A third comparison, of the font with the lab, would see nothing those two miss, so there is none. The characters that differ are drawn in `build/differences/`, both drawings laid over each other, and CI keeps those pictures.
+5. **Bundle and release** (§12; `make bundle`, `tools/bundle/`): the font files, the licence, the notes and a specimen, in one zip on the GitHub release. The specimen is set in the TTF itself, by FreeType. The same sources give the same zip, byte for byte, on macOS and Linux.
 6. **On the watch**, the app rasterises the release's TTF with the Garmin playbook's font pipeline: `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
 
 ## 9. Testing
@@ -165,7 +176,7 @@ The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (ow
 
 The repository is licensed in three parts (owner, 2026-12-20):
 
-- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes) and **anything generated from them** (such as `build/skeletons.json`) under the OFL, as above.
+- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes; `font/`: the spec the font is built from, §8) and **anything generated from them** under the OFL, as above.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
 - **Except the logo, wherever it appears** (`logo/`, the product page, the copy of the SVG the lab shows), with its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 
@@ -188,7 +199,7 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 The first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
-- **Characters:** `A`–`Z`; `a`–`z`; `Ä Ö Ü`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
+- **Characters:** `A`–`Z`; `a`–`z`; `Ä Ö Ü`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`. The no-break space (U+00A0) is mapped to the space's glyph; it is not a character of the lab or the spec.
 - **Punctuation off the baseline follows the waist and the bowls** (owner, 2026-12-19), so it sits in the same geometry as the figures it stands between (`12:45`, `2× 3:00`, `-5°`):
   - the dashes, `+`, `×` and `·` are centred on the 8's waist (§7, Waists);
   - the colon's dots sit at the centres of the 8's two bowls; the semicolon's upper dot sits like the colon's;
@@ -212,7 +223,9 @@ Sauuna-0.1.0/
   specimen.png       every character, and a sample at watch sizes
 ```
 
-The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes.
+The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes. These texts are for anyone who downloads the font: they do not speak of the sauna app or of the tools the font is made with (the owner's wish).
+
+A tag `v<version>` on `main` publishes the release (`.github/workflows/release.yml`), after every check has passed on it. A tag that is not the file `VERSION`'s or not on `main`, or an entry not yet dated, is refused.
 
 The version is semantic: 0.x while the shapes may still change; a change to a shape is a minor version, a fix to a file that leaves the shapes alone a patch. The sauna app pins a release, as it would pin a face from `google/fonts`.
 

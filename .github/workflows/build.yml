@@ -1,19 +1,14 @@
-# Build and check (#17). Every pull request, and every push to a dev-* release branch
-# (the playbook's release.md, step 4), runs `make check`.
+# Build and check (#17, #5). Every pull request, and every push to a dev-* release branch
+# (the playbook's release.md, step 4), runs `make font check`: the font built from its
+# spec, the release's bundle packed from it, and every check there is. The Makefile and CLAUDE.md (Build) say what each check
+# holds. -k (keep going) runs the others when one fails, so one run shows everything.
 #
-# For now that is three checks. The glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
-# opens from disk in headless Chromium with no page error, console error or failed
-# request, every cell of its glyph sheet and its alternates has ink, and so does every
-# cell of the sheet once the Take A preset is loaded. The lab is the source of the
-# shapes, so a broken lab on dev-0.1.0 would carry into every later issue. The logo
-# (tools/logo.mjs --check, #21): logo/ is what its code and settings draw. And the
-# product page's pictures (tools/specimen.mjs --check, #8): the lab redraws site/'s
-# specimen, logo, favicons and page, which must equal the committed ones. Later issues
-# add their steps here: exporting the skeletons (#3), generating the fonts (#4), and
-# `make font check` with the comparison and the artifacts (#5). The tag's release
-# workflow is #7's.
+# The artifacts: `fonts`, the TTF and the WOFF2 as built, of a failed run too; `bundle`, the
+# release's zip (#7), of a run whose checks passed, for release.yml, which runs this whole
+# workflow on a release's tag and publishes that zip; and, when a check fails, `differences`: a picture of every character that is not what it should be
+# (build/differences/) and the product page as the lab draws it now (build/site-check/).
 #
-# The check needs no network: tools/check-lab.mjs answers the lab's Google Fonts
+# The checks need no network: tools/check-lab.mjs answers the lab's Google Fonts
 # stylesheet with an empty one, refuses any other request that is not a local file, and
 # runs Chromium with no host resolution.
 #
@@ -21,33 +16,39 @@
 # job for billing ("recent account payments have failed or your spending limit needs to
 # be increased"), so the red `build` check on a PR is that refusal, not a check result.
 # The owner plans to make the repository public at the 0.1.0 release; until the refusal
-# is resolved, each PR shows `make check` run locally.
+# is resolved, each PR shows `make font check` run locally.
+#
+# The runner is named, not ubuntu-latest, which moves to a new Ubuntu by itself (it is 26.04
+# as of December 2026): a change of system is a change here, as a new version of anything else.
 #
 # Actions pinned by commit SHA, the release trailing, as in the Garmin faces' workflows:
 # a tag is mutable, a SHA is not. Playwright is pinned by package-lock.json, and its
 # Chromium is cached under that lockfile's hash, so a Playwright bump fetches the
-# browser that version expects.
+# browser that version expects. The Python packages are pinned with their hashes in
+# tools/generator/requirements.txt; make puts them into .venv/, from pip's cache.
 name: build
 
 on:
   push:
     branches: ['dev-*']
   pull_request:
+  workflow_call:  # release.yml, on a tag
 
 permissions:
   contents: read
 
 # A newer push to the same PR supersedes its run, running or pending. A push to dev-* has
 # a group of its own commit, so no later push cancels or replaces it, even while it is
-# pending: every merge commit there keeps its own build.
+# pending: every merge commit there keeps its own build. A release's run, called from
+# release.yml, has its tag's: the ref is in the group too.
 concurrency:
-  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: build-${{ github.ref }}-${{ github.event_name != 'pull_request' && github.sha || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -58,6 +59,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # Any Python from 3.9 on builds the same bytes; one is named so that a change of the
+      # runner's own is not a change here.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: tools/generator/requirements.txt
 
       - name: Install the Node packages
         run: npm ci
@@ -78,5 +87,30 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Check
-        run: make check
+      - name: Build the font and check
+        run: make -k font check
+
+      - name: Keep the fonts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fonts
+          path: build/Sauuna-Regular.*
+          if-no-files-found: ignore  # the run that built none has failed already
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: bundle
+          path: build/Sauuna-*.zip
+          if-no-files-found: error
+
+      - name: Keep the pictures of what differs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: differences
+          path: |
+            build/differences/
+            build/site-check/
+          if-no-files-found: ignore  # a check can fail without one

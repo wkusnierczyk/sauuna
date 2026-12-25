@@ -60,7 +60,7 @@ kinds of change:
   exactly: a point at a quadrant angle had landed off its height by the rounding of a near-zero sine raised to a power,
   which at `join` below 1, where a curve is squared against a stem, is large; such points now move along the flat run
   or stem (by up to 0.034 in the old Take A, at `join` 0.5). The drawing is unchanged; the skeletons, which the
-  generator reads, change.
+  font's spec is exported from (`font/sauuna.json`), change.
 - **A new Waists option, which Take A and the presets choose:** "s middle" for `a` and `e` (their middle on the
   centre line of the `s`'s middle stroke). A take saved before keeps its own options, and a saved state or take that lacks
   a `waistFrom_*` key loads it with its default from before (Own for most), as it did: the presets set the new modes
