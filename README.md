@@ -72,7 +72,9 @@ system libraries Chromium needs (with sudo); on other distributions, install the
 make setup   # once: npm ci and Playwright's headless Chromium
 make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
              # that its marks and shared heights sit where design.md says, to 1e-9,
-             # and that the product page's pictures in site/ are what the lab draws now
+             # that logo/ is what the logo's code and settings draw now,
+             # and that the product page's pictures in site/ are what the lab and the logo draw now
+make logo    # redraw the logo's files, after a deliberate change to the logo; then make site
 make site    # redraw the product page's pictures from the lab, after a change to the shapes
 ```
 
@@ -90,12 +92,12 @@ Planned for 0.1.0, not there yet:
 | Path | What |
 |:--|:--|
 | [`design/`](design/) | the design ([`design.md`](design/design.md), authoritative on the font), the glyph lab (`mocks/glyphs.html`) and its saved takes (`takes/`) |
-| [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its drawing code moves here from the lab ([#21](https://github.com/wkusnierczyk/sauuna/issues/21)) |
-| [`tools/`](tools/) | scripts the build runs: the lab check and the product page's pictures (`specimen.mjs`) now, the generator later |
-| [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab (`make site`) |
+| [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its page with the controls (`logo.html`, opened in a browser), its drawing code (`logo.js`) and its settings (`take-a-logo.json`) |
+| [`tools/`](tools/) | scripts the build runs: the lab check, the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`) now, the generator later |
+| [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab and the logo's code (`make site`) |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
 | `.github/workflows/` | CI: `make check` on every pull request; the product page's deployment |
-| `Makefile`, `package.json` | the build: `make setup`, `make check`, `make site` |
+| `Makefile`, `package.json` | the build: `make setup`, `make check`, `make logo`, `make site` |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |
 | `CLAUDE.md` | instructions for the AI assistant that works on this repository |
 
@@ -112,9 +114,8 @@ Copyright 2026 Wacław Kuśnierczyk.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and
   **everything else** (the rest of `site/`, this README, `CLAUDE.md`, ...) are under the MIT licence:
   [`LICENSE`](LICENSE).
-- **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and
-  settings, which move from the lab into `logo/` in
-  [#21](https://github.com/wkusnierczyk/sauuna/issues/21): all rights reserved, under neither licence.
+- **Except the logo, wherever it appears** (`logo/`, the product page, the copy the glyph lab shows), with
+  its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 - **Under `site/`**, the product page: `site/specimen/`, drawn from `design/` by `tools/specimen.mjs`,
   under the OFL; `site/fonts/`, Atkinson Hyperlegible, Copyright 2020 Braille Institute of America,
   Inc., under its own OFL ([`site/fonts/AtkinsonHyperlegible-OFL.txt`](site/fonts/AtkinsonHyperlegible-OFL.txt));

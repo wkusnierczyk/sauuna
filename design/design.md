@@ -108,13 +108,15 @@ The wordmark "sauuna" is drawn once, as an image, so it can do what text cannot.
 
 The vessel and the steam decide what the pair reads as. Narrow u's with a stem, and heavy waves starting at the rim, read as two chimneys; wide round cups with a handle, and light tapered waves starting above the rim, read as two mugs. Both suit a sauna, since a wood-fired one has a chimney.
 
-**The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, for the typeface and the sauna app alike, and so is its variant for dark backgrounds, the same drawing in ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme colours), also as SVG and PNG. Other colour variants follow as they are needed.
+**The default logo** is Take A's (§7): the two u's raised and lowered and overlapped, three tapered waves of steam aligned above them, in ink and heat. It is in `logo/` as SVG and PNG, with the code that draws it and its settings (`logo/take-a-logo.json`), for the typeface and the sauna app alike, and so is its variant for dark backgrounds, the same drawing in ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme colours), also as SVG and PNG. Other colour variants follow as they are needed.
+
+The logo is drawn in `logo/`, not in the glyph lab (#21), so that the artwork, all rights reserved (§10), stays apart from the font's sources: `logo/logo.html`, opened from disk, has the logo's controls, and takes the letters `s a n` and the pen from the lab, so they have one source. The lab only shows the finished logo, from a copy of the SVG, on its dials and at its head, whatever its own settings. `make check` fails when the drawing and the files in `logo/` differ, whether the logo's settings changed or the letters.
 
 The logo parameters change only the wordmark: text set in Sauuna keeps the `u` of §5. The font needs no launcher icon (the sauna app has its own). The product page's favicon is the logo's three waves alone, in the logo's heat (`#d2541a`) on white (owner, 2026-12-25): the two u's without waves, the first choice (2026-12-23), looked crowded at 16 px. The waves' gap above the u's (Steam gap) may go below 0, bringing them closer, down to touching the u's but never into them (where a setting already has them touching at 0, as a handle can with Attached waves, they come no closer).
 
 ## 7. Parameters
 
-The face is generated from code: each glyph is a skeleton of lines and superelliptic arcs, stroked with a round or flat pen. A few numbers shape every glyph at once, which makes "a little more open" one change and keeps fog comparisons cheap. The mock exposes them:
+The face is generated from code: each glyph is a skeleton of lines and superelliptic arcs, stroked with a round or flat pen. A few numbers shape every glyph at once, which makes "a little more open" one change and keeps fog comparisons cheap. The mock exposes them, and the logo's page (`logo/logo.html`) the last row's:
 
 | Parameter | What it changes |
 |---|---|
@@ -130,10 +132,10 @@ The face is generated from code: each glyph is a skeleton of lines and superelli
 | Joins | where a curve meets a stem in `a b d g h m n p q r u y`: from a notch on the outside (the crotch, 1) to closed (0) |
 | Figure details | `1` flag and foot, `0` plain or dotted, `4` open or closed and the slant of its arm, `7` straight or curved |
 | Taper | how far the free ends of strokes thin, over what length, at both ends or the upper or lower only (§4.10); a tip is (1 − taper) of the weight |
-| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (Logo) |
-| Logo | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
+| Steam | the heat waves on `ä ö ü` (§5): two waves or none (the dots), amplitude, wavelength, height (to the ascender at most) and gap; the logo's steam has parameters of its own (the logo's row) |
+| The logo's, in `logo/` | rise and drop, overlap, flip, own or shared steam, how many waves (none, one or two per u; shared, one more than per u and at least two), their height, amplitude and cycles, steam aligned or with its u, u width, stem or cup, handle, steam weight, gap and end; the wordmark only (§6) |
 
-Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). `takes/README.md` lists the rules that keep a take reproducible.
+Settings kept for reference are saved as takes in `takes/`, one complete JSON file each in the mock's parameter names, and appear as presets in the mock: Take A (2026-12-19). A take holds no logo settings: Take A's are in `logo/take-a-logo.json`. `takes/README.md` lists the rules that keep a take reproducible.
 
 Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
 
@@ -163,7 +165,7 @@ The repository is licensed in three parts (owner, 2026-12-20):
 
 - **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes) and **anything generated from them** (such as `build/skeletons.json`) under the OFL, as above.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
-- **Except the logo, wherever it appears** (`logo/`, the product page), and the logo's drawing code and settings, which move from the lab into `logo/` in [#21](https://github.com/wkusnierczyk/sauuna/issues/21): all rights reserved, under neither licence. Until #21 lands they are still in the lab and in the takes' `logo*` keys, and stay all rights reserved there.
+- **Except the logo, wherever it appears** (`logo/`, the product page, the copy of the SVG the lab shows), with its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 
 Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tools/specimen.mjs`, under the OFL; `site/fonts/`, Atkinson Hyperlegible, Copyright 2020 Braille Institute of America, Inc., under its own OFL (`site/fonts/AtkinsonHyperlegible-OFL.txt`); the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the rest of `site/` under MIT.
 

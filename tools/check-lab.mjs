@@ -7,7 +7,8 @@
 // settings made through the controls, it checks the rules of §12.1 for the punctuation off the baseline,
 // numerically, from the lab's skeletons and its drawn ink; and under every preset and one more setting, the
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
-// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots.
+// baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. And
+// a saved state from before the logo left the lab (#21) loads with its logo settings dropped.
 //
 //   node tools/check-lab.mjs [path/to/glyphs.html]    (default: design/mocks/glyphs.html)
 //
@@ -24,7 +25,7 @@
 //
 // Exit status: 0 when the lab passes, 1 when it fails, 2 when the check itself cannot run.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -309,7 +310,7 @@ try {
     const preset = (name) => page.locator(`#presets button[data-preset="${name}"]`).click({ timeout: CLICK_MS });
     // Take A's saved settings with some changed, through the lab's loader: for values the sliders' steps cannot hold
     const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
-    const load = (o) => page.evaluate((o) => window.sauunaLogo.load(o), { ...take, ...o });
+    const load = (o) => page.evaluate((o) => window.sauunaLab.load(o), { ...take, ...o });
     const settings = [
       ...presets.map((name) => [name, () => preset(name)]),
       [`${TAKE} at weight 0.2, x-height 0.6, squareness 2.5, waist 0.5`, async () => {
@@ -481,7 +482,7 @@ try {
     const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
     for (const [name, o, held] of [[TAKE, {}, false], [`${TAKE} at waist 0.66, P at Match`, { waist: 0.66, waistFrom_P: 'match' }, true]]) {
       const got = await page.evaluate((o) => {
-        window.sauunaLogo.load(o);
+        window.sauunaLab.load(o);
         const G = window.sauunaGeometry, l = G.glyph('P').d[0], ys = l.map((p) => p[1]), w = G.pen().weight;
         return { text: document.getElementById('o_waist_P')?.textContent ?? '', share: (l[l.length - 1][1] - w / 2) / (1 - w) };
       }, { ...take, ...o });
@@ -492,21 +493,66 @@ try {
   })();
   // A saved state or take from before #26 lacks the keys the presets now set (waistFrom_* for the middles), so it
   // must load with the modes those keys had by default then, not the presets' rules: loaded through the lab's own
-  // loader (window.sauunaLogo.load, as hot reload and saved states merge over the defaults), each Waists row shows
+  // loader (window.sauunaLab.load, as hot reload and saved states merge over the defaults), each Waists row shows
   // its old mode. (That such a state then draws as before, but for the glyph fixes design/takes/README.md lists, was
   // proved once against dev-0.1.0's lab, #26.)
   await (async () => {
     const LEGACY = { 2: 'own', 3: 'match', 4: 'own', 5: 'own', 69: 'own', A: 'own', B: 'match', E: 'own', F: 'own', G: 'own', H: 'own', K: 'own',
       M: 'own', P: 'own', S: 'match', W: 'own', X: 'own', Y: 'own', a: 'own', e: 'own', s: 'match' };
     const got = await page.evaluate((keys) => {
-      if (typeof window.sauunaLogo?.load !== 'function') return null;
-      window.sauunaLogo.load({ weight: 0.13 });
+      if (typeof window.sauunaLab?.load !== 'function') return null;
+      window.sauunaLab.load({ weight: 0.13 });
       return Object.fromEntries(keys.map((k) => [k, document.querySelector(`input[name="waistFrom_${k}"]:checked`)?.value]));
     }, Object.keys(LEGACY));
-    if (!got) return problems.push('the lab exposes no window.sauunaLogo.load for the legacy check');
+    if (!got) return problems.push('the lab exposes no window.sauunaLab.load for the legacy check');
     const off = Object.keys(LEGACY).filter((k) => got[k] !== LEGACY[k]);
     for (const k of off) problems.push(`a saved state without waistFrom_${k} loads it as ${got[k]}, not ${LEGACY[k]} as before #26`);
     report.push(`legacy states: ${Object.keys(LEGACY).length - off.length}/${Object.keys(LEGACY).length} Waists rows load with their modes from before #26`);
+  })();
+  // The logo is not the lab's (#21, logo/): a saved state or take from before it that still carries logo* keys, or the
+  // Logo panel, loads with them dropped, the rest as saved, and the lab opens on the watches. Nor does the lab's
+  // source name any such key, in a preset or elsewhere (its source, since its own loader would drop them from a
+  // preset), nor a take. The dials' and the head's logo is artwork (the block "wordmark"), whatever the settings: ink
+  // must be in its place on both dials, on each of their pages, and at the head.
+  await (async () => {
+    const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
+    await page.evaluate((o) => {
+      localStorage.setItem('sauuna-lab-v1', JSON.stringify(o));
+      localStorage.setItem('sauuna-lab-view', 'logo');
+    }, { ...take, weight: 0.2, logoRise: 0.3, logoSteamGap: -0.2, logoWaves: 2 });
+    await page.reload({ waitUntil: 'load' });
+    const got = await page.evaluate(() => {
+      const { saved } = window.sauunaLab.settings();
+      const head = document.getElementById('heroLogo'), { data } = head.getContext('2d').getImageData(0, 0, head.width, head.height);
+      return { weight: document.getElementById('weight').value, saved: saved?.weight, watch: !document.getElementById('watchView').hidden,
+        ink: data.some((v, i) => i % 4 === 3 && v > 200),
+        logo: Object.keys(saved ?? {}).filter((k) => k.startsWith('logo')) };
+    });
+    if (+got.weight !== 0.2 || got.saved !== 0.2) problems.push(`a saved state with logo* keys does not load: weight ${got.weight}, not 0.2`);
+    if (got.logo.length) problems.push(`a saved state keeps its logo settings: ${got.logo.join(' ')}`);
+    const named = [...new Set(readFileSync(labPath, 'utf8').match(/\blogo[A-Z]\w*/g) ?? [])];
+    if (named.length) problems.push(`the lab's source names logo settings, which belong in logo/: ${named.join(' ')}`);
+    if (!got.watch) problems.push('the lab saved on its former Logo panel does not open on the watches');
+    if (!got.ink) problems.push('the head of the lab shows no logo');
+    // Where the wordmark stands on each page of the dials, at 416 px: baseline, cap height; nothing else is drawn there.
+    for (const [id, base, cap] of [['large1', 92, 26], ['large2', 132, 40], ['packed', 98, 34]]) {
+      await page.locator(`label[for="dialPage_${id}"]`).click({ timeout: CLICK_MS });
+      const blank = await page.evaluate(async ([base, cap]) => {
+        await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+        return ['dialA', 'dialM'].filter((d) => {
+          const cv = document.getElementById(d), k = cv.width / 416, half = cap * 1.7;
+          const { data } = cv.getContext('2d').getImageData(Math.round((208 - half) * k), Math.round((base - 1.4 * cap) * k), Math.round(2 * half * k), Math.round(1.4 * cap * k));
+          return !data.some((v, i) => i % 4 === 0 && v > 200);
+        });
+      }, [base, cap]);
+      for (const d of blank) problems.push(`no logo on the ${d === 'dialA' ? 'AMOLED' : 'MIP'} dial, page ${id}`);
+    }
+    const takes = new URL('./', TAKE_FILE);
+    for (const f of readdirSync(takes).filter((f) => f.endsWith('.json'))) {
+      const kept = Object.keys(JSON.parse(readFileSync(new URL(f, takes), 'utf8'))).filter((k) => k.startsWith('logo'));
+      if (kept.length) problems.push(`design/takes/${f} carries logo settings, which belong in logo/: ${kept.join(' ')}`);
+    }
+    report.push('logo: a saved state with logo* keys loads without them; neither the lab nor a take has any; the head and both dials, on each page, show the artwork');
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {

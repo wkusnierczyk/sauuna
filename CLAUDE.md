@@ -16,8 +16,11 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   input.
 - Saved takes (`design/takes/`) must keep reproducing: a new parameter defaults to the look before it,
   and a fix to a glyph's drawing is listed in `design/takes/README.md`.
-- The default logo is in `logo/`, drawn by the lab from Take A; regenerate it only when the logo is meant
-  to change. The logo is artwork, not text: its three waves are not the umlauts' waves.
+- The logo is drawn in `logo/` (`logo.js`, its page `logo.html`, its settings `take-a-logo.json`), with the
+  letters and the pen asked of the lab (`window.sauunaLab`); no logo drawing code or `logo*` setting goes
+  under `design/`, where the lab only shows a copy of the finished SVG. Regenerate it (`make logo`, then
+  `make site`) only when the logo is meant to change, or a shape of `s a n` was. The logo is artwork, not
+  text: its three waves are not the umlauts' waves.
 - Legibility comes first (`design.md` §4): no decoration on the figures; `u` is always plain; the heat
   waves are on `ä ö ü` only (§5).
 - Sizes as shares of the cap height, never pixels; pixel sizes appear only in previews.
@@ -28,8 +31,8 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   them (such as `build/skeletons.json`) under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
   code, wherever it lives (`tools/`, the generator, `Makefile`, workflows), and everything else (the rest
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
-  (`logo/`, the product page), and its drawing code and settings, which move from the lab into `logo/` in
-  #21: all rights reserved. Under `site/`: `site/specimen/`, drawn from `design/`, under the OFL;
+  (`logo/`, the product page, the copy in the lab's block `wordmark`), with its drawing code and settings
+  (`logo/`): all rights reserved. Under `site/`: `site/specimen/`, drawn from `design/`, under the OFL;
   `site/fonts/`, Atkinson Hyperlegible, © Braille Institute, under its own OFL (its licence file beside
   it); the logo's files in `site/img/` all rights reserved; the rest MIT.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
@@ -78,7 +81,7 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` o
 Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: for now the lab check (#17) and the site check (#8). The lab check,
+- `make check`: for now the lab check (#17), the logo check (#21) and the site check (#8). The lab check,
   `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
   error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
   §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
@@ -101,17 +104,27 @@ distributions install them themselves), then:
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
-  `node tools/check-lab.mjs <file>` checks another copy of the lab. The site check,
-  `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
+  `node tools/check-lab.mjs <file>` checks another copy of the lab. It also loads a saved state that still
+  carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and the logo's
+  artwork is in its place at the lab's head and on both dials. The logo check,
+  `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
+  `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
+  for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
+  and leaves the whole page redrawn, ink on every canvas and nothing on its problem line; and the controls are
+  the settings file's keys.
+  The site check, `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
   `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
   ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
   decode at 1200×630, its bytes not compared (Chromium's JPEG encoder differs between platforms). No
   SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
   hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
   `make check` until `make site` is run and its output committed (expected when #2 lands).
+- `make logo`: the logo's files, `tools/logo.mjs` (#21), after a deliberate change to
+  `logo/take-a-logo.json`, `logo/logo.js` or the letters: `logo/`'s SVGs and PNGs, the page's copy of the
+  settings and the lab's copy of the logo (then the lab's artifact needs republishing). `make site` after it.
 - `make site`: the product page's pictures, `tools/specimen.mjs` (#8): the lab, in Take A, draws the
   specimen SVGs (`site/specimen/`, under the OFL), the logo with its colours following the page's scheme,
-  the favicons and the 1200×630 link preview (`site/img/`, the logo's: all rights reserved), and gives
+  the favicons and the 1200×630 link preview (by `logo/logo.js`; `site/img/`, the logo's: all rights reserved), and gives
   each specimen's `<img>` in `site/index.html` the SVG's size and title as alt text. A glyph the lab
   lacks is left out of its row and listed, also in its caption; the site's logo must equal
   `logo/sauuna-logo.svg` (and its dark colours `logo/sauuna-logo-on-dark.svg`). Rerun it after any

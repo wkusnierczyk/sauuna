@@ -1,13 +1,14 @@
 # Takes
 
 Settings of the glyph lab kept for reference. Each take is a complete specification: one JSON file with every
-glyph and logo parameter of the lab, in the lab's parameter names, so it rebuilds the take without relying
+glyph parameter of the lab, in the lab's parameter names, so it rebuilds the take without relying
 on the lab's defaults. Only the viewing settings (`fog`, `dialPixels`, `dialPage`) are left out. The lab offers each
-take as a preset.
+take as a preset. The logo's settings are not a take's: they are in [`logo/`](../../logo/) (Take A's logo:
+`take-a-logo.json`), and a take or saved state from before 2026-12-25 (#21) that still carries `logo*` keys
+loads with them ignored.
 
 Copyright 2026 Wacław Kuśnierczyk. The takes are Font Software, under the SIL Open Font License 1.1 with
-Reserved Font Name "Sauuna" ([`OFL.txt`](../../OFL.txt)), except their `logo*` settings, which are the
-logo's: all rights reserved (they move to `logo/` in #21).
+Reserved Font Name "Sauuna" ([`OFL.txt`](../../OFL.txt)).
 
 A take is reproduced exactly as long as two rules hold:
 
@@ -18,16 +19,9 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | Also the default logo (`logo/`). The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter, with a narrower logo u and closer waves, from 2026-12-24 (below). |
+| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). |
 
-From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do). The logo's steam is unchanged, and now has logo parameters of its own, which a take saved without them takes from its steam as saved, so its logo draws as before (Take A's keeps its three shared waves):
-
-| Parameter | What | A take saved without it takes |
-|:--|:--|:--|
-| `logoWaves` | none, one or two waves per u (shared: one more, at least two) | its `steam` |
-| `logoSteamHeight` | the waves' length, share of cap height | its `steamHeight` × 1.15 |
-| `logoSteamAmp` | the waves' sideways swing | its `steamAmp` × 1.3 |
-| `logoSteamCycles` | the waves' wiggles from bottom to top | its `steamCycles` |
+From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam on `ä ö ü` in place of the dots (`design.md` §5). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The umlauts always carry two waves: a take with `steam` 1 loads as 2 (Take A has 2). The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's do).
 
 From 2026-12-23 (#2), the marks between figures sit in the figures' geometry (`design.md` §12.1): `-` `–` `+` `×` `·`
 centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and the ink of `°` `′`
@@ -99,13 +93,9 @@ Also from 2026-12-24 (#26), Take A takes the owner's new settings, in its preset
 |:--|:--|:--|:--|
 | `weight` | 0.115 | 0.1 | every stroke thinner: the font lighter, its counters and apertures roomier |
 | `spacing` | 0.055 | 0.05 | less space each side of every glyph: the text tighter |
-| `logoCup` | 1 | 0.9 | the logo's u narrower |
-| `logoSteamGap` | 0.1 | 0.05 | the logo's waves closer to the rim |
 | `taperLength` | 0.3 | 0.05 | nothing: `taper` is 0 |
 
 The heights that follow the weight move with it: the 8's waist and the capital middles from 0.589 to 0.590, the `s`'s
 middle (and `a`'s and `e`'s bars) from 0.472 to 0.474, `P`'s bowl from 0.615 to 0.626 tall (`B`'s lower bowl 0.531
 to 0.540), the `i` dot's centre from 1.014 to 0.990. The rules of #26 hold at the new settings as at any. The logo
-(`logo/`) and the product page are redrawn from it.
-
-From 2026-12-24 (#21), Take A's `logoSteamGap` is 0.06 (was 0.05): the logo's waves a hair further from the rim, as the owner set it. Only the logo (`logo/`, the product page's logo and link preview) is redrawn; the font does not change.
+(`logo/`) and the product page are redrawn from it, with new logo settings too (`logo/README.md`).
