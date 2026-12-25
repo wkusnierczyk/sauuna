@@ -1,6 +1,6 @@
 # The Sauuna logo
 
-The default logo of the typeface and of the sauna app (wkusnierczyk/garmin-sauna-app).
+The default logo of the typeface.
 
 Copyright 2026 Wacław Kuśnierczyk. All rights reserved: the logo, and its drawing code and settings (everything
 in this folder), are under neither the SIL Open Font License nor the MIT licence.
