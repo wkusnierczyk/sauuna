@@ -254,7 +254,7 @@ def _apart(nodes):
         a, b = nodes[i], nodes[(i + 1) % len(nodes)]
         near = distance((a.x, a.y), (b.x, b.y))
         if a.corner and b.corner and near < 1.5 * PER:
-            a.line, a.after = b.line, b.after
+            a.line, a.after, a.next = b.line, b.after, b.next
             nodes.remove(b)
             i = 0
             continue
@@ -312,7 +312,7 @@ def _merge(nodes, gone):
 def _drop(nodes, gone, a, b):
     """Takes one of two nodes that follow each other away; the line and the places on its far side are the other's now."""
     if gone is b:
-        a.line, a.after = b.line, b.after
+        a.line, a.after, a.next = b.line, b.after, b.next
     nodes.remove(gone)
 
 

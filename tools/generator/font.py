@@ -102,22 +102,35 @@ def draw(edges, heights):
 
 
 def faithful(edge, contour):
-    """The contour goes around the way the edge does, and around as much: a last guard against what rounding can lose."""
+    """The contour goes around the way the edge does, around as much, and into every corner: a last guard against what rounding
+    can lose."""
     def cross(a, b):
         return a[1] * b[0] - a[0] * b[1]
 
     points = edge.points
     size = sum(cross(a, b) for a, b in zip(points, points[1:] + points[:1])) / 2
     around = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:] + points[:1]))
-    drawn = 0
+    drawn, line = 0, []
     for i, (x, y, on) in enumerate(contour):
         before, after = contour[i - 1], contour[(i + 1) % len(contour)]
         if on:
+            line.append((x, y))
             drawn += cross((x, y), after) / 2 if after[2] else 0
             continue
         a, b = [p if p[2] else ((x + p[0]) / 2, (y + p[1]) / 2) for p in (before, after)]
         drawn += (cross(a, (x, y)) + cross((x, y), b)) / 3 + cross(a, b) / 6
-    return len(contour) > 2 and size * drawn > 0 and abs(size - drawn) < CLOSE * around
+        line += [a, ((a[0] + 2 * x + b[0]) / 4, (a[1] + 2 * y + b[1]) / 4)]
+    return (len(contour) > 2 and size * drawn > 0 and abs(size - drawn) < CLOSE * around
+            and all(any(_beside(at, a, b) < 3 * CLOSE for a, b in zip(line, line[1:] + line[:1]))
+                    for at, place in zip(points, edge.places) if place.corner))
+
+
+def _beside(p, a, b):
+    """How far p is from the line between a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    t = min(1, max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n)) if n else 0
+    return hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
 
 
 def _ordered(contours):
