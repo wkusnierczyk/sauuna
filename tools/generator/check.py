@@ -524,34 +524,59 @@ def check_hard_glyphs(spec):
         tell(f"{len(cases)} hard glyphs are drawn right, a lost hole is seen, and what cannot be drawn or is not the character set is refused")
 
 
-def check_rough_outlines(font, spec):
+def check_rough_outlines(spec):
     """The smoothness check sees the faults a round had once: a flat that rises to a peak in its middle, a side unlike the
-    other, a wave along a side, and a kink."""
+    other, a wave or a lean along a side, and a corner in it; a small dot with corners; and an inner corner cut off. The
+    round is a fixed one, whatever the spec's are like: a ring with straight sides and quarter circles between them."""
     before = len(problems)
-    glyph = next(g for g in spec["glyphs"] if g["char"] == "O")
-    contours = contours_of(font, font.getBestCmap()[ord("O")])
+    turns = [(cos(pi / 60 * i), sin(pi / 60 * i)) for i in range(31)]  # a quarter, anticlockwise from the right
+    ring = [(0.40 + 0.25 * x, 0.70 + 0.25 * y) for x, y in turns] + [(0.40 - 0.25 * y, 0.70 + 0.25 * x) for x, y in turns]
+    ring += [(0.40 - 0.25 * x, 0.30 - 0.25 * y) for x, y in turns] + [(0.40 + 0.25 * y, 0.30 - 0.25 * x) for x, y in turns]
+    ring = [[round(x + (0.05 if x > 0.4 or i in (0, 30, 93, 123) else -0.05), 6), round(y, 6)] for i, (x, y) in enumerate(ring)]
+    glyph = {"char": "A", "code": "U+0041", "advance": 1, "open": [], "closed": [ring], "dots": []}
+    dot = {**glyph, "closed": [], "dots": [[0.5, 0.5, SMALLEST]]}
+    angle = {**glyph, "closed": [], "open": [[[0.1, 0.9], [0.1, 0.05], [0.6, 0.05]]]}
+
+    def draw(shape):
+        return outlines({"pen": {**spec["pen"], "weight": 0.1}, "metrics": spec["metrics"], "glyphs": [shape]})["A"]
+
+    contours = draw(glyph)
+    legs = draw(angle)
+    for what, shape, drawn in (("ring", glyph, contours), ("dot", dot, draw(dot)), ("right angle", angle, legs)):
+        wrong = roughness(shape, 0.1, drawn, CAP)[0]
+        expect(not wrong, f"a {what} as the generator draws it {'; '.join(wrong)}")
     shape = max(contours, key=lambda c: max(p[1] for p in c))
     others = [c for c in contours if c is not shape]
     top = [i for i, p in enumerate(shape) if p[1] == CAP and p[2]]
     side = [i for i, p in enumerate(shape) if p[0] == max(q[0] for q in shape) and p[2]]
-    expect(len(top) == len(side) == 2, "the O has no flat top or no straight side")
-    if len(top) == len(side) == 2:
-        (x, y, _), (z, _, _) = shape[top[0]], shape[top[1]]
-        (at, p, _), (_, q, _) = shape[side[0]], shape[side[1]]
-        n = side[1] if side[1] == side[0] + 1 else side[0]  # the last of the side's two ends, one after the other or around the start
-        k = top[1] if top[1] == top[0] + 1 else top[0]
-        cases = {
-            "a peak in the middle of the top": (shape[:k] + [((x + z) // 2, y + 4, True)] + shape[k:], "degrees off"),
-            "one point a unit off its mirror image": ([(a + (i == (k + 3) % len(shape)), b, on) for i, (a, b, on) in enumerate(shape)], "not alike"),
-            "a wave in a side": (shape[:n] + [(at - 3, (3 * p + q) // 4 if n == side[1] else (3 * q + p) // 4, False),
-                                              (at + 3, (p + 3 * q) // 4 if n == side[1] else (q + 3 * p) // 4, False)] + shape[n:], "turns back"),
-            "a kink at the end of a side": (shape[:n] + [(at + 9, (p + q) // 2, True)] + shape[n:], "kink"),
-        }
-        for what, (rough, wants) in cases.items():
-            wrong = roughness(glyph, spec["pen"]["weight"], [rough, *others], CAP)[0]
-            expect(any(wants in w for w in wrong), f"{what} of an O is not seen: {wrong}")
+    if len(top) != 2 or len(side) != 2:
+        return problems.append("a ring with straight sides is drawn without them")
+    (x, y, _), (z, _, _) = shape[top[0]], shape[top[1]]
+    (at, p, _), (_, q, _) = shape[side[0]], shape[side[1]]
+    n = side[1] if side[1] == side[0] + 1 else side[0]  # the last of the side's two ends, one after the other or around the start
+    k = top[1] if top[1] == top[0] + 1 else top[0]
+    if n == side[0]:
+        p, q = q, p
+    way = 8  # of 25 parts of the side, before and after the middle one
+    cases = {
+        "a peak in the middle of the top": (shape[:k] + [((x + z) // 2, y + 4, True)] + shape[k:], "degrees off"),
+        "one point a unit off its mirror image": ([(a + (i == (k + 3) % len(shape)), b, on) for i, (a, b, on) in enumerate(shape)], "not alike"),
+        "a wave in a side": (shape[:n] + [(at - 3, (3 * p + q) // 4, False), (at + 3, (p + 3 * q) // 4, False)] + shape[n:], "turns back"),
+        "a side that turns half a degree and back": (shape[:n] + [(at, p + (q - p) * way // 25, True), (at + 2, q - (q - p) * way // 25, True)]
+                                                     + [(a + 2 * (a == at), b, on) for a, b, on in shape[n:n + 2]] + shape[n + 2:], "turns back"),
+        "a corner in a side": (shape[:n] + [(at + 9, (p + q) // 2, True)] + shape[n:], "has a corner"),
+    }
+    found = {what: (roughness(glyph, 0.1, [rough, *others], CAP)[0], wants) for what, (rough, wants) in cases.items()}
+    # eight corners for a circle, nowhere a unit off it
+    eight = [(CAP // 2 + a, CAP // 2 + b, True) for a, b in ((-2, 5), (2, 5), (5, 2), (5, -2), (2, -5), (-2, -5), (-5, -2), (-5, 2))]
+    found["the smallest dot as an octagon"] = roughness(dot, 0.1, [eight], CAP)[0], "has a corner"
+    inner = 0.15 * CAP, 0.1 * CAP
+    cut = [[r for x, y, on in c for r in ([(x, y + 8, on), (x + 1, y, on)] if (x, y) == inner else [(x, y, on)])] for c in legs]
+    found["an inner corner cut off by one unit over eight"] = roughness(angle, 0.1, cut, CAP)[0], "2 corners where the ink has 1"
+    for what, (wrong, wants) in found.items():
+        expect(any(wants in w for w in wrong), f"{what} is not seen: {wrong}")
     if len(problems) == before:
-        tell("a peak, a wave, a kink and an uneven side of an O are seen")
+        tell("a peak, a wave, a corner, a lean and an uneven side of a ring are seen, a dot with eight corners, and an inner corner cut off")
 
 
 def check_sanitizer(paths):
@@ -595,7 +620,7 @@ def main():
     check_tables(font, spec, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
     check_refusals(spec)
     check_hard_glyphs(spec)
-    check_rough_outlines(font, spec)
+    check_rough_outlines(spec)
     check_sanitizer(files[0])
     if problems:
         for problem in problems:

@@ -132,8 +132,8 @@ distributions install them themselves), then:
   of parts and holes; no contour crosses another or itself, each is wound right and has points at
   its extremes; the outlines are as smooth as the ink (`tools/generator/smoothness.py`, which shares no code with the generator:
   their direction against that of the ink's edge, 1.8° off at most in a bend and 0.9° along a side, no kink above 2.5°, no
-  turning back, symmetrical parts drawn symmetrically; distance alone passed a font whose rounds had peaks and facets at large sizes),
-  and a peak, a wave, a kink and an uneven side put into the `O` are seen; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
+  turning back, symmetrical parts drawn symmetrically, and no outline left out for lying too near the ink's corners; distance alone passed a font whose rounds had peaks and facets at large sizes),
+  and a peak, a wave, a corner, a lean and an uneven side put into a ring of its own, a small dot drawn with eight corners and an inner corner cut off are seen; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
   control (`prep`, the only program), names and the version in both its places, licence fields (against `OFL.txt`) and
   characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
   strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
