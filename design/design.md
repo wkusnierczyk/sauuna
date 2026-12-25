@@ -143,10 +143,10 @@ Once the parameters settle, the generator writes the font with `fontTools`, and 
 
 ## 8. Pipeline
 
-The glyph lab is the source of the shapes. The generator reads them from it, so the lab and the font cannot drift.
+The font is built from its spec, `font/sauuna.json`; the glyph lab makes the spec (owner, 2026-12-25). The lab is a tool and the spec is its outcome, and they are kept apart: the spec is complete and committed, so building the font needs neither the lab nor a browser. A shape is changed in the lab, or by a setting of Take A, and exported again, never edited in the spec or in the generator.
 
-1. **Export** the skeletons: the lab, opened headless with a take loaded (Take A for 0.1.0), writes every glyph's skeleton as JSON: its advance, open and closed polylines, dots, the heat waves of `ä ö ü` (§5) as polylines of their own, and the pens: the stroke's (weight, terminals) and the waves' (0.6 of the weight, never tapered, capped and joined as the terminals say). One function on the page does this (`window.sauunaModel`), and its output format is versioned with the font.
-2. **Generate** the outlines (Python): each stroke is expanded by its pen into an outline (the waves by theirs, at 0.6 of the weight and never tapered), round or flat at the ends and the joins as the terminals say, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the take.
+1. **Export** the spec (`make spec`): the lab, opened headless with a take loaded (Take A for 0.1.0), gives every character of the set as its code point, advance and strokes (open and closed polylines, dots), with the pen, the metrics and the settings they came from (`window.sauunaLab.spec`), and `tools/font-spec.mjs` writes them to `font/sauuna.json`. Its format, versioned by a number in the file, is documented in [`font/README.md`](../font/README.md). The pen is round and of one width, the only one the font uses: settings that draw with another (taper, flat terminals, heat waves) are refused. `make check` exports again and fails unless the committed file comes out byte for byte, and inks every character from the file alone, by code that shares nothing with the lab, and compares it with the lab's glyph sheet.
+2. **Generate** the outlines (Python), from the spec alone: each stroke is expanded by the pen into an outline, round at the ends and the joins, the outlines of a glyph are merged, overlaps removed, and the contours wound as TrueType wants them. Units: 1000 to the em, the cap height at 700, the x-height and the descender from the spec.
 3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`: names (family Sauuna, style Regular, the version), the licence and its URL in the name table, OS/2 metrics, tabular figures (all ten one width), no kerning in 0.1.0.
 4. **Check**: every character of the 0.1.0 set present (§12.1); the outlines valid; each glyph rendered from the font compared with the lab's own drawing at the same size.
 5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
@@ -165,7 +165,7 @@ The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (ow
 
 The repository is licensed in three parts (owner, 2026-12-20):
 
-- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes) and **anything generated from them** (such as `build/skeletons.json`) under the OFL, as above.
+- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes; `font/`: the spec the font is built from, §8) and **anything generated from them** under the OFL, as above.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
 - **Except the logo, wherever it appears** (`logo/`, the product page, the copy of the SVG the lab shows), with its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 

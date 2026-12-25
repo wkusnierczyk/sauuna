@@ -13,10 +13,11 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 - **Read the owner's saved choices before any work on the shapes** (#33): list the collection `picks` in the
   published lab's database with the `ArtifactData` tool. Each press of *Save my choices* is a document of its own,
   Auto-save one per opened page; the latest `saved` counts, and the earlier ones are history.
-- **The lab is the source of the shapes.** The generator reads the skeletons from the lab
-  (`window.sauunaModel`, `design.md` §8), so a shape is changed in the lab, never in the generator. Keep
-  the lab's parameter names and the generator's the same, so a setting copied from the lab is a valid
-  input.
+- **The font is built from its spec, `font/sauuna.json`; the lab makes the spec** (owner, 2026-12-25; `design.md`
+  §8). The spec is complete and committed, and the generator reads nothing else: no lab, no browser. A shape is
+  changed in the lab, or by a setting of Take A, then exported (`make spec`) and committed with that change, never edited in
+  the spec or in the generator. What the file says is documented in `font/README.md`, and only there; a change to what it can say
+  changes its `format` number.
 - Saved takes (`design/takes/`) must keep reproducing: a new parameter defaults to the look before it,
   and a fix to a glyph's drawing is listed in `design/takes/README.md`.
 - The logo is drawn in `logo/` (`logo.js`, its page `logo.html`, its settings `take-a-logo.json`), with the
@@ -30,8 +31,8 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
 - Fonts are rasterised for the watch by the app, with the Garmin playbook's pipeline
   (`wkusnierczyk/garmin-playbook`, `reference/fonts.md`). This repository ships TTF and WOFF2.
 - Licences, in three parts (`design.md` §10): the fonts, the text files that ship with them (`OFL.txt`,
-  `FONTLOG.txt`, `bundle/`), their sources (`design/`: the lab, the takes) and anything generated from
-  them (such as `build/skeletons.json`) under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
+  `FONTLOG.txt`, `bundle/`), their sources (`design/`: the lab, the takes; `font/`: the spec) and
+  anything generated from them under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
   code, wherever it lives (`tools/`, the generator, `Makefile`, workflows), and everything else (the rest
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
   (`logo/`, the product page, the copy in the lab's block `wordmark`), with its drawing code and settings
@@ -84,7 +85,7 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`. `make setup` o
 Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: for now the lab check (#17), the logo check (#21) and the site check (#8). The lab check,
+- `make check`: for now the lab check (#17), the spec check (#3), the logo check (#21) and the site check (#8). The lab check,
   `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
   error, console error or failed request; its glyph sheet holds the 0.1.0 character set of `design.md`
   §12.1, in that order; every cell of the sheet and of its alternates has ink (the space's cell, a
@@ -110,7 +111,12 @@ distributions install them themselves), then:
   `node tools/check-lab.mjs <file>` checks another copy of the lab. It also loads a saved state that still
   carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and the logo's
   artwork is in its place at the lab's head and on both dials. And the bar that saves the
-  owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The logo check,
+  owner's choices (#33) sends them only when asked, to a stand-in for the artifact's database. The spec check,
+  `node tools/font-spec.mjs --check`: the lab, in `design/takes/take-a.json`, exports `font/sauuna.json` byte for byte (it did
+  on macOS, Linux arm64 and Linux amd64), so a change to the shapes fails until `make spec` is run and its output committed; and
+  the committed file alone, read and inked by `tools/render-spec.mjs`, which shares no code with the lab, matches the lab's glyph
+  sheet in the file's own settings, every character, to 0.4 of a pixel (0.004 of the cap height). `--spec <file>` checks
+  another copy, `--take <file>` exports another take. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
@@ -123,6 +129,8 @@ distributions install them themselves), then:
   SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
   hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
   `make check` until `make site` is run and its output committed (expected when #2 lands).
+- `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.
+  It refuses settings whose pen the format does not have: taper, flat terminals, heat waves.
 - `make logo`: the logo's files, `tools/logo.mjs` (#21), after a deliberate change to
   `logo/take-a-logo.json`, `logo/logo.js` or the letters: `logo/`'s SVGs and PNGs, the page's copy of the
   settings and the lab's copy of the logo (then the lab's artifact needs republishing). `make site` after it.
@@ -149,8 +157,7 @@ distributions install them themselves), then:
 
 Planned by the 0.1.0 issues:
 
-- `make font`: export the skeletons from the lab (headless Chromium, Take A) and generate
-  `build/Sauuna-Regular.ttf` and `.woff2` (#3, #4).
+- `make font`: generate `build/Sauuna-Regular.ttf` and `.woff2` from `font/sauuna.json` alone (#4).
 - `make check` grows: character set, outline validity, and the font compared with the lab's drawing
   (#5, which adds its steps to `build.yml`).
 - `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists; a tag `v<version>` attaches

@@ -103,8 +103,8 @@ the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence; this part is only a
 summary.
 
 In the repository, the fonts, the text files that ship with them (OFL.txt,
-FONTLOG.txt, this README), their sources (design/: the glyph lab, the takes)
-and anything generated from them (such as build/skeletons.json) are under the
+FONTLOG.txt, this README), their sources (design/: the glyph lab, the takes;
+font/: the font's spec) and anything generated from them are under the
 OFL; all other code, wherever it lives (tools/, the generator, the Makefile,
 the workflows), and everything else (site/, README.md, ...) are under the MIT
 licence; except the Sauuna logo, wherever it appears, with its drawing code
