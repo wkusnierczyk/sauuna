@@ -1,6 +1,7 @@
 """The font's tables around the outlines (design.md, sections 8 and 12.1), built with fontTools."""
 
 import re
+from math import hypot
 
 from fontTools.agl import UV2AGL
 from fontTools.fontBuilder import FontBuilder
@@ -8,8 +9,9 @@ from fontTools.ttLib import newTable
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
 
+from characters import wrong_characters
 from fit import Edge, Heights, outline, whole
-from ink import Ink
+from ink import THINNEST, InkError, edges_of
 
 EM = 1000
 CAP = 700   # units in a cap height, the spec's unit of length
@@ -25,6 +27,10 @@ LICENCE_URL = "https://openfontlicense.org"
 # The dates in the font are not those of the build, which would change its bytes: 2026-12-19, when the font was begun,
 # in seconds since 1904, as the format counts.
 DATE = 3880483200
+
+CLOSE = 1.05  # units an outline may be off the ink: check.py's TOLERANCE
+
+NARROW = 1.5  # units between two corners that rounding can still keep apart
 
 # What stands for a character the font lacks: a box as tall as the capitals, in the font's pen (cap heights).
 NOTDEF_WIDTH, NOTDEF_SIDE = 0.5, 0.05
@@ -49,12 +55,54 @@ def revision(version):
 def outlines(spec):
     """Every glyph's contours in font units, {name: [[(x, y, on the curve or not), ...], ...]}."""
     weight = spec["pen"]["weight"]
-    shapes = {".notdef": notdef(weight), **{name_of(g): g for g in spec["glyphs"]}}
-    edges = {name: [(edge, edge.nodes()) for edge in map(Edge, Ink(shape, weight, CAP).edges())]
-             for name, shape in shapes.items()}
-    heights = Heights([node.y for found in edges.values() for _, nodes in found for node in nodes if node.level],
+    if weight < THINNEST:
+        raise InkError(f"the pen is {weight} of the cap height wide; the thinnest this generator draws is {THINNEST}")
+    edges, chars = {".notdef": edges_of(notdef(weight), weight, CAP)}, {}
+    for glyph in spec["glyphs"]:
+        name = name_of(glyph)
+        chars[name] = glyph["char"]
+        try:
+            edges[name] = edges_of(glyph, weight, CAP)
+        except InkError as error:
+            raise InkError(f'the glyph "{glyph["char"]}" {error}') from None
+    cuts = {name: [(edge, edge.nodes()) for edge in map(Edge, found)] for name, found in edges.items()}
+    for name, found in cuts.items():
+        corners = [(node.x, node.y) for _, nodes in found for node in nodes if node.way is None]
+        for i, (x, y) in enumerate(corners):
+            if any(hypot(x - p, y - q) < NARROW for p, q in corners[:i]):
+                raise InkError(f'the glyph "{chars.get(name, name)}" has a neck or a gap too narrow to draw in whole units, '
+                               f"near [{x / CAP:.3f}, {y / CAP:.3f}]")
+    heights = Heights([node.y for found in cuts.values() for _, nodes in found for node in nodes if node.level],
                       [0, *(height * CAP for height in spec["metrics"].values())])
-    return {name: _ordered(outline(edge, nodes, heights) for edge, nodes in found) for name, found in edges.items()}
+    drawn = {}
+    for name, found in cuts.items():
+        contours = [outline(edge, nodes, heights) for edge, nodes in found]
+        for edge, contour in zip(edges[name], contours):
+            if not faithful(edge, contour):
+                x, y = edge[0].x / CAP, edge[0].y / CAP
+                raise InkError(f'the glyph "{chars.get(name, name)}" has a part or a hole too small to draw in whole units, '
+                               f"near [{x:.3f}, {y:.3f}]")
+        drawn[name] = _ordered(contours)
+    return drawn
+
+
+def faithful(edge, contour):
+    """The contour goes around the way the edge does, and around as much: a last guard against what rounding can lose."""
+    def cross(a, b):
+        return a[1] * b[0] - a[0] * b[1]
+
+    points = [(s.x, s.y) for s in edge]
+    size = sum(cross(a, b) for a, b in zip(points, points[1:] + points[:1])) / 2
+    around = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:] + points[:1]))
+    drawn = 0
+    for i, (x, y, on) in enumerate(contour):
+        before, after = contour[i - 1], contour[(i + 1) % len(contour)]
+        if on:
+            drawn += cross((x, y), after) / 2 if after[2] else 0
+            continue
+        a, b = [p if p[2] else ((x + p[0]) / 2, (y + p[1]) / 2) for p in (before, after)]
+        drawn += (cross(a, (x, y)) + cross((x, y), b)) / 3 + cross(a, b) / 6
+    return len(contour) > 2 and size * drawn > 0 and abs(size - drawn) < CLOSE * around
 
 
 def _ordered(contours):
@@ -88,6 +136,9 @@ def _glyf(contours):
 
 def build(spec, version):
     """The font, a fontTools TTFont."""
+    wrong = wrong_characters([g["char"] for g in spec["glyphs"]])
+    if wrong:
+        raise ValueError(f"the spec {wrong}")
     drawn = outlines(spec)
     weight, metrics = spec["pen"]["weight"], spec["metrics"]
     advances = {".notdef": whole(notdef(weight)["advance"] * CAP),

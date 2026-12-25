@@ -117,7 +117,7 @@ class Edge:
             for x, y in _tips(s):
                 x, y = x + r * n[0], y + r * n[1]
                 ahead = ((x - s.x) * n[1] - (y - s.y) * n[0]) * step
-                if -1e-6 < ahead < 5:
+                if -1e-6 < ahead < 5 and _distance(x, y, s.x, s.y) < 5:
                     return x, y
         return s.x, s.y
 

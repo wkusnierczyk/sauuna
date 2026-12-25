@@ -2,9 +2,9 @@
 
     python tools/generator/check.py [--spec <file>]
 
-The outlines are read back from the TTF and compared with the spec by the ink rule itself, as font/README.md has it, in code that
-shares nothing with the generator's (only the reading of the spec). The comparison with the glyph lab's drawing is not
-here.
+The outlines are read back from the TTF and compared with the spec by the ink rule itself, as font/README.md has it. The code that
+compares shares nothing with the generator's; the generator is only asked, at the end, to draw a few hard glyphs and to
+refuse what it must. The comparison with the glyph lab's drawing is not here.
 """
 
 import argparse
@@ -13,16 +13,20 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from math import ceil, cos, floor, hypot, pi, sin, sqrt
 from pathlib import Path
 
-from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 
+from characters import CHARACTERS
+from font import build, outlines
+from ink import SMALLEST, THINNEST, InkError
 from spec import SpecError, read_spec
 
 ROOT = Path(__file__).resolve().parents[2]
 TOLERANCE = 0.0015  # cap heights an outline may be off the ink of the spec, rounding to whole units included
+SEEN = 0.5  # units: a part or a hole counts if it has a point further than this from its edge
 CAP, EM = 700, 1000
 
 problems = []
@@ -75,6 +79,15 @@ class Grid:
         return min((to_segment(x, y, *s[:4]) - (s[4] if len(s) > 4 else 0) for s in near), default=1e3)
 
 
+def rows_of(pieces, low, high):
+    """The pieces, each (from height, to height, piece), by the rows they may reach."""
+    rows = {}
+    for bottom, top, piece in pieces:
+        for k in range(max(low, floor(bottom)), min(high, floor(top)) + 1):
+            rows.setdefault(k, []).append(piece)
+    return rows
+
+
 def ink_spans(segments, y):
     """Where the line at height y is inked: [(from, to), ...], apart and in order."""
     spans = []
@@ -105,38 +118,46 @@ def ink_spans(segments, y):
 
 
 def contours_of(font, name):
-    """A glyph's contours as straight pieces a tenth of a unit from the curves at most: [[(x, y), ...], ...]."""
-    pen = DecomposingRecordingPen(font.getGlyphSet())
-    font.getGlyphSet()[name].draw(pen)
-    out = []
-    for step, points in pen.value:
-        if step == "moveTo":
-            out.append([points[0]])
-        elif step == "lineTo":
-            out[-1].append(points[0])
-        elif step == "qCurveTo":
-            offs = list(points[:-1])
-            ons = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(offs, offs[1:])] + [points[-1]]
-            for q, b in zip(offs, ons):
-                a = out[-1][-1]
-                count = max(2, ceil(sqrt(hypot(a[0] - 2 * q[0] + b[0], a[1] - 2 * q[1] + b[1]) * 5)))
-                for i in range(1, count + 1):
-                    t = i / count
-                    out[-1].append(tuple((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * q[k] + t * t * b[k] for k in (0, 1)))
-    return [c[:-1] if c[0] == c[-1] else c for c in out]
+    """A glyph's contours as the font has them: [[(x, y, on the curve or not), ...], ...]."""
+    if not font["glyf"][name].numberOfContours:
+        return []
+    points, ends, flags = font["glyf"][name].getCoordinates(font["glyf"])
+    return [[(*points[i], bool(flags[i] & 1)) for i in range(start, end + 1)] for start, end in zip([0] + [e + 1 for e in ends], ends)]
+
+
+def flat(contour):
+    """A contour as straight pieces a tenth of a unit from the curves at most: [(x, y), ...]."""
+    full = []
+    for (ax, ay, a), (bx, by, b) in zip(contour, contour[1:] + contour[:1]):
+        full.append((ax, ay, a))
+        if not a and not b:
+            full.append(((ax + bx) / 2, (ay + by) / 2, True))
+    first = next(i for i, p in enumerate(full) if p[2])
+    full = full[first:] + full[:first + 1]
+    out = [full[0][:2]]
+    for (qx, qy, q), (bx, by, b) in zip(full[1:], full[2:] + full[-1:]):
+        if q:
+            if out[-1] != (qx, qy):
+                out.append((qx, qy))
+            continue
+        ax, ay = out[-1]
+        count = max(2, ceil(sqrt(hypot(ax - 2 * qx + bx, ay - 2 * qy + by) * 5)))
+        for i in range(1, count + 1):
+            t = i / count
+            out.append(((1 - t) ** 2 * ax + 2 * t * (1 - t) * qx + t * t * bx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * qy + t * t * by))
+    return out[:-1] if out[0] == out[-1] else out
 
 
 def sides(contour):
     return [(*a, *b) for a, b in zip(contour, contour[1:] + contour[:1])]
 
 
-def outline_spans(contours, y):
+def outline_spans(pieces, y):
     """Where the line at height y is inside the outlines, by the nonzero rule."""
     crossings = []
-    for contour in contours:
-        for ax, ay, bx, by in sides(contour):
-            if (ay <= y) != (by <= y):
-                crossings.append((ax + (y - ay) * (bx - ax) / (by - ay), 1 if by > ay else -1))
+    for ax, ay, bx, by in pieces:
+        if (ay <= y) != (by <= y):
+            crossings.append((ax + (y - ay) * (bx - ax) / (by - ay), 1 if by > ay else -1))
     out, winding = [], 0
     for x, way in sorted(crossings):
         if winding == 0:
@@ -159,6 +180,42 @@ def without(spans, others):
         if a < b:
             out.append((a, b))
     return out
+
+
+def along(a, b):
+    """Places from a to b, a unit apart at most, never the ends."""
+    count = ceil(b - a)
+    return [a + (b - a) * (i + 0.5) / count for i in range(count)]
+
+
+def count_parts(rows, distance, left, right):
+    """How many separate parts the rows of spans show, and how many holes: pieces that hang together from row to row, with a
+    point further than SEEN from the edge, by `distance`."""
+    def pieces(rows):
+        """The pieces, each a list of (y, from, to)."""
+        owner, members, before = {}, {}, []
+        for k, (y, spans) in enumerate(rows):
+            here = []
+            for a, b in spans:
+                key = k, a
+                touching = {owner[o] for o, c, d in before if c < b and d > a}
+                home = min(touching, default=key)
+                members.setdefault(home, []).append((y, a, b))
+                owner[key] = home
+                for other in touching - {home}:
+                    members[home] += members.pop(other)
+                    for o in [o for o, h in owner.items() if h == other]:
+                        owner[o] = home
+                here.append((key, a, b))
+            before = here
+        return members.values()
+
+    def seen(piece):
+        return any(abs(distance(x, y)) > SEEN for y, a, b in piece for x in along(a, b))
+
+    gaps = [(y, without([(left, right)], spans)) for y, spans in rows]
+    return (sum(seen(piece) for piece in pieces(rows)),
+            sum(seen(piece) for piece in pieces(gaps) if not any(a == left for _, a, _ in piece)))
 
 
 def crossing(contours):
@@ -191,11 +248,97 @@ def crossing(contours):
 # The checks
 
 
-def check_shapes(font, spec):
-    weight, limit = spec["pen"]["weight"], TOLERANCE * CAP
-    cmap, glyf = font.getBestCmap(), font["glyf"]
-    worst, points, shortest = (0, ""), {}, (1e9, "")
-    tops, bottoms = [], []
+def check_outline(glyph, weight, contours):
+    """What is wrong with a glyph's contours as the ink of the spec, in words; and how far they are off it at most."""
+    problems, limit = [], TOLERANCE * CAP
+    segments, lines = skeleton(glyph, weight), [flat(c) for c in contours]
+    if not segments or not contours:
+        return (["has ink in the spec or in the font, and none in the other"] if segments or contours else []), 0
+    outline = [s for c in lines for s in sides(c)]
+    ink, edge = Grid(segments, max(s[4] for s in segments) + 5), Grid(outline, 5)
+
+    # no point of the outline is off the ink's edge ...
+    off = 0
+    for ax, ay, bx, by in outline:
+        count = ceil(hypot(bx - ax, by - ay) / 2)
+        for i in range(count):
+            off = max(off, abs(ink.distance(ax + (bx - ax) * i / count, ay + (by - ay) * i / count)))
+    # ... nor of the ink's edge, the points of the segments' own with nothing beyond them for a unit, off the outline
+    own = []
+    ends = {}
+    for ax, ay, bx, by, r in segments:
+        length = hypot(bx - ax, by - ay)
+        ux, uy = ((bx - ax) / length, (by - ay) / length) if length else (0, 0)
+        if length:
+            count = ceil(length / 2)
+            own += [(ax + ux * length * t - uy * r * s, ay + uy * length * t + ux * r * s, -uy * s, ux * s)
+                    for t in [(i + 0.5) / count for i in range(count)] for s in (-1, 1)]
+        ends.setdefault((ax, ay, r), []).append((ux, uy))
+        ends.setdefault((bx, by, r), []).append((-ux, -uy))
+    for (x, y, r), ways in ends.items():
+        if len(ways) == 2 and ways[0][0] * ways[1][0] + ways[0][1] * ways[1][1] < -0.98:
+            # within a curve: only the outer side of the slight turn is bare
+            mx, my = ways[0][0] + ways[1][0], ways[0][1] + ways[1][1]
+            size = hypot(mx, my)
+            own += [(x - r * mx / size, y - r * my / size, -mx / size, -my / size)] if size > 1e-9 else []
+        else:
+            count = ceil(pi * r)
+            own += [(x + r * nx, y + r * ny, nx, ny) for nx, ny in ((cos(2 * pi * i / count), sin(2 * pi * i / count)) for i in range(count))]
+    for x, y, nx, ny in own:
+        if ink.distance(x, y) > -1e-6 and ink.distance(x + nx, y + ny) > 0:
+            off = max(off, edge.distance(x, y))
+
+    # and what one has and the other lacks is nowhere further from the other, on rows a unit apart, all along them
+    low = floor(min(min(s[1], s[3]) - (s[4] if len(s) > 4 else 0) for s in segments + outline)) - 1
+    high = ceil(max(max(s[1], s[3]) + (s[4] if len(s) > 4 else 0) for s in segments + outline)) + 1
+    left = min(min(s[0], s[2]) - (s[4] if len(s) > 4 else 0) for s in segments + outline) - 2
+    right = max(max(s[0], s[2]) + (s[4] if len(s) > 4 else 0) for s in segments + outline) + 2
+    ink_rows = rows_of([(min(s[1], s[3]) - s[4], max(s[1], s[3]) + s[4], s) for s in segments], low, high)
+    edge_rows = rows_of([(min(s[1], s[3]), max(s[1], s[3]), s) for s in outline], low, high)
+
+    def rows(count):
+        """The spans of ink and of outline on each row, `count` rows to a unit."""
+        ys = [low + (i + 0.4142) / count for i in range((high - low + 1) * count)]
+        return ([(y, ink_spans(ink_rows.get(floor(y), ()), y)) for y in ys],
+                [(y, outline_spans(edge_rows.get(floor(y), ()), y)) for y in ys])
+
+    inked, drawn = rows(1)
+    for (y, a), (_, b) in zip(inked, drawn):
+        off = max([off, *(ink.distance(x, y) for s in without(b, a) for x in along(*s)),
+                   *(edge.distance(x, y) for s in without(a, b) for x in along(*s))])
+    if off > limit:
+        problems.append(f"is {f'up to {off / CAP:.4f} of the cap height' if off < 5 else 'far'} off the ink of the spec")
+    areas = [sum(ax * by - bx * ay for ax, ay, bx, by in sides(c)) for c in lines]
+    for count in (1, 8):  # a passage narrower than a row looks closed: look closer before saying so
+        inked, drawn = rows(count)
+        want, have = count_parts(inked, ink.distance, left, right), count_parts(drawn, edge.distance, left, right)
+        if want == have == (sum(a < 0 for a in areas), sum(a > 0 for a in areas)):
+            break
+    else:
+        problems.append(f"has {want[0]} parts and {want[1]} holes in the spec, {have[0]} and {have[1]} in the font, "
+                        f"in {sum(a < 0 for a in areas)} outer and {sum(a > 0 for a in areas)} inner contours")
+
+    # the contours themselves
+    at = crossing(lines)
+    if at:
+        problems.append(f"has outlines that cross at {at}")
+    for i, line in enumerate(lines):
+        x, y = line[0][0], line[0][1] + 1e-3
+        inside = sum((a[1] <= y) != (b[1] <= y) and x > a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+                     for j, c in enumerate(lines) if j != i for a, b in zip(c, c[1:] + c[:1])) % 2
+        if (areas[i] > 0) != bool(inside):
+            problems.append(f"has contour {i + 1} wound the wrong way")
+    for contour in contours:
+        for k in (0, 1):
+            on, every = [p[k] for p in contour if p[2]], [p[k] for p in contour]
+            if min(on) != min(every) or max(on) != max(every):
+                problems.append("has an extreme with no point on the curve")
+    return problems, off
+
+
+def check_shapes(font, spec, workers):
+    weight, cmap, glyf = spec["pen"]["weight"], font.getBestCmap(), font["glyf"]
+    points, shortest, tops, bottoms, jobs = {}, (1e9, ""), [], [], {}
     for glyph in spec["glyphs"]:
         char, name = glyph["char"], cmap.get(ord(glyph["char"]))
         if name is None:
@@ -203,67 +346,19 @@ def check_shapes(font, spec):
             continue
         advance = floor(glyph["advance"] * CAP + 0.5)
         expect(font["hmtx"][name][0] == advance, f'"{char}" advances by {font["hmtx"][name][0]}, not {advance}')
-        segments, contours = skeleton(glyph, weight), contours_of(font, name)
-        if not segments:
-            expect(not contours, f'"{char}" has ink, and none in the spec')
+        contours = contours_of(font, name)
+        jobs[char] = workers.submit(check_outline, glyph, weight, contours)
+        segments = skeleton(glyph, weight)
+        if not segments or not contours:
             continue
-        if not contours:
-            problems.append(f'"{char}" has no ink')
-            continue
-        points[char] = len(glyf[name].coordinates)
-        ink, edge = Grid(segments, max(s[4] for s in segments) + 5), Grid([s for c in contours for s in sides(c)], 5)
-
-        # no point of the outline is off the ink's edge ...
-        off = 0
+        points[char] = sum(map(len, contours))
         for contour in contours:
-            for ax, ay, bx, by in sides(contour):
-                count = ceil(hypot(bx - ax, by - ay) / 2)
-                for i in range(count):
-                    off = max(off, abs(ink.distance(ax + (bx - ax) * i / count, ay + (by - ay) * i / count)))
-        # ... nor of the ink's edge, the points of the segments' own that no other covers, off the outline
-        for ax, ay, bx, by, r in segments:
-            length = hypot(bx - ax, by - ay)
-            ux, uy = ((bx - ax) / length, (by - ay) / length) if length else (1, 0)
-            own = [(ax + ux * length * t - uy * r * s, ay + uy * length * t + ux * r * s)
-                   for t in [(i + 0.5) / ceil((length + 1e-9) / 2) for i in range(ceil((length + 1e-9) / 2))] for s in (-1, 1)]
-            for cx, cy in ((ax, ay), (bx, by)):
-                own += [(cx + r * cos(i * pi / 12), cy + r * sin(i * pi / 12)) for i in range(24)]
-            for x, y in own:
-                if ink.distance(x, y) > -1e-6:
-                    off = max(off, edge.distance(x, y))
-        # and what one has and the other lacks is nowhere further from the other: no hole or part is lost or made up
-        box = glyf[name]
-        for k in range(floor(min(box.yMin, min(min(s[1], s[3]) - s[4] for s in segments)) / 3), ceil(box.yMax / 3) + 15):
-            y = k * 3 + 0.4142
-            inked, drawn = ink_spans(segments, y), outline_spans(contours, y)
-            off = max([off, *(ink.distance((a + b) / 2, y) for a, b in without(drawn, inked)),
-                       *(edge.distance((a + b) / 2, y) for a, b in without(inked, drawn))])
-        expect(off <= limit, f'"{char}" is up to {off / CAP:.4f} of the cap height off the ink of the spec')
-        worst = max(worst, (off, char))
-
-        # the outlines themselves
-        at = crossing(contours)
-        expect(at is None, f'"{char}": the outlines cross at {at}')
-        for i, contour in enumerate(contours):
-            area = sum(ax * by - bx * ay for ax, ay, bx, by in sides(contour)) / 2
-            y = contour[0][1] + 1e-3
-            inside = sum((a[1] <= y) != (b[1] <= y) and contour[0][0] > a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
-                         for j, c in enumerate(contours) if j != i for a, b in zip(c, c[1:] + c[:1])) % 2
-            expect((area > 0) == bool(inside), f'"{char}": contour {i + 1} is wound the wrong way')
-        coordinates, ends, flags = glyf[name].getCoordinates(glyf)
-        start = 0
-        for end in ends:
-            contour = [(*coordinates[i], flags[i] & 1) for i in range(start, end + 1)]
-            start = end + 1
-            for k in (0, 1):
-                on, every = [p[k] for p in contour if p[2]], [p[k] for p in contour]
-                expect(min(on) == min(every) and max(on) == max(every), f'"{char}": an extreme has no point on the curve')
-            on = [i for i, p in enumerate(contour) if p[2]]
-            for i, j in zip(on, on[1:] + on[:1]):
-                a, b = contour[i], contour[j]
-                shortest = min(shortest, (hypot(a[0] - b[0], a[1] - b[1]), char))
-        tops.append((max(max(s[1], s[3]) + s[4] for s in segments), box.yMax, char))
-        bottoms.append((min(min(s[1], s[3]) - s[4] for s in segments), box.yMin, char))
+            on = [p for p in contour if p[2]]
+            shortest = min([shortest, *((hypot(a[0] - b[0], a[1] - b[1]), char) for a, b in zip(on, on[1:] + on[:1]))])
+        tops.append((max(max(s[1], s[3]) + s[4] for s in segments), glyf[name].yMax, char))
+        bottoms.append((min(min(s[1], s[3]) - s[4] for s in segments), glyf[name].yMin, char))
+    found = {char: job.result() for char, job in jobs.items()}
+    problems.extend(f'"{char}" {what}' for char, (wrong, _) in found.items() for what in wrong)
 
     # heights equal in the spec are equal in the font, and are the baseline, the x-height and the cap height where they are
     for what, ends in (("tops", tops), ("bottoms", bottoms)):
@@ -277,7 +372,9 @@ def check_shapes(font, spec):
         for got, char in on:
             expect(got == unit, f'"{char}" ends at {got}, not on the {name}, {unit}')
         tell(f"{len(on)} characters end exactly on the {name}, {unit}")
-    tell(f'{len(points)} outlines are the ink of the spec to {worst[0] / CAP:.5f} of the cap height ("{worst[1]}"; {TOLERANCE} allowed)')
+    worst = max(found, key=lambda char: found[char][1])
+    tell(f'{len(points)} outlines are the ink of the spec to {found[worst][1] / CAP:.5f} of the cap height ("{worst}"; {TOLERANCE} allowed), '
+         "with its parts and its holes")
     most = max(points, key=points.get)
     tell(f'{sum(points.values())} points, {points[most]} at most ("{most}"); no on-curve points closer than {shortest[0]:.1f} units ("{shortest[1]}")')
 
@@ -294,7 +391,10 @@ def check_tables(font, spec, version):
     expect(os2.fsType == 0, "the font is not installable")
     expect((os2.usWeightClass, os2.fsSelection & 0x61) == (400, 0x40), "the font is not a Regular")
     expect((os2.sCapHeight, os2.sxHeight) == (CAP, floor(spec["metrics"]["xHeight"] * CAP + 0.502)), "OS/2's heights are not the spec's")
-    expect({ord(g["char"]) for g in spec["glyphs"]} == set(font.getBestCmap()), "the font maps other characters than the spec's")
+    maps = [set(table.cmap) for table in font["cmap"].tables]
+    expect(all(m == set(map(ord, CHARACTERS)) for m in maps), "the font maps other characters than design.md 12.1's: "
+           + " ".join(sorted(chr(c) for m in maps for c in m ^ set(map(ord, CHARACTERS)))))
+    expect("".join(g["char"] for g in spec["glyphs"]) == CHARACTERS, "the spec's characters are not design.md 12.1's, in its order")
     expect(font.getGlyphOrder()[0] == ".notdef" and font["glyf"][".notdef"].numberOfContours == 2, "there is no .notdef box")
     extra = {"GSUB", "GPOS", "GDEF", "kern", "fpgm", "prep", "cvt "} & set(font.keys())
     expect(not extra, f"the font has {', '.join(sorted(extra))}")
@@ -347,6 +447,55 @@ def check_refusals(spec):
     tell(f"{len(cases)} broken specs are refused")
 
 
+def check_hard_glyphs(spec):
+    """Glyphs no spec has had yet: each is drawn right, or refused by name; and the comparison sees what a font lacks."""
+    before = len(problems)
+
+    def glyph(strokes=(), dots=()):
+        return {"char": "A", "code": "U+0041", "advance": 1, "open": list(strokes), "closed": [], "dots": list(dots)}
+
+    def draw(shape):
+        return outlines({"pen": {**spec["pen"], "weight": 0.1}, "metrics": spec["metrics"], "glyphs": [shape]})["A"]
+
+    around = glyph(dots=[[0.601977, 0.513303, 0.101143], [0.437385, 0.581479, 0.101143], [0.460638, 0.404850, 0.101143]])
+    cases = {
+        "three dots around a small hole": (around, 1, 1),
+        "two strokes that share a side": (glyph([[[0.1, 0.2], [0.4, 0.2]], [[0.1, 0.3], [0.4, 0.3]]]), 1, 0),
+        "a ring and a stroke that share a side": ({**glyph([[[0.35, 0.3], [0.65, 0.3]]]), "closed": [[[0.2, 0.2], [0.2, 0.8], [0.8, 0.8], [0.8, 0.2]]]}, 1, 1),
+        "a stroke over itself": (glyph([[[0.1, 0.2], [0.4, 0.2], [0.2, 0.2]]]), 1, 0),
+        "the smallest dot": (glyph(dots=[[0.5, 0.5, SMALLEST]]), 1, 0),
+    }
+    for what, (shape, parts, holes) in cases.items():
+        try:
+            contours = draw(shape)
+        except InkError as error:
+            problems.append(f"{what}: {error}")
+            continue
+        for wrong in check_outline(shape, 0.1, contours)[0]:
+            problems.append(f"{what}: the glyph {wrong}")
+        expect(len(contours) == parts + holes, f"{what}: {len(contours)} contours, not {parts + holes}")
+    # the comparison finds the lost hole by itself
+    wrong = check_outline(around, 0.1, [c for c in draw(around) if sum(x * q - p * y for (x, y), (p, q) in zip(flat(c), flat(c)[1:] + flat(c)[:1])) < 0])[0]
+    expect(any("holes" in w for w in wrong) and any("off the ink" in w for w in wrong), f"a lost hole is not seen: {wrong}")
+
+    def refused(what, wants, make):
+        try:
+            make()
+            problems.append(f"the generator draws {what}")
+        except ValueError as error:
+            expect(wants in str(error), f'{what}: the generator says "{error}"')
+
+    refused("two dots that touch in a point", 'the glyph "A" has', lambda: draw(glyph(dots=[[0.3, 0.5, 0.1], [0.5, 0.5, 0.1]])))
+    refused("a dot too small", 'the glyph "A" has a dot', lambda: draw(glyph(dots=[[0.5, 0.5, SMALLEST * 0.99]])))
+    refused("a pen too thin", "the pen", lambda: outlines({**spec, "pen": {**spec["pen"], "weight": THINNEST * 0.99}}))
+    glyphs = spec["glyphs"]
+    for what, wants, others in (("a spec without the en dash", 'lacks "–"', glyphs[:-1]), ("a spec in another order", "order", glyphs[1:] + glyphs[:1]),
+                                ("a spec with a character more", 'has the unknown "Ä"', glyphs + [{**glyphs[0], "char": "Ä", "code": "U+00C4"}])):
+        refused(what, wants, lambda: build({**spec, "glyphs": others}, "0.1.0"))
+    if len(problems) == before:
+        tell(f"{len(cases)} hard glyphs are drawn right, a lost hole is seen, and what cannot be drawn or is not the character set is refused")
+
+
 def check_sanitizer(paths):
     try:
         import ots
@@ -383,9 +532,11 @@ def main():
     names = font.getGlyphOrder()
     expect(names == web.getGlyphOrder() and all(font["glyf"][n] == web["glyf"][n] for n in names) and font["hmtx"].metrics == web["hmtx"].metrics,
            "the WOFF2 is not the TTF's font")
-    check_shapes(font, spec)
+    with ProcessPoolExecutor() as workers:
+        check_shapes(font, spec, workers)
     check_tables(font, spec, (ROOT / "VERSION").read_text(encoding="utf-8").strip())
     check_refusals(spec)
+    check_hard_glyphs(spec)
     check_sanitizer(files[0])
     if problems:
         for problem in problems:
