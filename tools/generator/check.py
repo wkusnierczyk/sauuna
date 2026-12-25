@@ -6,7 +6,8 @@ The outlines are read back from the TTF and compared with the spec by the ink ru
 compares shares nothing with the generator's, the reading of the spec included; the generator is only asked, at the end, to draw
 a few hard glyphs and to refuse what it must. That the spec is what the glyph lab draws is `make check-spec`'s to say.
 
-A glyph that is not the ink of the spec is drawn into build/differences/font/, both laid over each other.
+A glyph that is not the ink of the spec is drawn into build/differences/font/, both laid over each other; a character the font
+lacks, beside an empty box.
 """
 
 import argparse
@@ -343,7 +344,9 @@ def check_outline(glyph, weight, contours):
 
 
 def picture(glyph, weight, contours):
-    """The spec's ink in blue and the font's outline in red, both half transparent, so purple where they agree: an SVG, in font units."""
+    """The spec's ink in blue and the font's outline in red, both half transparent, so purple where they agree: an SVG, in font units.
+    Of a character the font does not map (contours None), the spec's ink beside an empty box."""
+    lacking, contours = contours is None, contours or []
     def number(value):
         return f"{value:.6g}"
 
@@ -358,13 +361,18 @@ def picture(glyph, weight, contours):
     xs = [0, glyph["advance"] * CAP] + [x for c in contours for x, _, _ in c] + [x + s * r for ax, _, bx, _, r in segments for x in (ax, bx) for s in (-1, 1)]
     ys = [0, CAP] + [y for c in contours for _, y, _ in c] + [y + s * r for _, ay, _, by, r in segments for y in (ay, by) for s in (-1, 1)]
     left, top, width, height = min(xs) - 40, -max(ys) - 40, max(xs) - min(xs) + 80, max(ys) - min(ys) + 80
+    said, box = "blue, the ink of the spec; red, the font; purple, both", ""
+    if lacking:
+        said, side = "blue, the ink of the spec; the empty box, the font, which lacks the character", max(xs) - min(xs)
+        box = f'\n<rect x="{number(left + width)}" y="{number(top + 40)}" width="{number(side)}" height="{number(height - 80)}" fill="none" stroke="#f00" stroke-width="4"/>'
+        width += side + 40
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{number(left)} {number(top)} {number(width)} {number(height)}" height="900">
-<title>U+{ord(glyph["char"]):04X}: blue, the ink of the spec; red, the font; purple, both</title>
+<title>U+{ord(glyph["char"]):04X}: {said}</title>
 <rect x="{number(left)}" y="{number(top)}" width="100%" height="100%" fill="#fff"/>
 <g opacity="0.5" fill="none" stroke="#00f" stroke-width="{number(weight * CAP)}" stroke-linecap="round" stroke-linejoin="round">
 {chr(10).join(ink)}
 </g>
-<path opacity="0.5" fill="#f00" d="{outline}"/>
+<path opacity="0.5" fill="#f00" d="{outline}"/>{box}
 </svg>
 '''
 
@@ -376,6 +384,7 @@ def check_shapes(font, spec, workers):
         char, name = glyph["char"], cmap.get(ord(glyph["char"]))
         if name is None:
             problems.append(f'"{char}" is not in the font')
+            drawn[char] = None
             continue
         advance = floor(glyph["advance"] * CAP + 0.5)
         expect(font["hmtx"][name][0] == advance, f'"{char}" advances by {font["hmtx"][name][0]}, not {advance}')
@@ -393,9 +402,10 @@ def check_shapes(font, spec, workers):
     found = {char: job.result() for char, job in jobs.items()}
     problems.extend(f'"{char}" {what}' for char, (wrong, _) in found.items() for what in wrong)
     for glyph in spec["glyphs"]:
-        if found.get(glyph["char"], ((), 0))[0]:
+        contours = drawn[glyph["char"]]
+        if contours is None or found[glyph["char"]][0]:
             DIFFERENCES.mkdir(parents=True, exist_ok=True)
-            (DIFFERENCES / f'U+{ord(glyph["char"]):04X}.svg').write_text(picture(glyph, weight, drawn[glyph["char"]]), encoding="utf-8")
+            (DIFFERENCES / f'U+{ord(glyph["char"]):04X}.svg').write_text(picture(glyph, weight, contours), encoding="utf-8")
 
     # heights equal in the spec are equal in the font, and are the baseline, the x-height and the cap height where they are
     for what, ends in (("tops", tops), ("bottoms", bottoms)):
