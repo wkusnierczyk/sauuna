@@ -86,7 +86,7 @@ Node (22 or newer) and Playwright, pinned by `package-lock.json`; for the font P
 environment for each Python and set of pins, made again when it no longer runs or was left half installed (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
-- `make check`: the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The spec check and the
+- `make check`: the lab check (#17), the spec check (#3), the generator check (#4), the bundle check (#7), the logo check (#21) and the site check (#8). The spec check and the
   generator check together hold the font to the lab's drawing (#5), so there is no third comparison; each draws the characters that differ in
   `build/differences/` (`spec/`: PNGs; `font/`: SVGs). The lab check,
   `tools/check-lab.mjs`: `design/mocks/glyphs.html` opens from disk in headless Chromium with no page
@@ -131,7 +131,9 @@ distributions install them themselves), then:
   characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
   strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
   `ots-sanitize` takes both files (no package for Linux arm64: there it says it was not run). `--spec <file>` checks the font of
-  another spec: run it on a few exports far from Take A after a change to the generator. The logo check,
+  another spec: run it on a few exports far from Take A after a change to the generator. The bundle check, `make check-bundle`: the zip `make bundle` has just
+  written holds §12.2's files and no other, with the very fonts the generator check read; `README.txt` lists those files, and its character set and
+  `FONTLOG.txt`'s name every mark of §12.1; the specimen decodes to the picture drawn; and packing again gives the same bytes. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
@@ -149,6 +151,14 @@ distributions install them themselves), then:
   a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
   To keep it so, the geometry (`ink.py`, `fit.py`) uses only `+ - * /` and `sqrt`, which round alike everywhere: no
   `math.sin`, `hypot` or `**`, and no `sum` of floats. A new version of a package may change the bytes; the pins are the same for every Python.
+- `make bundle`: `build/Sauuna-<version>.zip`, `tools/bundle/bundle.py` (#7), as `design.md` §12.2 lists it, from the font just built and the
+  repository's texts, with `specimen.png` set in that TTF by FreeType (`tools/bundle/specimen.py`; the package `freetype-py`, pinned with the generator's).
+  **Reproducible** like the font: the zip stores its files unpacked, with the font's own date, and the PNG is packed by code here, since zlib's versions differ.
+  The texts in it are read by strangers: no mention of the sauna app or of our tools (the owner's wish).
+- **A release:** the push of a tag `v<version>` runs `.github/workflows/release.yml`: it refuses a tag that is not `VERSION`'s or not on `main`, and an
+  entry in `FONTLOG.txt` that is missing or not dated (`5 January 2027 (<name>) Sauuna version 0.1.0`; the release PR dates it), runs `build.yml` whole,
+  and publishes the zip that run checked, with the entry as the notes. `make release-dry-run` shows the files, the notes and what a tag would be
+  refused for, and publishes nothing; so does `gh workflow run release.yml --ref <branch>`, once the file is on `main`.
 - `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.
   It refuses settings whose pen the format does not have: taper, flat terminals, heat waves.
 - `make logo`: the logo's files, `tools/logo.mjs` (#21), after a deliberate change to
@@ -170,12 +180,7 @@ distributions install them themselves), then:
   `gh api -X POST repos/wkusnierczyk/sauuna/pages -f build_type=workflow`. Enabled after the
   fast-forward, follow it with `gh workflow run pages.yml` (#27).
 - CI (`.github/workflows/build.yml`) runs `make -k font check` (every check, whichever fails) on every PR and every push to `dev-*`, on Linux,
-  with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`) and, on a failure, the pictures of what differs (`differences`) as artifacts. Actions are enabled, but while the repository is private GitHub
+  with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`), the release's zip (`bundle`) and, on a failure, the pictures of what differs (`differences`) as artifacts. Actions are enabled, but while the repository is private GitHub
   refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
   check is that refusal, not a check result. The owner plans to make the repository public at the
   0.1.0 release; until the refusal is resolved, every PR shows `make font check` run locally.
-
-Planned by the 0.1.0 issues:
-
-- `make bundle`: `build/Sauuna-<version>.zip` as `design.md` §12.2 lists; a tag `v<version>` attaches
-  the bundle to its GitHub release (#7).

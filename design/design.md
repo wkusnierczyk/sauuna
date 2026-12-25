@@ -160,7 +160,7 @@ The font is built from its spec, `font/sauuna.json`; the glyph lab makes the spe
    - **No hinting, but dropout control:** drawn in one bit a pixel, without greys, a stroke thinner than a pixel can fall between the pixels' centres and vanish, as in `8` and `A` at 9 to 12 px to the em. The font's only program (`prep`, seven bytes, the usual one for unhinted fonts) turns on the filling of such gaps at every size. It moves no point.
    - **Reproducible:** the same spec, version and pinned packages (`tools/generator/requirements.txt`) give the same bytes on macOS and Linux. The dates in the font are fixed, not the build's.
 4. **Check** (`make check`): the font the generator builds is compared with the ink of the spec, by code apart from the generator's, along both their edges and on rows a unit apart over the whole glyph, on which the separate parts and the holes are counted too; its outlines do not cross and are wound right; its heights, metrics, names and characters are right; building twice gives the same bytes; and OpenType Sanitizer, the check browsers make, takes both files (where it is to be had: not on Linux arm64). With step 1's check this holds the font to the lab's drawing: the spec is what the lab draws, to about 0.002 of the cap height, and the font is the ink of the spec, to 0.0015, each by code that shares nothing with what it checks, the reading of the spec included. A third comparison, of the font with the lab, would see nothing those two miss, so there is none. The characters that differ are drawn in `build/differences/`, both drawings laid over each other, and CI keeps those pictures.
-5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
+5. **Bundle and release** (§12; `make bundle`, `tools/bundle/`): the font files, the licence, the notes and a specimen, in one zip on the GitHub release. The specimen is set in the TTF itself, by FreeType. The same sources give the same zip, byte for byte, on macOS and Linux.
 6. **On the watch**, the app rasterises the release's TTF with the Garmin playbook's font pipeline: `ttf2bmp` and `garmin-font-scaler`, sizes per display resolution, the owner's epix Pro (Gen 2) 47 mm as the reference, and a check of fits by ink. Hand-tuning the smallest bitmaps comes after 0.1.0.
 
 ## 9. Testing
@@ -224,7 +224,9 @@ Sauuna-0.1.0/
   specimen.png       every character, and a sample at watch sizes
 ```
 
-The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes.
+The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes. These texts are for anyone who downloads the font: they do not speak of the sauna app or of the tools the font is made with (the owner's wish).
+
+A tag `v<version>` on `main` publishes the release (`.github/workflows/release.yml`), after every check has passed on it. A tag that is not the file `VERSION`'s or not on `main`, or an entry not yet dated, is refused.
 
 The version is semantic: 0.x while the shapes may still change; a change to a shape is a minor version, a fix to a file that leaves the shapes alone a patch. The sauna app pins a release, as it would pin a face from `google/fonts`.
 

@@ -1,12 +1,12 @@
 # Build and check (#17, #5). Every pull request, and every push to a dev-* release branch
 # (the playbook's release.md, step 4), runs `make font check`: the font built from its
-# spec, and every check there is. The Makefile and CLAUDE.md (Build) say what each check
+# spec, the release's bundle packed from it, and every check there is. The Makefile and CLAUDE.md (Build) say what each check
 # holds. -k (keep going) runs the others when one fails, so one run shows everything.
 #
-# Two artifacts: `fonts`, the TTF and the WOFF2 as built, of a failed run too; and, when a
-# check fails, `differences`: a picture of every character that is not what it should be
+# The artifacts: `fonts`, the TTF and the WOFF2 as built, of a failed run too; `bundle`, the
+# release's zip (#7), of a run whose checks passed, for release.yml, which runs this whole
+# workflow on a release's tag and publishes that zip; and, when a check fails, `differences`: a picture of every character that is not what it should be
 # (build/differences/) and the product page as the lab draws it now (build/site-check/).
-# The tag's release workflow is #7's.
 #
 # The checks need no network: tools/check-lab.mjs answers the lab's Google Fonts
 # stylesheet with an empty one, refuses any other request that is not a local file, and
@@ -29,15 +29,17 @@ on:
   push:
     branches: ['dev-*']
   pull_request:
+  workflow_call:  # release.yml, on a tag
 
 permissions:
   contents: read
 
 # A newer push to the same PR supersedes its run, running or pending. A push to dev-* has
 # a group of its own commit, so no later push cancels or replaces it, even while it is
-# pending: every merge commit there keeps its own build.
+# pending: every merge commit there keeps its own build. A release's run, called from
+# release.yml, has its tag's: the ref is in the group too.
 concurrency:
-  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: build-${{ github.ref }}-${{ github.event_name != 'pull_request' && github.sha || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -92,6 +94,13 @@ jobs:
           name: fonts
           path: build/Sauuna-Regular.*
           if-no-files-found: ignore  # the run that built none has failed already
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: bundle
+          path: build/Sauuna-*.zip
+          if-no-files-found: error
 
       - name: Keep the pictures of what differs
         if: failure()

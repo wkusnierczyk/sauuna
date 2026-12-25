@@ -71,6 +71,7 @@ On macOS or Linux. The font needs only Python 3.9 or newer (on Debian and Ubuntu
 
 ```sh
 make font    # build/Sauuna-Regular.ttf and .woff2, from the font's spec, font/sauuna.json, alone
+make bundle  # build/Sauuna-<version>.zip, the release's download: the font, its licence and notes, a specimen
 make clean   # remove what was built
 ```
 
@@ -86,6 +87,7 @@ make check   # the checks: that the glyph lab loads and draws every glyph of the
              # that its marks and shared heights sit where design.md says, to 1e-9,
              # that font/sauuna.json is what the lab exports now, and is complete,
              # that the font built from it is its ink, to 0.0015 of the cap height, and is sound,
+             # that the bundle holds what it should, and its texts are true to it,
              # that logo/ is what the logo's code and settings draw now,
              # and that the product page's pictures in site/ are what the lab and the logo draw now;
              # characters that differ are drawn in build/differences/
@@ -94,9 +96,8 @@ make logo    # redraw the logo's files, after a deliberate change to the logo; t
 make site    # redraw the product page's pictures from the lab, after a change to the shapes
 ```
 
-Planned for 0.1.0, not there yet:
-
-- `make bundle`: the release's zip ([#7](https://github.com/wkusnierczyk/sauuna/issues/7)).
+A tag `v<version>` on `main` publishes the release: GitHub Actions run every check, and attach the bundle, with the version's entry in
+[`FONTLOG.txt`](FONTLOG.txt) as the notes. `make release-dry-run` shows both, and publishes nothing.
 
 ## Repository layout
 
@@ -105,11 +106,11 @@ Planned for 0.1.0, not there yet:
 | [`design/`](design/) | the design ([`design.md`](design/design.md), authoritative on the font), the glyph lab (`mocks/glyphs.html`) and its saved takes (`takes/`) |
 | [`font/`](font/) | the font's spec (`sauuna.json`), everything the font is built from, exported from the lab, and its format |
 | [`logo/`](logo/) | the logo, as SVG and PNG, also on dark; its page with the controls (`logo.html`, opened in a browser), its drawing code (`logo.js`) and its settings (`take-a-logo.json`) |
-| [`tools/`](tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`); in [`generator/`](tools/generator/), the generator that builds the font from its spec, its check and its pinned packages |
+| [`tools/`](tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and the product page's pictures (`specimen.mjs`); in [`generator/`](tools/generator/), the generator that builds the font from its spec, its check and its pinned packages; in [`bundle/`](tools/bundle/), what packs the release's zip and writes its notes |
 | [`site/`](site/) | the product page, deployed to GitHub Pages; its pictures drawn by the lab and the logo's code (`make site`) |
 | [`bundle/`](bundle/) | the README that ships in the release's zip (`README.txt`) |
-| `.github/workflows/` | CI: `make font check` on every pull request, with the fonts it builds as an artifact; the product page's deployment |
-| `Makefile`, `package.json` | the build: `make setup`, `make font`, `make check`, `make spec`, `make logo`, `make site`, `make clean` |
+| `.github/workflows/` | CI: `make font check` on every pull request, with the fonts and the bundle it builds as artifacts; the release, on a tag; the product page's deployment |
+| `Makefile`, `package.json` | the build: `make setup`, `make font`, `make bundle`, `make check`, `make spec`, `make logo`, `make site`, `make clean` |
 | `VERSION` | the font's version, the one place it is written |
 | `OFL.txt`, `FONTLOG.txt`, `LICENSE` | the licences and the font's log |
 | `CLAUDE.md` | instructions for the AI assistant that works on this repository |
