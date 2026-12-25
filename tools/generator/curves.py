@@ -139,7 +139,7 @@ def _solve(rows, right):
         for j in [i + 1, n - 1] if i + 1 < n - 1 else [i + 1] if i + 1 < n else []:
             f = rows[j][i] / rows[i][i]
             if f:
-                for k in {i, i + 1, i + 2, n - 2, n - 1}:
+                for k in sorted({i, i + 1, i + 2, n - 2, n - 1}):
                     if i <= k < n:
                         rows[j][k] -= f * rows[i][k]
                 right[j][0] -= f * right[i][0]
@@ -147,7 +147,7 @@ def _solve(rows, right):
     out = [(0.0, 0.0)] * n
     for i in reversed(range(n)):
         x, y = right[i]
-        for k in {i + 1, i + 2, n - 2, n - 1}:
+        for k in sorted({i + 1, i + 2, n - 2, n - 1}):  # a set's own order is nobody's promise, and a sum depends on it
             if i < k < n:
                 x -= rows[i][k] * out[k][0]
                 y -= rows[i][k] * out[k][1]
