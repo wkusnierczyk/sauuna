@@ -25,7 +25,7 @@
 //
 // Exit status: 0 when the lab passes, 1 when it fails, 2 when the check itself cannot run.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -510,8 +510,10 @@ try {
     report.push(`legacy states: ${Object.keys(LEGACY).length - off.length}/${Object.keys(LEGACY).length} Waists rows load with their modes from before #26`);
   })();
   // The logo is not the lab's (#21, logo/): a saved state or take from before it that still carries logo* keys, or the
-  // Logo panel, loads with them dropped, the rest as saved, and the lab opens on the watches; nor do the presets carry
-  // any. The dials' and the head's logo is artwork (the block "wordmark"), whatever the settings.
+  // Logo panel, loads with them dropped, the rest as saved, and the lab opens on the watches. Nor does the lab's
+  // source name any such key, in a preset or elsewhere (its source, since its own loader would drop them from a
+  // preset), nor a take. The dials' and the head's logo is artwork (the block "wordmark"), whatever the settings: ink
+  // must be in its place on both dials, on each of their pages, and at the head.
   await (async () => {
     const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
     await page.evaluate((o) => {
@@ -520,19 +522,37 @@ try {
     }, { ...take, weight: 0.2, logoRise: 0.3, logoSteamGap: -0.2, logoWaves: 2 });
     await page.reload({ waitUntil: 'load' });
     const got = await page.evaluate(() => {
-      const { presets, saved } = window.sauunaLab.settings();
+      const { saved } = window.sauunaLab.settings();
       const head = document.getElementById('heroLogo'), { data } = head.getContext('2d').getImageData(0, 0, head.width, head.height);
       return { weight: document.getElementById('weight').value, saved: saved?.weight, watch: !document.getElementById('watchView').hidden,
         ink: data.some((v, i) => i % 4 === 3 && v > 200),
-        logo: [...new Set([saved, ...Object.values(presets)].flatMap((o) => Object.keys(o ?? {})))].filter((k) => k.startsWith('logo')) };
+        logo: Object.keys(saved ?? {}).filter((k) => k.startsWith('logo')) };
     });
     if (+got.weight !== 0.2 || got.saved !== 0.2) problems.push(`a saved state with logo* keys does not load: weight ${got.weight}, not 0.2`);
-    if (got.logo.length) problems.push(`the lab still carries logo settings: ${got.logo.join(' ')}`);
+    if (got.logo.length) problems.push(`a saved state keeps its logo settings: ${got.logo.join(' ')}`);
+    const named = [...new Set(readFileSync(labPath, 'utf8').match(/\blogo[A-Z]\w*/g) ?? [])];
+    if (named.length) problems.push(`the lab's source names logo settings, which belong in logo/: ${named.join(' ')}`);
     if (!got.watch) problems.push('the lab saved on its former Logo panel does not open on the watches');
     if (!got.ink) problems.push('the head of the lab shows no logo');
-    const kept = Object.keys(take).filter((k) => k.startsWith('logo'));
-    if (kept.length) problems.push(`design/takes/take-a.json carries logo settings, which belong in logo/take-a-logo.json: ${kept.join(' ')}`);
-    report.push('logo: a saved state with logo* keys loads without them; no preset or take carries any; the head shows the artwork');
+    // Where the wordmark stands on each page of the dials, at 416 px: baseline, cap height; nothing else is drawn there.
+    for (const [id, base, cap] of [['large1', 92, 26], ['large2', 132, 40], ['packed', 98, 34]]) {
+      await page.locator(`label[for="dialPage_${id}"]`).click({ timeout: CLICK_MS });
+      const blank = await page.evaluate(async ([base, cap]) => {
+        await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+        return ['dialA', 'dialM'].filter((d) => {
+          const cv = document.getElementById(d), k = cv.width / 416, half = cap * 1.7;
+          const { data } = cv.getContext('2d').getImageData(Math.round((208 - half) * k), Math.round((base - 1.4 * cap) * k), Math.round(2 * half * k), Math.round(1.4 * cap * k));
+          return !data.some((v, i) => i % 4 === 0 && v > 200);
+        });
+      }, [base, cap]);
+      for (const d of blank) problems.push(`no logo on the ${d === 'dialA' ? 'AMOLED' : 'MIP'} dial, page ${id}`);
+    }
+    const takes = new URL('./', TAKE_FILE);
+    for (const f of readdirSync(takes).filter((f) => f.endsWith('.json'))) {
+      const kept = Object.keys(JSON.parse(readFileSync(new URL(f, takes), 'utf8'))).filter((k) => k.startsWith('logo'));
+      if (kept.length) problems.push(`design/takes/${f} carries logo settings, which belong in logo/: ${kept.join(' ')}`);
+    }
+    report.push('logo: a saved state with logo* keys loads without them; neither the lab nor a take has any; the head and both dials, on each page, show the artwork');
   })();
   for (const url of external) problems.push(`request to the network refused: ${url}`);
 } catch (e) {

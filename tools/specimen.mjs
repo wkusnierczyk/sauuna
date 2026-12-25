@@ -113,8 +113,7 @@ const SCHEME_STYLE = `<style>.si{stroke:${SCHEME.light.ink}}.fi{fill:${SCHEME.li
 const REPO = 'https://github.com/wkusnierczyk/sauuna/blob/main';
 const LICENCE_OFL = `Drawn by the Sauuna glyph lab (${REPO}/design/mocks/glyphs.html) in Take A, by tools/specimen.mjs. ` +
   `Copyright 2026 Wacław Kuśnierczyk. SIL Open Font License 1.1, Reserved Font Name "Sauuna": ${REPO}/OFL.txt`;
-// (Its words are in site/img/sauuna-logo.svg as committed; the lab gives the logo its letters and pen, logo/ draws it.)
-const LICENCE_LOGO = `The Sauuna logo, drawn by the glyph lab in Take A (${REPO}/logo/sauuna-logo.svg). ` +
+const LICENCE_LOGO = `The Sauuna logo, drawn by the logo's own code (${REPO}/logo/logo.js). ` +
   `Copyright 2026 Wacław Kuśnierczyk. All rights reserved, under neither the OFL nor the MIT licence: ${REPO}/logo/README.md`;
 
 // How the picture titles, the page's alt texts and its captions name a character: letters and figures

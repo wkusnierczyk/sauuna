@@ -68,7 +68,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
     <section>
       <h1>The Sauuna logo</h1>
       <p class="hint">The word sauuna, its s, a and n as the glyph lab draws them, its two u's and their steam shaped here. The settings start from the logo's own, <code>take-a-logo.json</code>, and this browser keeps what you change. To make a setting the logo: Copy settings, paste them over that file, then run <code>make logo</code> and <code>make site</code>.</p>
-      <div class="bar"><button type="button" id="copy">Copy settings</button><button type="button" id="reset">Back to the logo</button><span id="copied" class="hint" role="status"></span></div>
+      <div class="bar"><button type="button" id="copy">Copy settings</button><button type="button" id="reset">Back to the logo</button><span id="waiting" class="hint" role="status">Waiting for the glyph lab, which draws the letters…</span><span id="copied" class="hint" role="status"></span></div>
     </section>
     <section>
       <h2>Controls</h2>
@@ -155,8 +155,9 @@ const lab=(()=>{const frame=document.createElement('iframe'),waiting=new Map();l
   frame.hidden=true;frame.title='The glyph lab';frame.src='../design/mocks/glyphs.html';document.body.append(frame);
   const ask=async(what,...args)=>{await ready;return new Promise((res,rej)=>{const id=++n;waiting.set(id,{res,rej});frame.contentWindow.postMessage({sauunaLab:what,id,args},'*');});};
   return {settings:()=>ask('settings'),shapes:(S,list)=>ask('shapes',S,list)};})();
-/* a failure stays on the page's problem line until a reload; tools/logo.mjs fails on it */
-const failed=(e,what='drawn')=>{$('problem').textContent=`The logo could not be ${what}: ${e.message}.`;$('problem').hidden=false;};
+/* the first failure stays on the page's problem line until a reload, since what fails after it follows from it;
+   tools/logo.mjs fails on it */
+const failed=(e,what='drawn')=>{if(!$('problem').hidden)return;$('problem').textContent=`The logo could not be ${what}: ${e.message}.`;$('problem').hidden=false;};
 
 /* the lab's settings for the letters, by the name picked */
 let labSettings=null;
@@ -208,10 +209,10 @@ download('dlSvg',logo=>offer('sauuna-logo.svg',new Blob([logo.svg()],{type:'imag
 download('dlPng',async logo=>{const u=await logo.png(),b=atob(u.slice(u.indexOf(',')+1));
   offer('sauuna-logo.png',new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type:'image/png'}));});
 sync();
-/* the lab's own settings may have moved while this page was away */
-addEventListener('focus',()=>{if(labSettings)readLab().then(()=>{if(base===SAVED)schedule();},failed);});
+/* the lab's own settings may have moved while this page was away, or be gone: then the letters are Take A's again */
+addEventListener('focus',()=>{const was=base;if(labSettings)readLab().then(()=>{if(base===SAVED||base!==was)schedule();},failed);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',schedule);
-const opened=readLab();opened.then(schedule,failed);
+const opened=readLab();opened.then(schedule,failed).then(()=>{$('waiting').hidden=true;});
 /* the logo in the page's settings, once the lab has answered */
 const current=()=>opened.then(()=>logoIn(letters(),L));
 /* for tools/logo.mjs: load puts settings into the controls; drawn redraws the whole page in them, now, and fails if it cannot */

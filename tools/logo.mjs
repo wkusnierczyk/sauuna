@@ -13,6 +13,8 @@
 //   node tools/logo.mjs --check    `make check`: the page as committed draws the committed files, byte for byte,
 //                                  and its controls still change the drawing; nothing is written
 //
+// Either way every setting must have its control on the page, and every canvas of the page ink on it.
+//
 // Like tools/check-lab.mjs it needs no network: the lab's Google Fonts stylesheet is answered with an empty one, any
 // other request that is not a local file fails the run, and Chromium resolves no host names. Any page error or console
 // error, on the page or in the lab it embeds, fails it too, and so does anything on the page's problem line.
@@ -91,14 +93,41 @@ try {
   };
   await noProblem();
 
-  // The settings from the file, whatever the page's copy says, so a change to either shows.
+  // The settings from the file, whatever the page's copy says, so a change to either shows; each with its control.
   const take = JSON.parse(text(SETTINGS));
+  const controls = await page.evaluate(() => [...document.querySelectorAll('#logo input')].map((el) => (el.type === 'range' ? el.id : el.name)));
+  const keys = Object.keys(take).filter((k) => k !== 'copyright');
+  for (const k of keys) if (!controls.includes(k)) problems.push(`${SETTINGS} has ${k}, which has no control on ${PAGE}`);
+  for (const k of new Set(controls)) if (!keys.includes(k)) problems.push(`${PAGE} has a control for ${k}, which ${SETTINGS} lacks`);
+
+  // Every canvas must hold ink: a drawing that was never made throws nothing. Ink is any pixel unlike the canvas's
+  // corner, which no drawing reaches; the watch canvas holds two wordmarks, one above the other. `redrawn` clears them
+  // all first, so ink left from an earlier drawing does not count.
+  await page.evaluate(() => {
+    const blank = () => [...document.querySelectorAll('canvas')].flatMap((cv) => {
+      const parts = cv.id === 'watch' ? [['its upper wordmark', 0, 60], ['its lower wordmark', 60, cv.height - 60]] : [['', 0, cv.height]];
+      return parts.filter(([, y, h]) => {
+        const px = new Uint32Array(cv.getContext('2d').getImageData(0, y, cv.width, h).data.buffer);
+        return px.every((v) => v === px[0]);
+      }).map(([part]) => `#${cv.id}${part && `, ${part}`}`);
+    });
+    const redrawn = async () => {
+      for (const cv of document.querySelectorAll('canvas')) cv.width = cv.width;
+      await window.sauunaLogo.drawn();
+      return blank();
+    };
+    window.__logoCheck = { blank, redrawn };
+  });
+  const noBlank = (ids, when) => { if (ids.length) throw new Error(`${PAGE} leaves blank, ${when}: ${ids.join('; ')}`); };
+  noBlank(await page.evaluate(() => window.__logoCheck.blank()), 'as opened');
+
   const out = await page.evaluate(async ({ take, DARK, PNG_WIDTH }) => {
     window.sauunaLogo.load(take);
-    await window.sauunaLogo.drawn();
+    const blank = await window.__logoCheck.redrawn();
     const logo = await window.sauunaLogo.current();
-    return { svg: logo.svg(), png: await logo.png(PNG_WIDTH), darkSvg: logo.svg(...DARK), darkPng: await logo.png(PNG_WIDTH, ...DARK), frame: logo.frame() };
+    return { blank, svg: logo.svg(), png: await logo.png(PNG_WIDTH), darkSvg: logo.svg(...DARK), darkPng: await logo.png(PNG_WIDTH, ...DARK), frame: logo.frame() };
   }, { take, DARK, PNG_WIDTH });
+  noBlank(out.blank, `in ${SETTINGS}`);
   const bytes = (dataUrl) => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
   files = [
     ...(check ? [] : [[PAGE, Buffer.from(html)]]),
@@ -114,21 +143,25 @@ try {
       if (!read(f).equals(data)) problems.push(f === LAB ? `${f}'s copy of the logo is not what ${PAGE} draws` : `${f} is not what ${PAGE} draws from ${SETTINGS}`);
     }
     // The controls: each slider moved to an end, each choice to another, and other letters, must change the drawing,
-    // the whole page redrawing each time; Back to the logo must bring it back. (Not when the drawing itself is
+    // the whole page redrawing each time, no canvas blank; Back to the logo must bring it back. (Not when the drawing itself is
     // wrong, which says enough.)
     const dead = problems.length ? [] : await page.evaluate(async (svg) => {
-      const now = async () => { await window.sauunaLogo.drawn(); return (await window.sauunaLogo.current()).svg(); }, dead = [];
-      const reset = async (after) => { document.getElementById('reset').click(); if (await now() !== svg) dead.push(`Back to the logo does not undo ${after}`); };
+      const dead = [];
+      const now = async (at) => {
+        for (const id of await window.__logoCheck.redrawn()) dead.push(`${at} leaves ${id} blank`);
+        return (await window.sauunaLogo.current()).svg();
+      };
+      const reset = async (after) => { document.getElementById('reset').click(); if (await now(`Back to the logo, after ${after},`) !== svg) dead.push(`Back to the logo does not undo ${after}`); };
       for (const el of document.querySelectorAll('#logo input[type=range]')) {
         el.value = +el.value - el.min > el.max - el.value ? el.min : el.max;
         el.dispatchEvent(new Event('input', { bubbles: true }));
-        if (await now() === svg) dead.push(`${el.id} does nothing`);
+        if (await now(`${el.id} at ${el.value}`) === svg) dead.push(`${el.id} does nothing`);
         await reset(el.id);
       }
       for (const group of document.querySelectorAll('#logo [role=radiogroup], #base')) {
         const el = group.querySelector('input:not(:checked)');
         el.click();
-        if (await now() === svg) dead.push(`${el.name} does nothing`);
+        if (await now(`${el.name} at ${el.value}`) === svg) dead.push(`${el.name} does nothing`);
         await reset(el.name);
       }
       return dead;

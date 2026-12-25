@@ -105,11 +105,13 @@ distributions install them themselves), then:
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
   `node tools/check-lab.mjs <file>` checks another copy of the lab. It also loads a saved state that still
-  carries `logo*` keys: they are dropped, and no preset or take has any. The logo check,
+  carries `logo*` keys: they are dropped; neither the lab's source nor a take has any; and the logo's
+  artwork is in its place at the lab's head and on both dials. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
-  and leaves the whole page redrawn, with nothing on its problem line.
+  and leaves the whole page redrawn, ink on every canvas and nothing on its problem line; and the controls are
+  the settings file's keys.
   The site check, `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
   `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
   ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
