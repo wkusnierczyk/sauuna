@@ -75,8 +75,11 @@ One integration branch per release, as the family rules and the playbook's `rele
   Every branch starts from `origin/dev-<version>`, and every PR targets it, small fixes included: a PR
   merged straight into `main` breaks the fast-forward.
 - The release PR (`[DOCS] Release as <version>`) is the branch's last. Then the owner fast-forwards
-  `main` onto it (`git push origin origin/dev-<version>:main`, never a squash), Claude tags
+  `main` onto it (`git push origin origin/dev-<version>:main`, never a squash), Claude rehearses the release and then tags
   `v<version>` on `main`'s head, and `dev-<version>` is deleted.
+- **The rehearsal**, after the fast-forward and before the tag: `gh workflow run release.yml --ref main` runs all of the release but its publishing.
+  Tag only when it is green and its first job's log names nothing that a tag would be refused for. A defect found at the tag cannot be mended by
+  running again, since a rerun takes the workflow and the sources of the tag's own commit.
 - One release branch at a time.
 
 ## Build
@@ -132,8 +135,8 @@ distributions install them themselves), then:
   strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
   `ots-sanitize` takes both files (no package for Linux arm64: there it says it was not run). `--spec <file>` checks the font of
   another spec: run it on a few exports far from Take A after a change to the generator. The bundle check, `make check-bundle`: the zip `make bundle` has just
-  written holds §12.2's files and no other, with the very fonts the generator check read; `README.txt` lists those files, and its character set and
-  `FONTLOG.txt`'s name every mark of §12.1; the specimen decodes to the picture drawn; and packing again gives the same bytes. The logo check,
+  written holds §12.2's files and no other, with the very fonts the generator check read; `README.txt` lists those files, the character sets listed in it and in
+  `FONTLOG.txt` are §12.1's, no more and no less; `OFL.txt` below its copyright line is the published licence, by a pinned hash; the specimen decodes to the picture drawn; and packing again gives the same bytes. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing

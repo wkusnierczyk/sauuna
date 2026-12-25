@@ -9,6 +9,7 @@ already), and carry the font's own date, not the build's.
 """
 
 import argparse
+import hashlib
 import io
 import re
 import sys
@@ -32,6 +33,8 @@ ZIP = BUILD / f"{FOLDER}.zip"
 FONTS = {"fonts/ttf/Sauuna-Regular.ttf": "Sauuna-Regular.ttf", "fonts/webfonts/Sauuna-Regular.woff2": "Sauuna-Regular.woff2"}
 TEXTS = {"OFL.txt": "OFL.txt", "FONTLOG.txt": "FONTLOG.txt", "README.txt": "bundle/README.txt"}
 SPECIMEN = "specimen.png"
+# OFL.txt from the paragraph after the copyright on, as https://openfontlicense.org/documents/OFL.txt has it (its line ends as \n)
+LICENCE = "fb755fa3280d1d215a20df2e64fe6a0f75f8208439b11671978214aae60d2997"
 
 
 def pack():
@@ -51,6 +54,16 @@ def pack():
             info.create_system, info.external_attr = 3, 0o100644 << 16  # a file anyone may read, on Unix
             bundle.writestr(info, data)
     return out.getvalue()
+
+
+def listed(text):
+    """The characters a text's list names, one kind or a few to a line: "A to Z, a to z", "space : ·", with a note in parentheses at the end."""
+    out = set()
+    for line in text.splitlines():
+        line = re.sub(r" \((the|U\+)[^()]*\)$", "", re.sub(r"^(- |  )", "", line))
+        line = re.sub(r"\b(\w) to (\w)\b", lambda m: " ".join(map(chr, range(ord(m[1]), ord(m[2]) + 1))), line)
+        out |= {" " if word == "space" else word.rstrip(",") or "," for word in line.split()}
+    return out
 
 
 def problems_of(data):
@@ -77,10 +90,13 @@ def problems_of(data):
     folder = re.search(r"\nIn this folder\n\n(.*?)\n\n\n", readme, re.S)
     told = re.findall(r"^  (\S+)  ", folder[1], re.M) if folder else []
     expect(sorted(told) == sorted(files), f"README.txt lists {', '.join(told)}")
-    for name, text in (("README.txt", readme.split("\nThe character set\n")[-1].split("\n\n\n")[0]),
-                       ("FONTLOG.txt", log.split("\nThis release supports")[-1].split("\n\n")[0])):
-        lacking = [c for c in CHARACTERS if not c.isascii() or not (c.isalnum() or c == " ") if c not in text]
-        expect(not lacking, f"{name}'s character set lacks {' '.join(lacking)}")
+    for name, text, before in (("README.txt", readme, "\nThe character set\n\n"),
+                               ("FONTLOG.txt", log, "\nThis release supports the following characters:\n")):
+        told = listed(text.partition(before)[2].split("\n\n")[0])
+        for what, wrong in (("lacks", set(CHARACTERS) - told), ("has the unknown", told - set(CHARACTERS))):
+            expect(not wrong, f"{name}'s character set {what} {' '.join('(the space)' if c == ' ' else c for c in sorted(wrong))}")
+    licence = files["OFL.txt"].partition(b"\n\n")[2]
+    expect(hashlib.sha256(licence).hexdigest() == LICENCE, "OFL.txt is not the published licence below its copyright line")
 
     # the PNG, read by zlib, which had no part in packing it
     picture, at, packed = files[SPECIMEN], 8, b""

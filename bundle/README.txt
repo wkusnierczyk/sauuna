@@ -86,10 +86,10 @@ Everything in this folder, the fonts, the text files and specimen.png, is
 licensed under the SIL Open Font License 1.1 (OFL.txt). You may use the fonts,
 embed them in apps (paid ones included), change them and redistribute them;
 you may not sell the fonts by themselves, and a changed version must take
-another name. An app that includes the font, or bitmaps made from it, must
-also include the copyright line above and OFL.txt, and the bitmaps stay under
-the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence; this part is only a
-summary.
+another name and stay under the OFL. An app that includes the font, or bitmaps
+made from it, must also include the copyright line above and OFL.txt, and the
+bitmaps stay under the OFL (OFL FAQ 1.20, 1.21). OFL.txt is the licence; this
+part is only a summary.
 
 The sources are at https://github.com/wkusnierczyk/sauuna, whose README says
 what there is under which licence.

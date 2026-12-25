@@ -13,7 +13,8 @@
 #
 # On demand (`gh workflow run release.yml --ref <branch>`, once the file is on main, where
 # GitHub looks for it) it is a dry run: the same bundle and notes, as the run's artifacts and
-# on its summary page, and no release. `make release-dry-run` shows the same locally.
+# on its summary page, and no release. On main, before the tag, that is the release's rehearsal
+# (CLAUDE.md, Releases). `make release-dry-run` shows the files and the notes locally.
 #
 # Actions pinned by commit SHA, the release trailing, as build.yml pins them.
 name: release
@@ -33,7 +34,7 @@ concurrency:
 jobs:
   tag:
     name: tag and notes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -67,7 +68,7 @@ jobs:
     name: release
     needs: build
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: write  # to create the release
