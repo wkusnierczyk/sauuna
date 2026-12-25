@@ -76,14 +76,17 @@ function curved(path){const shut=path[path.length-1][0]==='closePath';
     for(const [,c,d,e] of fit(p.slice(i,j+1),way[i]??end(i,i+1),way[j]??end(j-1,j-2),way.slice(i,j+1)))out.push(['bezierCurveTo',...c,...d,...e]);
     i=j;}
   if(shut)out.push(['closePath']);return out;}
-/* the lab's pen strokes for a shape, replayed on a canvas in one colour */
-function replay(ctx,ops,col){ctx.strokeStyle=col;ctx.fillStyle=col;
-  for(const {op,path,...pen} of ops){Object.assign(ctx,pen);ctx.beginPath();for(const [f,...a] of path)ctx[f](...a);ctx[op]();}}
-/* a wave of steam as one outline, filled (#49): a sine of `cyc` cycles from its foot [x, y] up by h, amp to either side, w wide at its
+/* the lab's pen strokes for shapes, [pen strokes, x, y] each, replayed on a canvas in one colour: all of one pen as one path,
+   so that where strokes overlap, an edge they share is painted once and is no heavier there (#49) */
+function replay(ctx,shapes,col){ctx.strokeStyle=col;ctx.fillStyle=col;
+  const pens=new Map();
+  for(const [ops,x,y] of shapes)for(const {op,path,...pen} of ops){const k=JSON.stringify([op,pen]);if(!pens.has(k))pens.set(k,{op,pen,paths:[]});pens.get(k).paths.push([path,x,y]);}
+  for(const {op,pen,paths} of pens.values()){Object.assign(ctx,pen);ctx.beginPath();
+    for(const [path,x,y] of paths){ctx.save();ctx.translate(x,y);for(const [f,...a] of path)ctx[f](...a);ctx.restore();}
+    ctx[op]();}}
+/* adds to the path a wave of steam as one outline, to be filled (#49): a sine of `cyc` cycles from its foot [x, y] up by h, amp to either side, w wide at its
    foot and `tip` of that at its top, thinning evenly, with round ends. The outline is that of a pen as wide as the wave is
-   at each place, so it leaves the middle line at the angle at which the wave thins.
-   Where a bend is tighter than the pen, at settings far from the logo's, that edge would fold back on itself: such a wave is
-   drawn by the pen itself, in pieces too short to show */
+   at each place, so it leaves the middle line at the angle at which the wave thins */
 const wavePoint=([x,y],{h,amp,cyc},t)=>[x+amp*Math.sin(t*cyc*2*Math.PI),y+t*h];
 const waveHalf=({w,tip},t)=>w*(1-(1-tip)*t)/2;
 function waveOutline(ctx,at,wave){const {h,amp,cyc,w,tip}=wave,turn=cyc*2*Math.PI,n=Math.max(12,Math.ceil(cyc*24)),d=1e-4;
@@ -92,12 +95,6 @@ function waveOutline(ctx,at,wave){const {h,amp,cyc,w,tip}=wave,turn=cyc*2*Math.P
     return [(k*v[0]+m*v[1])/l,(k*v[1]-m*v[0])/l];};
   const edge=(t,side)=>along(wavePoint(at,wave,t),normal(t,side),waveHalf(wave,t));
   const speed=(t,side)=>sub(edge(t+d,side),edge(t-d,side)).map(v=>v/(2*d));
-  /* its sharpest places, each swing's furthest, and some between */
-  const looks=Array.from({length:201},(_,i)=>i/200);for(let t=0.25/cyc;t<=1;t+=0.5/cyc)looks.push(t);
-  if(looks.some(t=>[1,-1].some(side=>dot(speed(t,side),[amp*turn*Math.cos(t*turn),h])<=0))){
-    ctx.strokeStyle=ctx.fillStyle;ctx.lineCap='round';
-    for(let k=0;k<400;k++){ctx.lineWidth=2*waveHalf(wave,(k+0.5)/400);ctx.beginPath();ctx.moveTo(...wavePoint(at,wave,k/400));ctx.lineTo(...wavePoint(at,wave,(k+1)/400));ctx.stroke();}
-    return;}
   const curve=(a,da,b,db)=>ctx.bezierCurveTo(a[0]+da[0]/3,a[1]+da[1]/3,b[0]-db[0]/3,b[1]-db[1]/3,...b);
   const run=(side,from,to)=>{const s=(to-from)/n,way=t=>speed(t,side).map(v=>v*s);
     for(let i=0;i<n;i++){const a=from+s*i,b=from+s*(i+1);curve(edge(a,side),way(a),edge(b,side),way(b));}};
@@ -105,7 +102,8 @@ function waveOutline(ctx,at,wave){const {h,amp,cyc,w,tip}=wave,turn=cyc*2*Math.P
   const cap=(t,side)=>{const c=wavePoint(at,wave,t),r=waveHalf(wave,t),a=normal(t,side),b=normal(t,-side),up=[amp*turn*Math.cos(t*turn),h];
     const m=unit(up).map(v=>v*(t?1:-1)),left=([x,y],k)=>[-y*k,x*k];
     for(const [p,q] of [[a,m],[m,b]]){const c2=Math.sqrt((1+dot(p,q))/2),k=4*r*Math.sqrt((1-c2)/(1+c2));curve(along(c,p,r),left(p,k),along(c,q,r),left(q,k));}};
-  ctx.beginPath();ctx.moveTo(...edge(0,1));run(1,0,1);cap(1,1);run(-1,1,0);cap(0,-1);ctx.closePath();ctx.fill();}
+  ctx.moveTo(...edge(0,1));run(1,0,1);cap(1,1);run(-1,1,0);cap(0,-1);ctx.closePath();}
+function fillWaves(ctx,feet,wave,col){ctx.fillStyle=col;ctx.beginPath();for(const at of feet)waveOutline(ctx,at,wave);ctx.fill();}
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 
 /* Records the few canvas calls the wordmark uses as SVG paths; points are transformed, so the SVG has no transforms. */
@@ -149,6 +147,9 @@ function uInk(g){const step=P.weight/2;return g.d.concat(g.c).map(l=>{const out=
     for(let m=1;m<=n;m++)out.push([x0+(x1-x0)*m/n,y0+(y1-y0)*m/n]);}return out;});}
 /* the waves' shape, theirs all; a tapering one ends at 0.377 of its foot's width */
 const wave={h:P.logoSteamHeight,amp:P.logoSteamAmp,cyc:P.logoSteamCycles,w:P.weight*P.logoSteamWeight,tip:P.logoSteamEnd==='taper'?1-0.65*23/24:1};
+/* its swing is held where its first bend, the heaviest, would come tighter than the pen there, whose edge would fold: the
+   curvature at a swing's end is amp × turn² / h², turn its angle from foot to top. The logo's own swing is 0.81 of that hold */
+wave.amp=Math.min(wave.amp,0.95*(wave.h/(wave.cyc*2*Math.PI))**2/waveHalf(wave,0.25/wave.cyc));
 /* a wave's ink as discs, close enough to stand for it: [x, y, radius] */
 const waveInk=at=>Array.from({length:97},(_,i)=>[...wavePoint(at,wave,i/96),waveHalf(wave,i/96)]);
 /* how far the waves start above the x-height: the gap plus a stroke weight, but never so low that the wave's ink would
@@ -188,8 +189,8 @@ function layout(word){
 function wordmark(ctx,cx0,base,cap,maxW,col,steamCol,word='sauuna'){
   const {gs,xs,dyOf,total,waves}=layout(word),sc=Math.min(cap,maxW/total),ox=cx0-total*sc/2;
   ctx.save();ctx.translate(ox,base);ctx.scale(sc,-sc);
-  gs.forEach((g,i)=>{ctx.save();ctx.translate(xs[i],dyOf(i));replay(ctx,g.pen,col);ctx.restore();});
-  ctx.fillStyle=steamCol;for(const at of waves)waveOutline(ctx,at,wave);
+  replay(ctx,gs.map((g,i)=>[g.pen,xs[i],dyOf(i)]),col);
+  if(waves.length)fillWaves(ctx,waves,wave,steamCol);
   ctx.restore();
 }
 /* where the logo sits in a W × H picture: its middle, its baseline, the cap height and the most width it may take */
@@ -211,8 +212,8 @@ function favicon(cv,scheme='heat',shape='waves'){const [bg,ink]=FAVICON[scheme],
     let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
     for(const at of waves)for(const [x,y,r] of waveInk(at)){x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r);}
     const k=S*0.84/Math.max(x1-x0,y1-y0);
-    t.translate(S/2,S/2);t.scale(k,-k);t.translate(-(x0+x1)/2,-(y0+y1)/2);t.fillStyle=ink;
-    for(const at of waves)waveOutline(t,at,wave);
+    t.translate(S/2,S/2);t.scale(k,-k);t.translate(-(x0+x1)/2,-(y0+y1)/2);
+    fillWaves(t,waves,wave,ink);
   }else other({logoWaves:0,logoSteamHeight:0,logoSteamGap:-1}).draw(t,S,S,ink,ink,'uu');
   ctx.imageSmoothingEnabled=true;ctx.drawImage(tmp,0,0,W,W);}
 /* the export, drawn in a 1280 × 420 picture and cut to its ink */
