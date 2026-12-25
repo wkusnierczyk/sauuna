@@ -1,5 +1,6 @@
 {
   "copyright": "Copyright 2026 Wacław Kuśnierczyk. All rights reserved; not under the OFL or MIT.",
+  "logoSpacing": 0.05,
   "logoRise": 0.13,
   "logoOverlap": 0.67,
   "logoFlip": "off",

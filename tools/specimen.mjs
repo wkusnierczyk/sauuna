@@ -5,7 +5,7 @@
 // lab's shapes and logo/take-a-logo.json), write
 //
 //   site/specimen/*.svg        the specimen: the capitals, the lowercase, the figures and marks, the
-//                              heat waves on ä ö ü, and a sample at watch sizes on black
+//                              umlauts, and a sample at watch sizes on black
 //   site/img/sauuna-logo.svg   the logo, as logo/sauuna-logo.svg, its colours following the page's scheme
 //   site/img/favicon-32.png    the logo's three waves in its heat on white (logo.js's favicon), at 32 and 180 px
 //   site/img/favicon-180.png
@@ -101,7 +101,7 @@ const ROWS = {
     label: 'The figures and marks',
     rows: [['0123456789', 56], [': · - + / % ° . , ; ! ? \' " ( ) ′ × … –', 56]],
   },
-  waves: { label: 'The heat waves on ä ö ü', rows: [['ä ö ü', 150], ['löyly', 72, 'word']] },
+  umlauts: { label: 'The umlauts', rows: [['ä ö ü', 150], ['löyly', 72, 'word']] },
 };
 
 // The same colours as classes, for the SVGs whose colours follow the page's scheme: s/f for stroke and
