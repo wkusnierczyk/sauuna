@@ -51,8 +51,13 @@ nothing drifts silently. Other colour variants (one colour, the watch's orange) 
 | 2026-12-24 (#26) | `logoCup` | 1 | 0.9 | the u's narrower |
 | 2026-12-24 (#26) | `logoSteamGap` | 0.1 | 0.05 | the waves closer to the rim |
 | 2026-12-24 (#21) | `logoSteamGap` | 0.05 | 0.06 | the waves a hair further from the rim, as the owner set it |
+| 2026-12-25 (#44) | `logoSpacing` | the font's `spacing`, 0.05 | 0.05, the logo's own | nothing: the font's letters moved apart (0.08), the logo's stay |
 
 Also on 2026-12-24 (#26) the letters changed with Take A: a new `a`, and a lighter weight and tighter spacing
 (`../design/takes/README.md`). Until 2026-12-25 (#21) the lab drew the logo, and its settings were in Take A. The
 steam's number, height, amplitude and cycles, which Take A then took from its umlauts' steam, are written out here
 (`logoWaves`, `logoSteamHeight`, `logoSteamAmp`, `logoSteamCycles`); the drawing did not change.
+
+On 2026-12-25 (#34) Take A's `width` went from 0.64 to 0.65: the letters `s a n` and the two
+u's 1.6% wider, with the waves' places over them, and the wordmark 1.3% wider; no logo setting, height or stroke
+changed.

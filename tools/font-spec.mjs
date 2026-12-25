@@ -48,8 +48,6 @@ const INK_TOLERANCE = 0.15;
 const SHORT = 0.1, CURVE_TURN = 8, CORNER_TURN = 45;
 // How far a number of the spec, or a point, may be from the lab's, in cap heights: what the rounding to 6 decimals moves.
 const ROUNDING = 1e-6;
-// Until #34 lands, Take A still has heat waves on its umlauts, which the font will not: plain dots instead.
-const UNTIL_34 = { steam: 0 };
 
 let args;
 try {
@@ -68,7 +66,6 @@ try {
   const json = readFileSync(takeFile, 'utf8');
   try { take = JSON.parse(json); } catch (e) { throw new Error(`${name(takeFile)} is not JSON: ${firstLine(e)}`); }
   if (take === null || typeof take !== 'object' || Array.isArray(take)) throw new Error(`${name(takeFile)} is not a take: it holds no settings`);
-  if (!args.take) take = { ...take, ...UNTIL_34 };
   if (args.check) committed = readFileSync(specFile, 'utf8');
 } catch (e) {
   console.error(`font-spec: ${firstLine(e)}`);
