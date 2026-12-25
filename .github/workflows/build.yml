@@ -18,6 +18,9 @@
 # The owner plans to make the repository public at the 0.1.0 release; until the refusal
 # is resolved, each PR shows `make font check` run locally.
 #
+# The runner is named, not ubuntu-latest, which moves to a new Ubuntu by itself (it is 26.04
+# as of December 2026): a change of system is a change here, as a new version of anything else.
+#
 # Actions pinned by commit SHA, the release trailing, as in the Garmin faces' workflows:
 # a tag is mutable, a SHA is not. Playwright is pinned by package-lock.json, and its
 # Chromium is cached under that lockfile's hash, so a Playwright bump fetches the
@@ -43,7 +46,7 @@ concurrency:
 jobs:
   check:
     name: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
