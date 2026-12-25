@@ -9,7 +9,7 @@ The file is made, not edited: the glyph lab draws the shapes, and `make spec` ex
 ([`tools/font-spec.mjs`](../tools/font-spec.mjs)) in the settings of
 [`take-a.json`](../design/takes/take-a.json). `make check` exports them again and fails unless the result is this file,
 byte for byte; then it compares its numbers with the lab's own, taken past the export, draws every character from this
-file alone, and fails unless the lab's glyph sheet shows the same.
+file alone, and fails unless the lab draws the same.
 
 Copyright 2026 Wacław Kuśnierczyk. The spec is Font Software, under the SIL Open Font License 1.1 with
 Reserved Font Name "Sauuna" ([`OFL.txt`](../OFL.txt)).
@@ -47,8 +47,12 @@ reaches it. The space (`U+0020`) has an advance and no ink.
 
 Points:
 
-- Curves are given as points on them, joined by straight segments, dense enough to be drawn as they are (a round has a
-  point every 3° or closer). Nothing marks them as curves.
+- Curves are given as points on them, joined by straight segments, dense enough to be drawn as they are. At a point of a
+  curve the stroke turns by at most 5.5°, and no point of the true curve is more than 0.0003 (0.2 of a unit, at 700 to
+  the cap height) from the segments, as measured in this file against the same curves with forty times the points.
+- Nothing marks a point as a curve's or a corner's. What `make check` holds: between two segments both shorter than 0.1, a
+  stroke turns by less than 8°, or by more than 45° at a corner. A corner with a longer segment beside it may be shallower:
+  at the crossing of `X` each stroke turns by about 11°, at the end of the hook of `2` by about 10°.
 - Numbers are rounded to 6 decimals, which moves no point by more than 0.000001. Heights that are equal in the
   design (`design.md` §4.11) are equal in the file.
 - No point repeats the one before it.

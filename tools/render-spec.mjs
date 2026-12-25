@@ -1,6 +1,6 @@
 // Reads the font's spec (font/sauuna.json) and inks its glyphs, from the format's description in font/README.md and
-// nothing else: no code of the glyph lab's, no browser, no canvas. tools/font-spec.mjs compares what it draws with the
-// lab's glyph sheet, which shows that the file is complete.
+// nothing else: no code of the glyph lab's, no browser, no canvas. tools/font-spec.mjs compares what it draws with what
+// the lab draws, which shows that the file is complete.
 
 const fail = (what) => { throw new Error(what); };
 // An object with exactly these keys: one more would be something this reader does not draw.
