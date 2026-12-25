@@ -31,22 +31,13 @@ The character set
 
   A to Z
   a to z
-  ä ö ü, with heat waves
+  ä ö ü
   0 to 9
   space : · - + / % °
   . , ; ! ? ' " ( ) ′ × … –
 
 The middle dot is U+00B7, the hyphen U+002D, the prime U+2032, the dash the en
 dash U+2013. Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
-
-
-Heat waves on ä ö ü
-
-The umlauts carry two short heat waves where the dots would be. Small, they
-read as a diaeresis, which is what they stand for; large, they read as steam.
-The plain u has no waves. To get a steamy letter, write the umlaut: no
-OpenType feature is involved, so the waves survive conversion to the
-bitmap fonts a watch draws.
 
 
 Installing it on a computer
@@ -76,8 +67,8 @@ with ttf2bmp (https://github.com/wkusnierczyk/ttf2bmp), which writes AngelCode
 .fnt and .png files at the sizes you ask for, or with garmin-font-scaler
 (https://github.com/wkusnierczyk/garmin-font-scaler), which wraps ttf2bmp and
 makes the sizes for each display resolution. Bitmaps keep no OpenType
-features: the heat waves come with the umlauts' own code points, and the
-figures are one width in the glyphs themselves, so both survive.
+features, and Sauuna needs none: the figures are one width in the glyphs
+themselves.
 
 Bitmaps made from Sauuna are a Modified Version: OFL.txt counts "changing
 formats" as one, and so does the OFL FAQ (1.21,

@@ -56,3 +56,7 @@ Also on 2026-12-24 (#26) the letters changed with Take A: a new `a`, and a light
 (`../design/takes/README.md`). Until 2026-12-25 (#21) the lab drew the logo, and its settings were in Take A. The
 steam's number, height, amplitude and cycles, which Take A then took from its umlauts' steam, are written out here
 (`logoWaves`, `logoSteamHeight`, `logoSteamAmp`, `logoSteamCycles`); the drawing did not change.
+
+On 2026-12-25 (#34) Take A's `width` went from 0.64 to 0.65: the letters `s a n` and the two
+u's 1.6% wider, with the waves' places over them, and the wordmark 1.3% wider; no logo setting, height or stroke
+changed.
