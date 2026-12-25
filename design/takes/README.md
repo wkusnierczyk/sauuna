@@ -19,7 +19,7 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlauts carried heat waves until 2026-12-25 (below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Plain dots on `ä ö ü`, a hair wider, and `P` and `R` with a deeper bowl from 2026-12-25 (below). |
+| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlauts carried heat waves until 2026-12-25 (below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Plain dots on `ä ö ü`, a hair wider, and `P` and `R` with a deeper bowl from 2026-12-25 (below). Its `r` redrawn the same day (below). |
 
 From design 0.3 (2026-12-19), every take draws `u` plain, and a take with `steam` on draws heat waves on `ä ö ü` in place of the dots. Take A was one until 2026-12-25 (below); since then the waves are an option of the lab only (`design.md` §5). In such a take the waves are always two (`steam` 1 loads as 2), and `steamMinPx`, which once turned them off at small sizes, stays in the file but changes nothing. They end at the ascender at most, but for the extreme settings `design.md` §5 names, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say, as Take A's did.
 
@@ -114,3 +114,18 @@ The owner's saved state had `waistFrom_P` at `B`, a mode the lab no longer offer
 the same day, a take or saved state with a mode its Waists row does not offer loads with that row at Own, and the
 controls show it. For a mode the lab does not know, as `B`, that draws the same; a mode only other rows offer (`top`,
 `s`), which the controls could not have set, is redrawn at the row's own height. The logo (`logo/`) and the product page are redrawn.
+
+Also from 2026-12-25 (#38), a glyph fix, in every take: the arm of `r` no longer runs into the next letter, where `rn`
+read as `m`. It was a piece of `n`'s arch, ending past the advance in Take A; it is now an arc inside `r`'s own box that turns
+down at its end, as the ends of `a c s` do (the owner's pick), and springs from the stem at 0.22 of the x-height box from the
+top, not half (`design.md` §4.11). No setting changes. In Take A, in shares of the cap height:
+
+| `r` | Before | From 2026-12-25 |
+|:--|:--|:--|
+| width, without the spacing | 0.403 | 0.403 |
+| the ink's right edge | 0.554, 0.101 past the advance | 0.401, inside the width |
+| where the arm springs | 0.400, as `n` | 0.596 |
+
+In a take whose weight is large for its width, `r` is also wider, so that its arm's end stays a quarter of a weight clear of the
+stem, but never wider than `n`: of the presets, Softer's (0.372 to 0.403) and Heavy's (0.397 to 0.495). The product page's
+pictures are redrawn; the logo, which has no `r`, is not.
