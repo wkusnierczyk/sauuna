@@ -157,7 +157,9 @@ distributions install them themselves), then:
   The texts in it are read by strangers: no mention of the sauna app or of our tools (the owner's wish).
 - **A release:** the push of a tag `v<version>` runs `.github/workflows/release.yml`: it refuses a tag that is not `VERSION`'s or not on `main`, and an
   entry in `FONTLOG.txt` that is missing or not dated (`5 January 2027 (<name>) Sauuna version 0.1.0`; the release PR dates it), runs `build.yml` whole,
-  and publishes the zip that run checked, with the entry as the notes. `make release-dry-run` shows the files, the notes and what a tag would be
+  and publishes the zip that run checked, with the entry as the notes, unless the tag has been moved to another commit meanwhile. A tag rule against
+  updates and deletions of `v*` closes the moment that check leaves, and keeps a released tag where it is: to be set once the repository is public
+  (#27 has the call). `make release-dry-run` shows the files, the notes and what a tag would be
   refused for, and publishes nothing; so does `gh workflow run release.yml --ref <branch>`, once the file is on `main`.
 - `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.
   It refuses settings whose pen the format does not have: taper, flat terminals, heat waves.

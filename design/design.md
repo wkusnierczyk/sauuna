@@ -60,7 +60,7 @@ Every glyph the app draws must be in the set: the degree sign, `ö` of löyly an
 Roughly in order of effect on reading small, blurred text:
 
 1. **x-height.** A tall lowercase relative to the capitals: bigger shapes in the same line height. The largest single gain at small sizes.
-2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`.
+2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`. This is the aim: Take A's present settings are on the closed side, with `c` and `e` open, but `a`, the right of `s`, `6` and `9` fairly closed.
 3. **Counters.** Room inside `o d b p 0 8 6 9`. Heavier strokes add contrast but eat counters, so the weight is chosen per size, slightly heavier at the smallest.
 4. **Even strokes.** Monolinear, or nearly: thin parts disappear on a small or blurred screen.
 5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures: `1` with a flag and a foot, `7` with a straight stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).

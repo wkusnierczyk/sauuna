@@ -49,12 +49,13 @@ class Setter:
             step = self.advance(char, size)
             glyph = self.face.glyph
             bitmap, left, top = glyph.bitmap, x + glyph.bitmap_left, baseline - glyph.bitmap_top
-            if char != " " and not any(bitmap.buffer):
+            covers = bitmap.buffer  # copied on every reading
+            if char != " " and not any(covers):
                 raise ValueError(f'the font draws nothing for "{char}" (U+{ord(char):04X})')
             if left < 0 or left + bitmap.width > WIDTH or top < 0 or top + bitmap.rows > len(self.rows):
                 raise ValueError(f'"{char}" does not fit the picture, in "{text}" at {size} px')
             for j in range(bitmap.rows):
-                row, cover = self.rows[top + j], bitmap.buffer[j * bitmap.pitch:j * bitmap.pitch + bitmap.width]
+                row, cover = self.rows[top + j], covers[j * bitmap.pitch:j * bitmap.pitch + bitmap.width]
                 for i, c in enumerate(cover, left):
                     if c:
                         row[i] += ((ink - row[i]) * c * 2 + 255) // 510

@@ -36,14 +36,13 @@ the capital umlauts `Ä Ö Ü`, a Bold, kerning.
 
 ## What makes it legible
 
-Every choice answers to small, blurred text read in a hurry ([`design.md`](design/design.md) §4):
+The face is drawn for small, blurred text read in a hurry ([`design.md`](design/design.md) §4):
 
-- a tall x-height; wide apertures (`c e s a`, `2 3 5 6 9`) and roomy counters, which blur and fog
-  close last;
-- even strokes, with nothing thin enough to vanish on a small screen;
-- look-alikes kept apart: `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`;
-- all ten figures one width, so a ticking timer never shifts;
-- squarish rounds, which sit well on a pixel grid, and soft corners;
+- a tall x-height, and roomy counters (`o d b p`, `0 6 8 9`);
+- strokes of one width;
+- `I` and `l`, `O` and `0`, `6` and `b` drawn apart;
+- all ten figures one width, so numbers line up;
+- squarish rounds and round stroke ends;
 - shared heights that line up exactly, by rule: the middles of `a e s`, of the capitals and of the
   figures, every round on the baseline and the x-height without overshoot.
 

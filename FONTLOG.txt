@@ -10,9 +10,9 @@ Sauuna is a sans serif typeface for reading a watch in the sauna: through a
 fogged screen, without glasses, at a glance. It is free for anyone to use under
 the SIL Open Font License 1.1 (OFL.txt).
 
-It is designed for legibility first: a tall x-height, wide apertures, roomy
-counters, even strokes, and look-alikes kept apart (I l 1, O 0, 5 S, 6 b,
-8 B). All ten figures are one width, so ticking numbers never shift.
+It is designed for legibility first: a tall x-height, roomy counters, strokes
+of one width, and I and l, O and 0, 6 and b drawn apart. All ten figures are
+one width, so numbers line up.
 
 The umlauts ä ö ü carry two plain dots, at the height of the i's dot.
 
@@ -36,8 +36,8 @@ ChangeLog
 
 Unreleased, in progress (Wacław Kuśnierczyk) Sauuna version 0.1.0
 - First release
-- A to Z, a to z, ä ö ü, 0 to 9, and the punctuation and symbols of timers,
-  temperatures and short texts
+- A to Z, a to z, ä ö ü, 0 to 9, the space, and 20 punctuation marks and
+  symbols
 - Plain dots on ä ö ü, at the height of the i's dot
 - Punctuation off the baseline follows the figures: the dashes, +, × and ·
   centred on the waist of the 8, the colon's dots at the centres of the 8's

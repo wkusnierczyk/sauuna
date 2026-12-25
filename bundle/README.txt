@@ -19,11 +19,10 @@ In this folder
 
 What it is for
 
-Timers, figures and short texts on a small screen that is fogged, read by
-eyes without glasses and stinging with sweat. Legibility comes first: a tall
-x-height, wide apertures, roomy counters, even strokes, and look-alikes kept
-apart (I l 1, O 0, 5 S, 6 b, 8 B). All ten figures are one width, so a ticking
-timer never shifts.
+Figures and short texts on a small screen that is fogged, read by eyes
+without glasses and stinging with sweat. Legibility comes first: a tall
+x-height, roomy counters, strokes of one width, and I and l, O and 0, 6 and b
+drawn apart. All ten figures are one width, so numbers line up.
 
 
 The character set
