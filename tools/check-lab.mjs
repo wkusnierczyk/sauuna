@@ -509,12 +509,12 @@ try {
   // No glyph's ink passes its advance, left or right (#38: the arm of r did, by 0.10 in Take A, and rn read as m). The
   // advance is the glyph's width and Spacing on each side of it; the ink is as drawn, terminals and taper counted, to a
   // pixel at 2000 px a cap height. Under every preset, and Take A with flat terminals and with two tapers. KNOWN lists
-  // what is known to pass it, and by how much at most: named in the report, a problem if it passes by more, or no longer
+  // what is known to pass it, on which side, and by how much at most: named in the report, a problem if it passes by more, or no longer
   // (then it comes off the list).
   await (async () => {
     const FLAT = `${TAKE}, flat terminals`;
     // the 2's sharp corner is mitred at the lower left, which only flat terminals draw; nothing ships with them (§4.11)
-    const KNOWN = { [FLAT]: { 2: 0.015 } };
+    const KNOWN = { [FLAT]: { 2: { left: 0.015 } } };
     const take = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
     const presets = await page.evaluate(() => window.sauunaLab.settings().presets);
     const settings = [...Object.entries(presets), [FLAT, { ...take, terminals: 'flat' }],
@@ -527,11 +527,12 @@ try {
         return glyphs.map((ch) => { const [x0, , x1] = G.ink(ch); return [ch, -x0 - o.spacing, x1 - G.glyph(ch).w - o.spacing]; });
       }, [o, glyphs]);
       for (const [ch, left, right] of over) {
-        const leave = KNOWN[name]?.[ch], most = Math.max(left, right);
-        const by = `${ch} by ${most.toFixed(4)} on the ${left > right ? 'left' : 'right'}`;
-        if (most > (leave ?? 0) + INK_EPS) problems.push(`in ${name}, ink passes the advance: ${by}${leave ? `, more than the ${leave} known` : ''}`);
-        else if (leave && most <= INK_EPS) problems.push(`in ${name}, ${ch} no longer passes its advance: take it off the known list`);
-        else if (leave) known.push(`${by} in ${name}`);
+        for (const [side, by] of Object.entries({ left, right })) {
+          const leave = KNOWN[name]?.[ch]?.[side], what = `${ch} by ${by.toFixed(4)} on the ${side}`;
+          if (!(by <= (leave ?? 0) + INK_EPS)) problems.push(`in ${name}, ink passes the advance: ${what}${leave ? `, more than the ${leave} known` : ''}`);
+          else if (leave && by <= INK_EPS) problems.push(`in ${name}, ${ch} no longer passes its advance on the ${side}: take it off the known list`);
+          else if (leave) known.push(`${what} in ${name}`);
+        }
       }
     }
     report.push(`ink inside the advance: ${glyphs.length} glyphs in ${settings.length} settings (${settings.map((s) => s[0]).join('; ')}); known to pass it: ${known.join(', ') || 'none'}`);
@@ -542,7 +543,8 @@ try {
   // - its skeleton stays half a weight inside its own box, so its ink, with round joins, stays in it: it needs none of
   //   the spacing;
   // - the arm ends lower than its top (it turns down) and, ink to ink, a quarter of a weight clear of the stem, or r is as
-  //   wide as n, the most it may be; then the arm still ends clear, unless n's own counter is a third of a weight or less;
+  //   wide as n, the most it may be, and the arm's end clear by half of n's counter; only where n's counter is closed too
+  //   (a weight near the width of the letter) is nothing promised;
   // - the notch where the arm meets the stem is no deeper than n's: how far the ink's upper edge, of round pens, dips
   //   under the x-height between the stem and the middle of the arch.
   await (async () => {
@@ -556,7 +558,7 @@ try {
         const pts = [], L = d[0][0][0], mid = d[1].reduce((a, p) => (p[1] > a[1] ? p : a))[0];
         for (const l of d.slice(0, 2)) for (let i = 1; i < l.length; i++) {
           const [[x0, y0], [x1, y1]] = [l[i - 1], l[i]], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (w / 20));
-          for (let k = 0; k <= n; k++) { const p = [x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]; if (p[1] > X - 1.5 * w) pts.push(p); }
+          for (let k = 0; k <= n; k++) { pts.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); }
         }
         let low = 0;
         for (let i = 0; i <= 40; i++) {
@@ -565,7 +567,7 @@ try {
         }
         return low;
       };
-      let asWide = 0;
+      let asWide = 0, closed = 0;
       for (const [name, s] of sets) {
         const [r, n] = window.sauunaLab.shapes(s, ['r', 'n']), w = s.weight, X = s.xheight, h = X - w, [stem, arm] = r.d, end = arm[arm.length - 1];
         const ok = (rule, good, got) => { if (!good) bad.push(`in ${name}: ${rule} (${got})`); };
@@ -578,15 +580,16 @@ try {
         if (wide) asWide++;
         ok('it is no wider than n', r.w <= n.w + EPS, `${r.w} against ${n.w}`);
         ok("its arm's end is a quarter of a weight clear of the stem, or it is as wide as n", clear >= w / 4 - EPS || wide, `${clear}`);
-        ok("its arm's end is clear of the stem, or n's counter is a third of a weight or less", clear > 0 || counter <= w / 3 + EPS, `${clear}, n's counter ${counter}`);
+        if (counter <= EPS) closed++;
+        else if (wide) ok("as wide as n, its arm's end is clear of the stem by half of n's counter", clear >= counter / 2 - EPS, `${clear}, n's counter ${counter}`);
         const [a, b] = [notch(r, w, X), notch(n, w, X)];
-        ok("its notch is no deeper than n's", a <= b + 1e-3 * w, `${a} against ${b}`);
+        ok("its notch is measured, and no deeper than n's", Number.isFinite(a) && Number.isFinite(b) && a <= b + 1e-3 * w, `${a} against ${b}`);
       }
-      return { bad, sets: sets.length, asWide };
+      return { bad, sets: sets.length, asWide, closed };
     }, EPS);
     for (const b of out.bad.slice(0, 10)) problems.push(`the r, ${b}`);
     if (out.bad.length > 10) problems.push(`the r: ${out.bad.length - 10} more failures of its rules`);
-    report.push(`the r: its own rules hold in ${out.sets} settings, every preset and the ends of its controls (in ${out.asWide} it is as wide as n)`);
+    report.push(`the r: its own rules checked in ${out.sets} settings, every preset and the ends of its controls (in ${out.asWide} it is as wide as n, in ${out.closed} of them n's counter is closed)`);
   })();
   // The Waists row of P and R shows the share P is drawn at (bowlShare()), and "held" where the floor holds it.
   await (async () => {

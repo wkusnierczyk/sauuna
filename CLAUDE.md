@@ -108,7 +108,7 @@ distributions install them themselves), then:
   terminals and with taper, no glyph's drawn ink passes its advance, but for a list of known ones the check
   names (Take A's `2` with flat terminals). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
   (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the
-  stem, its notch no deeper than `n`'s, itself no wider than `n`. It
+  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

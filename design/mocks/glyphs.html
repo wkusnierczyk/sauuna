@@ -498,11 +498,14 @@ const ARCH=0.5;
    the top, so it springs higher than n's arch: a turn about as deep as the s's upper bowl (0.2 in Take A), with the
    space under the arm left open, so r stays apart from n, and rn from m */
 const R_ARM=0.22;
-/* the angle r's arm ends at, as the s's upper end: 0 is a quarter turn down, higher is more open */
-const rEnd=()=>P.aperture*60;
+/* the angle r's arm ends at, as the s's upper end: 0 is a quarter turn down, higher is more open. In a box b it is no
+   higher than keeps the arm's end clear of the stem by half the space between the stem and the box's right side: where
+   r is as wide as n (rWidth), half of n's counter, so the arm is clear of the stem wherever n's counter is open. No
+   preset comes near it */
+const rEnd=b=>Math.min(P.aperture*60,b?Math.acos(Math.min(1,P.weight/(b.R-b.L))**(P.squareness/2))*180/Math.PI:90);
 /* r's width: 0.62 of the width, unless that leaves the end of its arm less than a quarter of a weight clear of the stem
    (ink to ink; heavy or narrow settings, Softer and Heavy among the presets): then just that much wider, but never
-   wider than n, so where n's own counter closes r's does too. reach: how far across the box the arm's end is */
+   wider than n (then rEnd() keeps the end clear). reach: how far across the box the arm's end is */
 const rWidth=()=>{const w=P.weight,reach=(1+Math.cos(rEnd()*Math.PI/180)**(2/P.squareness))/2;
   return Math.max(LW(0.62),Math.min(LW(0.92),w+1.25*w/reach));};
 
@@ -637,7 +640,7 @@ const GLYPHS={
  'n':()=>{const X=P.xheight,g=G(LW(0.92)),b=box(g.w,0,X),ry=(b.T-b.B)*ARCH;g.p(line([b.L,b.B],[b.L,b.T]));g.p([...arc(b.cx,b.T-ry,b.rx,ry,180,0,[1]),[b.R,b.B]]);return g;},
  'o':()=>{const X=P.xheight,g=G(LW(0.98)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360));return g;},
  'p':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X);g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[1,2]));g.p(line([b.L,b.T],[b.L,DESC+P.weight/2]));return g;},
- 'r':()=>{const X=P.xheight,g=G(rWidth()),b=box(g.w,0,X),ry=(b.T-b.B)*R_ARM;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.cx,b.T-ry,b.rx,ry,180,rEnd(),[1]));return g;},
+ 'r':()=>{const X=P.xheight,g=G(rWidth()),b=box(g.w,0,X),ry=(b.T-b.B)*R_ARM;g.p(line([b.L,b.B],[b.L,b.T]));g.p(arc(b.cx,b.T-ry,b.rx,ry,180,rEnd(b),[1]));return g;},
  's':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X),m=yAt(b,mid('s')),a=apOpen()-20;
    g.p([...arc(b.cx,(m+b.T)/2,b.rx*0.92,(b.T-m)/2,Math.max(10,P.aperture*60),270),...arc(b.cx,(b.B+m)/2,b.rx,(m-b.B)/2,90,-a)]);return g;},
  't':()=>{const X=P.xheight,g=G(LW(0.6)),b=box(g.w,0,1),x=b.L+(b.R-b.L)*0.35,r=Math.min(0.14,(b.R-x)*0.8);
