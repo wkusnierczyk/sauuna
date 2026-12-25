@@ -1,24 +1,14 @@
-# Build and check (#17). Every pull request, and every push to a dev-* release branch
-# (the playbook's release.md, step 4), runs `make check`.
+# Build and check (#17, #5). Every pull request, and every push to a dev-* release branch
+# (the playbook's release.md, step 4), runs `make font check`: the font built from its
+# spec, and every check there is. The Makefile and CLAUDE.md (Build) say what each check
+# holds. -k (keep going) runs the others when one fails, so one run shows everything.
 #
-# For now that is five checks. The glyph lab (tools/check-lab.mjs): design/mocks/glyphs.html
-# opens from disk in headless Chromium with no page error, console error or failed
-# request, every cell of its glyph sheet and its alternates has ink, and so does every
-# cell of the sheet once the Take A preset is loaded. The lab is the source of the
-# shapes, so a broken lab on dev-0.1.0 would carry into every later issue. The font's
-# spec (tools/font-spec.mjs --check, #3): font/sauuna.json is what the lab exports, and
-# inked from the file alone every character is what the lab draws. The
-# generator (tools/generator/check.py, #4): the font it builds is the ink of the spec, and
-# sound; its Python packages are pinned in tools/generator/requirements.txt, and make puts
-# them into .venv/ with the runner's own Python. The logo
-# (tools/logo.mjs --check, #21): logo/ is what its code and settings draw. And the
-# product page's pictures (tools/specimen.mjs --check, #8): the lab redraws site/'s
-# specimen, logo, favicons and page, which must equal the committed ones. Later issues
-# add their steps here:
-# `make font check` with the comparison and the artifacts (#5). The tag's release
-# workflow is #7's.
+# Two artifacts: `fonts`, the TTF and the WOFF2 as built, of a failed run too; and, when a
+# check fails, `differences`: a picture of every character that is not what it should be
+# (build/differences/) and the product page as the lab draws it now (build/site-check/).
+# The tag's release workflow is #7's.
 #
-# The check needs no network: tools/check-lab.mjs answers the lab's Google Fonts
+# The checks need no network: tools/check-lab.mjs answers the lab's Google Fonts
 # stylesheet with an empty one, refuses any other request that is not a local file, and
 # runs Chromium with no host resolution.
 #
@@ -26,12 +16,13 @@
 # job for billing ("recent account payments have failed or your spending limit needs to
 # be increased"), so the red `build` check on a PR is that refusal, not a check result.
 # The owner plans to make the repository public at the 0.1.0 release; until the refusal
-# is resolved, each PR shows `make check` run locally.
+# is resolved, each PR shows `make font check` run locally.
 #
 # Actions pinned by commit SHA, the release trailing, as in the Garmin faces' workflows:
 # a tag is mutable, a SHA is not. Playwright is pinned by package-lock.json, and its
 # Chromium is cached under that lockfile's hash, so a Playwright bump fetches the
-# browser that version expects.
+# browser that version expects. The Python packages are pinned with their hashes in
+# tools/generator/requirements.txt; make puts them into .venv/, from pip's cache.
 name: build
 
 on:
@@ -64,6 +55,14 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Any Python from 3.9 on builds the same bytes; one is named so that a change of the
+      # runner's own is not a change here.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: tools/generator/requirements.txt
+
       - name: Install the Node packages
         run: npm ci
 
@@ -83,5 +82,23 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Check
-        run: make check
+      - name: Build the font and check
+        run: make -k font check
+
+      - name: Keep the fonts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fonts
+          path: build/Sauuna-Regular.*
+          if-no-files-found: ignore  # the run that built none has failed already
+
+      - name: Keep the pictures of what differs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: differences
+          path: |
+            build/differences/
+            build/site-check/
+          if-no-files-found: ignore  # a check can fail without one

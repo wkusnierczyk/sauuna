@@ -24,8 +24,9 @@ GENERATOR := PYTHON="$(PYTHON)" tools/generator/python.sh
 venv:
 	$(GENERATOR) -c ''
 
-# Every check. For now the lab (check-lab), the font's spec (check-spec), the font's generator (check-font), the logo (check-logo) and the product page's pictures (check-site); #5
-# adds the font against the lab's drawing.
+# Every check: the lab (check-lab), the font's spec against the lab's drawing (check-spec), the font against its spec
+# (check-font), so the font against the lab too, the logo (check-logo) and the product page's pictures (check-site). With
+# -k all of them run, whichever fails. The characters that differ are drawn in build/differences/.
 check: check-lab check-spec check-font check-logo check-site
 
 # The glyph lab loads in headless Chromium with no error and draws its glyph sheet.
