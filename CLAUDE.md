@@ -82,8 +82,8 @@ One integration branch per release, as the family rules and the playbook's `rele
 ## Build
 
 Node (22 or newer) and Playwright, pinned by `package-lock.json`; for the font Python (3.9, macOS's own, or newer) and the packages
-`tools/generator/requirements.txt` pins with their hashes, in `.venv/`, which `make` creates (`PYTHON=` picks the Python; on
-Debian and Ubuntu it needs `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
+`tools/generator/requirements.txt` pins with their hashes, in `.venv/`, which `make` creates by `tools/generator/python.sh`, one
+environment for each Python and set of pins, made again when it no longer runs (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
 - `make check`: for now the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The lab check,
@@ -122,9 +122,11 @@ distributions install them themselves), then:
   more at a point than `font/README.md` says. `--spec <file>` checks
   another copy, `--take <file>` exports another take. The generator check, `make check-font` (`tools/generator/check.py`): the
   font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0015 of the cap height, by the rule of
-  `font/README.md` and code apart from the generator's; no contour crosses another or itself, each is wound right and has points at
+  `font/README.md` and code apart from the generator's, along the edges and on rows a unit apart over each glyph, with the same number
+  of parts and holes; no contour crosses another or itself, each is wound right and has points at
   its extremes; heights equal in the spec are equal in the font; metrics, advances, names, licence fields (against `OFL.txt`) and
-  characters are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; and
+  characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
+  strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
   `ots-sanitize` takes both files (no package for Linux arm64: there it says it was not run). `--spec <file>` checks the font of
   another spec: run it on a few exports far from Take A after a change to the generator. The logo check,
   `node tools/logo.mjs --check`: `logo/logo.html` opens from disk with no error, its copy of
@@ -141,7 +143,7 @@ distributions install them themselves), then:
   `make check` until `make site` is run and its output committed (expected when #2 lands).
 - `make font`: `build/Sauuna-Regular.ttf` and `.woff2`, `tools/generator/build.py` (#4), from `font/sauuna.json` alone, as
   `design.md` §8 says; `make clean` removes `build/`. The version is `VERSION`'s, for the font, the bundle and the release;
-  a release changes it there only. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
+  a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
   To keep it so, the geometry (`ink.py`, `fit.py`) uses only `+ - * /` and `sqrt`, which round alike everywhere: no
   `math.sin`, `hypot` or `**`, and no `sum` of floats. A new version of a package may change the bytes; the pins are the same for every Python.
 - `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.

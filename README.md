@@ -74,7 +74,7 @@ make font    # build/Sauuna-Regular.ttf and .woff2, from the font's spec, font/s
 make clean   # remove what was built
 ```
 
-The first run puts the pinned Python packages into `.venv/`, away from the system's. The same sources give the same files,
+The first run puts the pinned Python packages into `.venv/`, away from the system's; `make PYTHON=python3.13 font` picks another Python. The same sources give the same files,
 byte for byte. The font's version is in [`VERSION`](VERSION).
 
 The checks, and the tools that draw, also need Node 22 or newer. On Debian and Ubuntu, `make setup` also installs the
