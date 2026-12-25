@@ -153,7 +153,7 @@ button:focus-visible,input:focus-visible+label,input[type=range]:focus-visible{o
     <li>Where blur first merges 3 with 8, 5 with S and 6 with b, and how far aperture pushes that.</li>
     <li>Whether the timer's digits keep one width at every setting: watch the seconds tick on the dials.</li>
     <li>Squareness against the 280 px MIP screen: squarish rounds sit better on few pixels.</li>
-    <li>The dots of ä ö ü, which the font carries (Take A): whether they stay two, and apart from the letter, down to the small sizes. Look at löyly in the pixel rows, and on the dials' step and packed pages. Heat waves in their place are the lab's option only (Steam on ä ö ü).</li>
+    <li>The dots of ä ö ü Ä Ö Ü, which the font carries (Take A): whether they stay two, and apart from the letter, down to the small sizes. Look at löyly and LÖYLY in the pixel rows, and on the dials' step and packed pages. Heat waves in their place are the lab's option only, on the lowercase (Steam on ä ö ü).</li>
     <li>Weight against counters at 14 px: heavier gains contrast until the 8 and 0 fill in.</li>
     <li>The marks between figures, in the pixel row 8:8 8-8 8–8 8+8 8×8 8·8: the colon's dots in the 8's bowls, the rest on its waist (Waists, below the letters). The hyphen inside lowercase words sits high there; a mark's Own height lowers it.</li>
     <li>The new marks against their look-alikes, in the fog ladder's third row: ′ against ', × against x, – against -, . against ·, and J against j and I.</li>
@@ -434,6 +434,10 @@ function mapG(g,f){g.d=g.d.map(l=>l.map(f));g.c=g.c.map(l=>l.map(f));g.waves=g.w
 const apOpen=()=>200-P.aperture*60;     /* terminal angle of 2 3 5 S, lower = more open */
 const apC=()=>18+P.aperture*44;          /* half-opening of c C e */
 const dotR=()=>P.weight*0.62;
+/* the centre of a dot over a letter as tall as h: i j ä ö ü (the x-height), Ä Ö Ü (the cap height) */
+const dotOver=h=>h+P.weight*1.6+0.03;
+/* the two dots of an umlaut stand this far either side of the letter's middle, for a lowercase letter w wide */
+const dotsApart=w=>Math.max(w*0.2,P.weight*1.2);
 /* waists: the height of a glyph's middle (bar, bowl, junction, vertex) as a share of its height.
    own: its own value; follow: its own value moved as far as the 8's waist has moved; match: the 8's waist;
    top (6 9 and a only): the height of the 8's top bowl; s (a and e only): the share of the s's middle, so the bar that
@@ -632,7 +636,7 @@ const GLYPHS={
       1e-5, squareness 6) rounds through the snap of a tiny sin to 0 */
    g.p([[se(b.cx,b.cy,b.rx,b.ry,180-th)[0],y],[se(b.cx,b.cy,b.rx,b.ry,th)[0],y],...arc(b.cx,b.cy,b.rx,b.ry,th,360-a).slice(1)]);return g;},
  'h':()=>{const g=GLYPHS['n']();g.p(line([P.weight/2,P.xheight-P.weight/2],[P.weight/2,ASC-P.weight/2]));return g;},
- 'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,X+P.weight*1.6+0.03,dotR());return g;},
+ 'i':()=>{const X=P.xheight,g=G(Math.max(P.weight,0.16)),b=box(g.w,0,X);g.p(line([b.cx,b.B],[b.cx,b.T]));g.dot(b.cx,dotOver(X),dotR());return g;},
  'l':()=>{const g=G(P.lTail==='on'?LW(0.42):Math.max(P.weight,0.16)),b=box(g.w,0,ASC);
    if(P.lTail!=='on'){g.p(line([b.cx,b.B],[b.cx,b.T]));return g;}
    const x=b.L+P.weight*0.1,r=Math.min(0.16,(b.R-x)*0.7);g.p([[x,b.T],...arc(x+r,b.B+r,r,r,180,270),[b.R,b.B]]);return g;},
@@ -655,12 +659,15 @@ const GLYPHS={
  'g':()=>{const X=P.xheight,g=G(LW(0.95)),b=box(g.w,0,X),dy=DESC+P.weight/2,r=Math.min(0.14,b.rx);
    g.closed(arc(b.cx,b.cy,b.rx,b.ry,0,360,[0,3]));g.p([[b.R,b.T],[b.R,dy+r],...arc(b.R-r,dy+r,r,r,0,-90),[b.L+b.rx*0.2,dy]]);return g;},
  'j':()=>{const X=P.xheight,g=G(LW(0.42)),b=box(g.w,0,X),dy=DESC+P.weight/2,x=b.R,r=Math.min(0.12,(b.R-b.L)*0.8);
-   g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,X+P.weight*1.6+0.03,dotR());return g;},
+   g.p([[x,b.T],[x,dy+r],...arc(x-r,dy+r,r,r,0,-90),[b.L,dy]]);g.dot(x,dotOver(X),dotR());return g;},
  'k':()=>{const X=P.xheight,g=G(LW(0.86)),b=box(g.w,0,X);g.p(line([b.L,b.B],[b.L,ASC-P.weight/2]));g.p(line([b.R,b.T],[b.L+(b.R-b.L)*0.06,X*0.4]));g.p(line([b.L+(b.R-b.L)*0.32,X*0.55],[b.R,b.B]));return g;},
  'q':()=>{const g=GLYPHS['p']();return mapG(g,([x,y])=>[g.w-x,y]);},
  'v':()=>{const X=P.xheight,g=G(LW(0.9)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.cx,b.B],[b.R,b.T]));return g;},
  'w':()=>{const X=P.xheight,g=G(LW(1.3)),b=box(g.w,0,X),w=b.R-b.L;g.p(line([b.L,b.T],[b.L+w*0.24,b.B],[b.cx,b.T-X*0.32],[b.R-w*0.24,b.B],[b.R,b.T]));return g;},
  'z':()=>{const X=P.xheight,g=G(LW(0.82)),b=box(g.w,0,X);g.p(line([b.L,b.T],[b.R,b.T],[b.L,b.B],[b.R,b.B]));return g;},
+ 'Ä':()=>capitalUmlaut('A','a'),
+ 'Ö':()=>capitalUmlaut('O','o'),
+ 'Ü':()=>capitalUmlaut('U','u'),
  'ö':()=>{const g=GLYPHS['o']();umlaut(g);return g;},
  'ü':()=>{const g=GLYPHS['u']();umlaut(g);return g;},
  'ä':()=>{const g=GLYPHS['a']();umlaut(g);return g;}
@@ -690,12 +697,17 @@ function pG(sh){const g=G(CW(0.94)),b=box(g.w,0,1),m=yAt(b,sh),xc=b.L+(b.R-b.L)*
    length, so the ascenders differ) */
 function ascenderInk(){if(!(P.taper>0))return P.terminals==='round'?ASC:ASC-P.weight/2;
   return Math.min(...[...'bdhkl'].map(ch=>Math.max(...GLYPHS[ch]().d.map(l=>strokeYs(l)[1]))));}
-function umlaut(g){const y=P.xheight+P.weight*1.6+0.03,c=g.w/2,d=Math.max(g.w*0.2,P.weight*1.2);
+function umlaut(g){const y=dotOver(P.xheight),c=g.w/2,d=dotsApart(g.w);
   const ascInk=ascenderInk();
   const lim=ascInk-P.weight*0.3,floor=P.xheight+P.weight*0.3,start=P.xheight+P.steamGap+P.weight;
   const h=Math.max(0,Math.min(lim-floor,Math.max(2*dotR(),Math.min(P.steamHeight,lim-start)))),y0=Math.max(floor,Math.min(start,lim-h));
   if(P.steam>0){for(const l of steamPaths(c,y0,2,h,P.steamAmp,P.steamCycles,2*d))g.wave(l);return;}
   g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
+/* Ä Ö Ü: the capital with its lowercase's two dots, the same size and as far apart, centred on it, as high above the cap
+   height as the i's dot is above the x-height (design.md §4.11, #11). Always dots, whatever Steam says: over a capital a
+   wave would have no ascender to end at */
+function capitalUmlaut(cap,low){const g=GLYPHS[cap](),y=dotOver(1),c=g.w/2,d=dotsApart(GLYPHS[low]().w);
+  return g.dot(c-d,y,dotR()).dot(c+d,y,dotR());}
 const has=ch=>!!GLYPHS[ch];
 
 function steamPaths(cx,y0,count,h,amp,cyc,spread){
@@ -822,8 +834,8 @@ function fogDials(){const f=P.fog;for(const [cid,hid,sc] of [['dialA','hazeA',1]
 const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
 const tok=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
 /* ---------- sections ---------- */
-/* the whole 0.1.0 set, in the order of design.md §12.1: capitals, lowercase, umlauts, figures, then the app's marks */
-const sheetChars=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz','äöü','0123456789',' :·-+/%°','.,;!?\'"()′×…–'].flatMap(s=>[...s]);
+/* the whole 0.1.0 set, in the order of design.md §12.1: capitals, lowercase, umlauts (capital, then lowercase), figures, then the app's marks */
+const sheetChars=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz','ÄÖÜäöü','0123456789',' :·-+/%°','.,;!?\'"()′×…–'].flatMap(s=>[...s]);
 let skel=false,pixMode='aa';
 function cellCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 /* a glyph's ink in its own units: the pen's half width around strokes (more at flat mitred corners), dots, waves */
@@ -875,7 +887,7 @@ function buildLadder(){
     ctx.fillText(l1,10,56);ctx.fillText(l2,10,110);ctx.fillText(l3,10,164);ctx.fillText(l4,10,218);}));
 }
 function buildPix(){
-  const rows=[['12:47',60],['148  86°',36],['8:8 8-8 8–8 8+8 8×8 8·8',36],['sauuna',36],['12:47 · 148',22],['2× 3:00 · 12′ · -5°',22],['Aufgüsse · kylmä · löyly',22],['sauuna löyly',16],['Aufguss? "Löyly"; (kiuas!) it\'s hot…',16],['SAUNA  COLD  REST',12]];
+  const rows=[['12:47',60],['148  86°',36],['8:8 8-8 8–8 8+8 8×8 8·8',36],['sauuna',36],['12:47 · 148',22],['2× 3:00 · 12′ · -5°',22],['Aufgüsse · kylmä · löyly',22],['sauuna löyly',16],['Aufguss? "Löyly"; (kiuas!) it\'s hot…',16],['SAUNA  COLD  REST',12],['LÖYLY  ÄÄNI  ÜBER',16]];
   const Wpx=300,Hpx=rows.reduce((a,[,c])=>a+c*1.55+8,8),S=3,off=cellCanvas(Wpx,Math.ceil(Hpx)),o=off.getContext('2d');
   o.fillStyle='#000';o.fillRect(0,0,Wpx,off.height);let y=8;
   for(const [s,c] of rows){y+=c*1.25;drawText(o,s,8,y,fitCap(s,Wpx-16,c),'#F3F5F7');y+=c*0.3+8;}

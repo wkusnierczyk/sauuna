@@ -65,13 +65,13 @@ class Setter:
 
 
 def lines_of(characters):
-    """The characters in rows: the alphabets in halves, then what follows a to z, the figures, and the marks, spaced."""
+    """The characters in rows: the alphabets in halves, then the other letters, the figures, and the marks, spaced."""
     def halves(alphabet):
         return [alphabet[:13], alphabet[13:]]
 
     others = [c for c in characters if c not in ascii_uppercase + ascii_lowercase + digits + " "]
     letters, marks = [c for c in others if c.isalpha()], [c for c in others if not c.isalpha()]
-    rows = [*halves(ascii_uppercase), *halves(ascii_lowercase), "".join(letters) + "  " + digits]
+    rows = [*halves(ascii_uppercase), *halves(ascii_lowercase), "".join(letters), digits]
     return rows + [" ".join(marks[i:i + 11]) for i in range(0, len(marks), 11)]
 
 

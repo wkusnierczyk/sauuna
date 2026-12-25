@@ -564,7 +564,7 @@ def check_hard_glyphs(spec):
     refused("a pen too thin", "the pen", lambda: outlines({**spec, "pen": {**spec["pen"], "weight": THINNEST * 0.99}}))
     glyphs = spec["glyphs"]
     for what, wants, others in (("a spec without the en dash", 'lacks "–"', glyphs[:-1]), ("a spec in another order", "order", glyphs[1:] + glyphs[:1]),
-                                ("a spec with a character more", 'has the unknown "Ä"', glyphs + [{**glyphs[0], "char": "Ä", "code": "U+00C4"}])):
+                                ("a spec with a character more", 'has the unknown "Å"', glyphs + [{**glyphs[0], "char": "Å", "code": "U+00C5"}])):
         refused(what, wants, lambda: build({**spec, "glyphs": others}, "0.1.0"))
     if len(problems) == before:
         tell(f"{len(cases)} hard glyphs are drawn right, a lost hole is seen, and what cannot be drawn or is not the character set is refused")

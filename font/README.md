@@ -59,7 +59,7 @@ Points:
 - No point repeats the one before it.
 
 **Vertical room.** `ascender` and `descender` are where the letters' stems end, not the limits of the ink: the dots of
-`i j ä ö ü` may rise above `ascender`. A font's line and clipping metrics must be taken from the ink of all its glyphs.
+`i j ä ö ü` may rise above `ascender`, and those of `Ä Ö Ü` stand above the capitals, higher still. A font's line and clipping metrics must be taken from the ink of all its glyphs.
 
 What a font needs beyond its shapes is not here but in `design.md` §8: the units (2000 to the em, 1400 to the cap height,
 so a length here times 1400), the names and the version.

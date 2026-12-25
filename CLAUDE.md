@@ -26,7 +26,7 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   `make site`) only when the logo is meant to change, or a shape of `s a n` was. The logo is artwork, not
   text: its three waves of steam are its own, not the font's.
 - Legibility comes first (`design.md` §4): no decoration on the figures; `u` is always plain; `ä ö ü`
-  carry plain dots, and the font has no heat waves, which are an option of the lab only (§5).
+  and `Ä Ö Ü` carry plain dots, and the font has no heat waves, which are an option of the lab only (§5).
 - Sizes as shares of the cap height, never pixels; pixel sizes appear only in previews.
 - Fonts are rasterised for the watch by the app, with the Garmin playbook's pipeline
   (`wkusnierczyk/garmin-playbook`, `reference/fonts.md`). This repository ships TTF and WOFF2.
@@ -111,7 +111,8 @@ distributions install them themselves), then:
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
   depth; the arches of `n h m` and the bowls of `u y` springing at one height; the dot of `j` and the
   umlauts' dots at the height of the `i`'s, the umlauts' two apart and centred on their letter (in Take A
-  as it loads, with no waves; elsewhere with Waves set to None). Under every preset, and Take A with flat
+  as it loads, with no waves; elsewhere with Waves set to None); the dots of `Ä Ö Ü` those of their lowercase, as large and as
+  far apart, and as high above the cap height as the `i`'s is above the x-height, whatever Waves says (#11). Under every preset, and Take A with flat
   terminals and with taper, no glyph's drawn ink passes its advance (the check can name known ones; there are
   none). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
   (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the

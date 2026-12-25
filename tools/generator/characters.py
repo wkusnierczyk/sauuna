@@ -3,7 +3,7 @@ adds one adds it here."""
 
 from string import ascii_lowercase, ascii_uppercase, digits
 
-CHARACTERS = ascii_uppercase + ascii_lowercase + "äöü" + digits + " :·-+/%°.,;!?'\"()′×…–"
+CHARACTERS = ascii_uppercase + ascii_lowercase + "ÄÖÜäöü" + digits + " :·-+/%°.,;!?'\"()′×…–"
 
 # What the font maps besides, to a glyph it has: the no-break space, which is the space.
 ALSO = {"\u00a0": " "}
