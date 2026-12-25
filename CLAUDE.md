@@ -129,10 +129,13 @@ distributions install them themselves), then:
   every character, to 0.15 of a pixel at 100 to the cap height, so an edge 0.002 of the cap height off shows; and the curves turn no
   more at a point than `font/README.md` says. `--spec <file>` checks
   another copy, `--take <file>` exports another take. The generator check, `make check-font` (`tools/generator/check.py`): the
-  font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0015 of the cap height, by the rule of
+  font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0007 of the cap height, by the rule of
   `font/README.md` and code apart from the generator's, its reading of the spec included, along the edges and on rows a unit apart over each glyph, with the same number
   of parts and holes; no contour crosses another or itself, each is wound right and has points at
-  its extremes; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
+  its extremes; the outlines are as smooth as the ink (`tools/generator/smoothness.py`, which shares no code with the generator:
+  their direction against that of the ink's edge, 1.8° off at most in a bend and 0.9° along a side, no kink above 2.5°, no
+  turning back, symmetrical parts drawn symmetrically; distance alone passed a font whose rounds had peaks and facets at large sizes),
+  and a peak, a wave, a kink and an uneven side put into the `O` are seen; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
   control (`prep`, the only program), names and the version in both its places, licence fields (against `OFL.txt`) and
   characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
   strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
@@ -153,7 +156,7 @@ distributions install them themselves), then:
 - `make font`: `build/Sauuna-Regular.ttf` and `.woff2`, `tools/generator/build.py` (#4), from `font/sauuna.json` alone, as
   `design.md` §8 says; `make clean` removes `build/`. The version is `VERSION`'s, for the font, the bundle and the release;
   a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
-  To keep it so, the geometry (`ink.py`, `fit.py`) uses only `+ - * /` and `sqrt`, which round alike everywhere: no
+  To keep it so, the geometry (`ink.py`, `curves.py`, `fit.py`) uses only `+ - * /` and `sqrt`, which round alike everywhere: no
   `math.sin`, `hypot` or `**`, and no `sum` of floats. A new version of a package may change the bytes; the pins are the same for every Python.
 - `make spec`: the font's spec, `font/sauuna.json`, `tools/font-spec.mjs` (#3), after a change to the shapes or to Take A.
   It refuses settings whose pen the format does not have: taper, flat terminals, heat waves.

@@ -47,8 +47,9 @@ reaches it. The space (`U+0020`) has an advance and no ink.
 
 Points:
 
-- Curves are given as points on them, joined by straight segments, dense enough to be drawn as they are. At a point of a
-  curve the stroke turns by at most 5.5°, and no point of the true curve is more than 0.0003 (0.2 of a unit, at 700 to
+- Curves are given as points on them, joined by straight segments, dense enough to be drawn as they are at the sizes of text; the font draws the smooth
+  curve through them. At a point of a
+  curve the stroke turns by at most 5.5°, and no point of the true curve is more than 0.0003 (0.4 of a unit, at 1400 to
   the cap height) from the segments, as measured in this file against the same curves with forty times the points.
 - Nothing marks a point as a curve's or a corner's. What `make check` holds: between two segments both shorter than 0.1, a
   stroke turns by less than 8°, or by more than 45° at a corner. A corner with a longer segment beside it may be shallower:
@@ -60,8 +61,8 @@ Points:
 **Vertical room.** `ascender` and `descender` are where the letters' stems end, not the limits of the ink: the dots of
 `i j ä ö ü` may rise above `ascender`. A font's line and clipping metrics must be taken from the ink of all its glyphs.
 
-What a font needs beyond its shapes is not here but in `design.md` §8: the units (1000 to the em, 700 to the cap height,
-so a length here times 700), the names and the version.
+What a font needs beyond its shapes is not here but in `design.md` §8: the units (2000 to the em, 1400 to the cap height,
+so a length here times 1400), the names and the version.
 
 What the format cannot say, the export refuses, with a message: strokes of varying width (the lab's Taper), flat
 ends with mitred joins (Terminals: Flat), and the umlauts' heat waves (Waves), which have a pen of their own. The font uses none of
