@@ -63,7 +63,7 @@ Roughly in order of effect on reading small, blurred text:
 2. **Apertures.** Wide openings in `c e s a` and `2 3 5 6 9`. Blur and fog close gaps first; an open `e` stays an `e`, a tight one becomes an `o`.
 3. **Counters.** Room inside `o d b p 0 8 6 9`. Heavier strokes add contrast but eat counters, so the weight is chosen per size, slightly heavier at the smallest.
 4. **Even strokes.** Monolinear, or nearly: thin parts disappear on a small or blurred screen.
-5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures: `1` with a flag and a foot, `7` with a straight stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
+5. **Distinct look-alikes.** `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`, `rn m`, `cl d`. For figures, as Take A draws them: `1` with a flag and no foot, `7` with a curved stem, `0` narrower than `O`, `4` open at the top, and `8` and `9` apart in proportion (a small top bowl on `8`, a large bowl on `9`).
 6. **Width and spacing.** Normal to slightly wide, not condensed; generous spacing at small sizes, since touching letters merge when blurred. **All figures one width** (tabular), so ticking numbers never shift.
 7. **Roundness.** Below about one pixel a corner radius disappears, so roundness shows through rounded terminals and soft corners, and through superelliptic curves (squarish rounds, as in DIN or B612). Squarish rounds also sit better on the pixel grid than circles. A fully geometric face (circular `o`, single-storey `a`) looks calm but has a small x-height and ambiguous shapes; humanist faces read best small.
 8. **Terminals.** Horizontal or rounded stroke ends stay crisp; angled cuts become jagged in a bitmap.
@@ -85,9 +85,9 @@ Roughly in order of effect on reading small, blurred text:
 
 `ä ö ü` carry two plain dots (owner, 2026-12-25, #34).
 
-- **The dots** are round, as the `i`'s is, and sit at its height (§4.11), at every size.
+- **The dots** are round, as the `i`'s is, and sit at its height (§4.11), apart and centred over the letter, at every size.
 - **No heat waves in the font.** From 2026-12-19 the umlauts were to carry two short heat waves in place of the dots, small a diaeresis, large steam. The owner chose plain dots in the lab.
-- **The lab keeps the waves as an option** (Steam, §7), off in Take A, for trying and for settings saved with them: always two, ending at the ascenders' ink at most, and never reaching into the letter.
+- **The lab keeps the waves as an option** (Steam, §7), off in Take A, for trying and for settings saved with them: always two, ending at the ascenders' ink at most, and never reaching into the letter. Only at extreme settings, where not even the waves' pen fits between the letter and the ascenders (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), do they pass the ascenders, by the shortfall.
 - **`u` is always plain**, at every size.
 - **No stylistic set, no ligature.** The `ss01` alternate and the `uu` ligature of version 0.2 are dropped: an alternate is invisible until the rendering software asks for it, and the watch's bitmaps, which keep no OpenType features, cannot ask.
 - **Capital umlauts are not in 0.1.0.** Above a capital there is almost no room before the next line; `Ä Ö Ü` wait for a design of their own (§11).

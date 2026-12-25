@@ -43,8 +43,9 @@ Every choice answers to small, blurred text read in a hurry ([`design.md`](desig
 - look-alikes kept apart: `I l 1`, `O 0`, `5 S`, `6 b`, `8 B`;
 - all ten figures one width, so a ticking timer never shifts;
 - squarish rounds, which sit well on a pixel grid, and soft corners;
-- shared heights that line up exactly, by rule: the middles of `a e s`, of the capitals and of the
-  figures, every round on the baseline and the x-height without overshoot.
+- shared heights that line up exactly, by rule: the middles of `a e s`; those of the capitals and the
+  figures, on the waist of the `8`, but for `A P R W` and `4 9`, set apart on purpose; and every round
+  on its lines without overshoot.
 
 ## Try the shapes
 

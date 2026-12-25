@@ -285,8 +285,9 @@ const KEY='sauuna-lab-v1';
 /* what a Waists row can follow: [mode, its button]; what each does is told at mid() */
 const waistModes=k=>[['own','Own'],['follow','Follow'],['match','Match'],...(k==='69'||k==='a'?[['top','8 top']]:[]),...(k==='a'||k==='e'?[['s','s middle']]:[])];
 /* A take, preset or saved state as it loads. Waves, where Steam draws them, are always two, so steam 1 loads as 2. A
-   Waists mode its row does not offer (a retired one, as the B once offered for P) loads as Own: a mode mid() does not
-   know draws the row's own height, so the drawing stays, and the controls show what is drawn (#34).
+   Waists mode its row does not offer loads as Own, so the controls show what is drawn (#34). For a mode the lab does not
+   know, such as the B once offered for P, the drawing stays: mid() draws it at the row's own height. A mode only other
+   rows offer (8 top, s middle), which no control can have set here, is redrawn at the row's own height.
    The lab knows no logo settings: a take or saved state from before #21 that still carries logo* keys loads without
    them. Applied to the incoming settings alone, before they are merged over the proposal. */
 const loaded=o=>{o=Object.fromEntries(Object.entries(o).filter(([k])=>!k.startsWith('logo')));if(o.steam===1)o.steam=2;
@@ -963,7 +964,7 @@ function redraw(){raf=0;
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(redraw);};
 
 buildControls();syncControls();
-/* steamMinPx is retired (design.md §5): kept so saved takes load, shown dimmed, changes nothing */
+/* steamMinPx is retired (design/takes/README.md): kept so saved takes load, shown dimmed, changes nothing */
 {const r=document.getElementById('steamMinPx');r.disabled=true;r.closest('.ctl').classList.add('retired');}
 
 document.getElementById('groups').addEventListener('input',e=>{

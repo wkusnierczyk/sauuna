@@ -316,7 +316,8 @@ try {
   // - the comma's ink ends at the parentheses' depth, both as drawn (strokeInk), with any terminals and taper;
   // - the arches of n h m r and the bowls of u y spring from their stems at one height;
   // - the dots: j's, and the umlauts', at the height of the i's dot: in Take A as it loads, two dots and no waves
-  //   (design.md §5), and in every other setting with Waves set to None.
+  //   (design.md §5), and in every other setting with Waves set to None; the umlauts' two with clear space between their
+  //   ink, and centred on their letter as the i's is on its stem.
   await (async () => {
     const presets = await page.locator('#presets button[data-preset]').evaluateAll((bs) => bs.map((b) => b.dataset.preset));
     if (!(await page.evaluate(() => typeof window.sauunaGeometry?.metrics === 'function'))) return problems.push('the lab exposes no window.sauunaGeometry.metrics');
@@ -476,8 +477,14 @@ try {
         if (name !== TAKE) await page.locator('label[for="steam_0"]').click({ timeout: CLICK_MS });
         out.push(...await page.evaluate(() => {
           const G = window.sauunaGeometry, i = G.glyph('i').dots[0][1], res = [];
+          // the middle of a glyph's dots, and of its letter (all its strokes), across
+          const middle = (v) => (Math.min(...v) + Math.max(...v)) / 2;
+          const centred = (ch) => { const { d, c, dots } = G.glyph(ch); return { got: middle(dots.map((p) => p[0])), want: middle([...d, ...c].flat().map((p) => p[0])) }; };
+          for (const ch of 'iäöü') res.push({ family: 'dots', rule: `${ch}'s dots centred on its letter`, ...centred(ch) });
           for (const ch of 'äöü') {
             const { dots, waves } = G.glyph(ch);
+            const gap = dots.length === 2 ? Math.abs(dots[1][0] - dots[0][0]) - dots[0][2] - dots[1][2] : 0;
+            res.push({ family: 'dots', rule: `${ch}'s dots have clear space between their ink (${gap}): 1 if so`, got: gap > 1e-9 ? 1 : 0, want: 1 });
             res.push({ family: 'dots', rule: `${ch} carries two dots`, got: dots.length, want: 2 }, { family: 'dots', rule: `${ch} carries no waves`, got: waves.length, want: 0 });
             for (const d of dots) res.push({ family: 'dots', rule: `${ch}'s dot at the i's height`, got: d[1], want: i });
           }

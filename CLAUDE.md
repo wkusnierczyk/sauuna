@@ -103,8 +103,8 @@ distributions install them themselves), then:
   stroke's ink short of the line by taper × w/2 at most; flat terminals: the centre lines only); the middles of `B E F G H K M S X Y` and of `2 3 5 6` and `- – + ·` on the
   8's waist; `P`'s bowl at least 0.01 taller than both of `B`'s bowls and closing above the baseline, and `R`'s, drawn from `P`'s, as tall; the comma's ink at the parentheses'
   depth; the arches of `n h m r` and the bowls of `u y` springing at one height; the dot of `j` and the
-  umlauts' dots at the height of the `i`'s (in Take A as it loads, two dots and no waves; elsewhere with
-  Waves set to None). It
+  umlauts' dots at the height of the `i`'s, the umlauts' two apart and centred on their letter (in Take A
+  as it loads, with no waves; elsewhere with Waves set to None). It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.

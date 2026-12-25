@@ -19,9 +19,9 @@ A take is reproduced exactly as long as two rules hold:
 
 | Take | Saved | Notes |
 |:--|:--|:--|
-| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlaut waves end at the ascender (design 0.3, below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Plain dots on `ä ö ü`, a hair wider, and `P` and `R` with a deeper bowl from 2026-12-25 (below). |
+| A | 2026-12-19, lab at `d2f9e86` | The logo (`logo/`) draws its letters in it. The K was fixed after it was saved: its leg now branches from the arm, which it crossed at a high waist. Its umlauts carried heat waves until 2026-12-25 (below). Its marks between figures follow the 8's waist and bowls (2026-12-23, below). Its shared heights line up by rule (2026-12-24, below). Lighter and tighter from 2026-12-24 (below). Plain dots on `ä ö ü`, a hair wider, and `P` and `R` with a deeper bowl from 2026-12-25 (below). |
 
-From design 0.3 (2026-12-19), every take draws `u` plain and puts its steam, if it has any, on `ä ö ü` in place of the dots (`design.md` §5; Take A has none since 2026-12-25, below). `steamMinPx` no longer turns those waves off, so it stays in a take's file but changes nothing. The waves are always two: a take with `steam` 1 loads as 2. The waves end at the ascender at most, never shorter than the dots, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say (Take A's would, if its `steam` were on).
+From design 0.3 (2026-12-19), every take draws `u` plain, and a take with `steam` on draws heat waves on `ä ö ü` in place of the dots. Take A was one until 2026-12-25 (below); since then the waves are an option of the lab only (`design.md` §5). In such a take the waves are always two (`steam` 1 loads as 2), and `steamMinPx`, which once turned them off at small sizes, stays in the file but changes nothing. They end at the ascender at most, but for the extreme settings `design.md` §5 names, so a `steamHeight` and `steamGap` that would reach past it draw shorter waves than they say, as Take A's did.
 
 From 2026-12-23 (#2), the marks between figures sit in the figures' geometry (`design.md` §12.1): `-` `–` `+` `×` `·`
 centred on the 8's waist, the dots of `:` and the upper dot of `;` at the centres of its bowls, and the ink of `°` `′`
@@ -111,5 +111,6 @@ From 2026-12-25 (#34, design 0.5), Take A takes the settings the owner saved in 
 | `waistFrom_X` | `match` | `follow` | nothing: `waist_X` is 0.54, so `X` crosses on the 8's waist either way |
 
 The owner's saved state had `waistFrom_P` at `B`, a mode the lab no longer offers and drew at `P`'s own height. From
-the same day, a take or saved state with a mode its Waists row does not offer loads with that row at Own, which draws
-the same, and the controls show it. The logo (`logo/`) and the product page are redrawn.
+the same day, a take or saved state with a mode its Waists row does not offer loads with that row at Own, and the
+controls show it. For a mode the lab does not know, as `B`, that draws the same; a mode only other rows offer (`top`,
+`s`), which the controls could not have set, is redrawn at the row's own height. The logo (`logo/`) and the product page are redrawn.
