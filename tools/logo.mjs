@@ -13,7 +13,7 @@
 //   node tools/logo.mjs --check    `make check`: the page as committed draws the committed files, byte for byte,
 //                                  and its controls still change the drawing; nothing is written
 //
-// Either way every setting must have its control on the page, and every canvas of the page ink on it.
+// Either way the logo's edges must be smooth (#49, `smoothness` below), every setting must have its control on the page, and every canvas of the page ink on it.
 //
 // Like tools/check-lab.mjs it needs no network: the lab's Google Fonts stylesheet is answered with an empty one, any
 // other request that is not a local file fails the run, and Chromium resolves no host names. Any page error or console
@@ -27,7 +27,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PAGE = 'logo/logo.html', SETTINGS = 'logo/take-a-logo.json', LAB = 'design/mocks/glyphs.html';
+const PAGE = 'logo/logo.html', SETTINGS = 'logo/take-a-logo.json', LETTERS = 'design/takes/take-a.json', LAB = 'design/mocks/glyphs.html';
 const DARK = ['#efe9e2', '#f2803f']; // the lab's dark-theme --ink and --heat
 const PNG_WIDTH = 2048;
 
@@ -56,6 +56,74 @@ const withWordmark = (html, svg, f) => {
     `data-cap="${n(f.cap)}" data-width="${n(f.width)}" data-heat="${f.heat}">`, svg);
 };
 
+// What is not smooth in the logo's SVG, in words (#49), and how close it is. Its lengths are the SVG's units, 742 to the
+// logo's width.
+// - Where a path goes on from one line or curve to the next it turns by less than KINK degrees, or by more than CORNER: a
+//   corner it is meant to have. Lines through points of a curve turned by up to 5.5.
+// - A letter's middle lines are the lab's: every point the lab gives lies on them, to NEAR, and the pen is the lab's.
+// - Each wave is one filled outline, and that of its pen: every place along it is NEAR the edge of the discs that a sine
+//   carries from the wave's foot to its top, thinning evenly, and it runs all along both sides. The sine and the discs are
+//   reckoned here, apart from logo.js.
+const KINK = 1, CORNER = 45, NEAR = 0.03;
+function smoothness(svg, { gs, xs, dy, waves, frame }, S, heat) {
+  const wrong = [], far = { letters: 0, waves: 0, turn: 0 };
+  const paths = [...svg.matchAll(/<path d="([^"]*)"([^>]*)>/g)].map(([, d, rest]) => {
+    const segments = [], numbers = (a) => a.trim().split(/[\s,]+/).map(Number);
+    let at = null, start = null, closed = false;
+    for (const [, kind, args] of d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
+      const v = kind === 'Z' ? [] : numbers(args), pairs = Array.from({ length: v.length / 2 }, (_, i) => [v[2 * i], v[2 * i + 1]]);
+      if (kind === 'M') [at] = [start] = pairs;
+      else if (kind === 'L' || kind === 'C') { segments.push([at, ...pairs]); at = pairs[pairs.length - 1]; }
+      else if (kind === 'Z') { closed = true; if (Math.hypot(at[0] - start[0], at[1] - start[1]) > 1e-9) segments.push([at, start]); } else throw new Error(`the logo's SVG has the path command ${kind}`);
+    }
+    const flat = segments.flatMap((s) => Array.from({ length: 40 }, (_, i) => {
+      let p = s;
+      while (p.length > 1) p = p.slice(1).map((q, k) => [0, 1].map((c) => p[k][c] + (q[c] - p[k][c]) * i / 40));
+      return p[0];
+    }));
+    flat.push(segments.at(-1).at(-1));
+    return { segments, closed, flat, attr: (k) => rest.match(new RegExp(` ${k}="([^"]*)"`))?.[1] };
+  });
+  for (const [i, { segments, closed }] of paths.entries()) {
+    const way = ([a, b]) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    for (let k = closed ? 0 : 1; k < segments.length; k++) {
+      const turn = Math.abs((way(segments[k].slice(0, 2)) - way(segments.at(k - 1).slice(-2)) + 540) % 360 - 180);
+      if (turn > KINK && turn < CORNER) wrong.push(`path ${i + 1} of the logo has an angle of ${turn.toFixed(1)} degrees near ${segments[k][0].map((v) => v.toFixed(1))}`);
+      else if (turn <= KINK) far.turn = Math.max(far.turn, turn);
+    }
+  }
+  const { cap, x, y, width } = frame, ox = x - width / 2, gap = (p, a, b) => {
+    const d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]);
+  };
+  let next = 0;
+  for (const [i, g] of gs.entries()) for (const l of [...g.d, ...g.c]) {
+    const path = paths[next++], { flat } = path;
+    const off = Math.max(...l.map(([a, b]) => { const p = [ox + (xs[i] + a) * cap, y - (b + dy[i]) * cap]; return Math.min(...flat.slice(1).map((q, k) => gap(p, flat[k], q))); }));
+    far.letters = Math.max(far.letters, off);
+    if (!(off <= NEAR)) wrong.push(`path ${next} of the logo is ${off.toFixed(3)} off the lab's letter`);
+    if (!(Math.abs(path.attr('stroke-width') - S.weight * cap) < 0.006)) wrong.push(`path ${next} of the logo is not as heavy as the lab's letter`);
+  }
+  const steam = paths.slice(next), w = S.weight * S.logoSteamWeight, tip = S.logoSteamEnd === 'taper' ? 1 - 0.65 * 23 / 24 : 1;
+  if (steam.length !== waves.length || steam.some((p) => !p.closed || p.attr('fill') !== heat)) wrong.push(`the steam is ${steam.length} paths, not ${waves.length} filled outlines, one a wave`);
+  else for (const [i, { flat }] of steam.entries()) {
+    const disc = (t) => [ox + (waves[i][0] + S.logoSteamAmp * Math.sin(2 * Math.PI * S.logoSteamCycles * t)) * cap, y - (waves[i][1] + S.logoSteamHeight * t) * cap, w * (1 - (1 - tip) * t) / 2 * cap];
+    const seen = new Set();
+    for (const [a, b] of flat) {
+      const past = (t) => { const [cx, cy, r] = disc(t); return Math.hypot(a - cx, b - cy) - r; };
+      let best = 0;
+      for (let k = 1; k <= 400; k++) if (past(k / 400) < past(best)) best = k / 400;
+      for (let step = 1 / 800; step > 1e-7; step /= 2) for (const t of [best - step, best + step]) if (t >= 0 && t <= 1 && past(t) < past(best)) best = t;
+      far.waves = Math.max(far.waves, Math.abs(past(best)));
+      const [cx, cy] = disc(best), [dx, dy2] = [disc(best + 1e-4)[0] - cx, disc(best + 1e-4)[1] - cy];
+      seen.add(`${Math.min(19, Math.floor(best * 20))}${dx * (b - cy) - dy2 * (a - cx) > 0 ? 'l' : 'r'}`);
+    }
+    if (seen.size !== 40) wrong.push(`wave ${i + 1} of the steam is not drawn all along both its sides`);
+  }
+  if (!(far.waves <= NEAR)) wrong.push(`the steam's edge is ${far.waves.toFixed(3)} off that of a pen that thins evenly along a sine`);
+  return { wrong, far };
+}
+
 let chromium, browser;
 try {
   ({ chromium } = await import('playwright'));
@@ -67,7 +135,7 @@ try {
 }
 
 const problems = [];
-let files = null;
+let files = null, smooth = null;
 try {
   // The page with its copy of the settings brought up to date.
   const html = withTake(text(PAGE)), pageUrl = pathToFileURL(resolve(ROOT, PAGE)).href;
@@ -125,9 +193,12 @@ try {
     window.sauunaLogo.load(take);
     const blank = await window.__logoCheck.redrawn();
     const logo = await window.sauunaLogo.current();
-    return { blank, svg: logo.svg(), png: await logo.png(PNG_WIDTH), darkSvg: logo.svg(...DARK), darkPng: await logo.png(PNG_WIDTH, ...DARK), frame: logo.frame() };
+    return { blank, svg: logo.svg(), png: await logo.png(PNG_WIDTH), darkSvg: logo.svg(...DARK), darkPng: await logo.png(PNG_WIDTH, ...DARK), frame: logo.frame(),
+      drawn: (({ gs, xs, dyOf, waves }) => ({ gs: gs.map(({ d, c }) => ({ d, c })), xs, dy: gs.map((_, i) => dyOf(i)), waves }))(logo.layout('sauuna')) };
   }, { take, DARK, PNG_WIDTH });
   noBlank(out.blank, `in ${SETTINGS}`);
+  smooth = smoothness(out.svg, { ...out.drawn, frame: out.frame }, { ...JSON.parse(text(LETTERS)), ...take }, out.frame.heat);
+  problems.push(...smooth.wrong.slice(0, 8), ...(smooth.wrong.length > 8 ? [`${smooth.wrong.length - 8} more places where the logo is not smooth`] : []));
   const bytes = (dataUrl) => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
   files = [
     ...(check ? [] : [[PAGE, Buffer.from(html)]]),
@@ -180,6 +251,7 @@ if (problems.length) {
   if (check) console.error('logo: if the logo is meant to change, run `make logo`, then `make site`, and commit what they write');
   process.exit(1);
 }
+console.log(`logo: its edges are smooth: no path turns by more than ${smooth.far.turn.toFixed(2)} degrees but at a corner; the letters are the lab's to ${smooth.far.letters.toFixed(3)}, the steam's edge its pen's to ${smooth.far.waves.toFixed(3)} (742 wide)`);
 if (check) console.log(`logo: ${PAGE} draws logo/ byte for byte, the lab shows the same drawing, and every control changes it`);
 else for (const [f, data] of files) {
   writeFileSync(resolve(ROOT, f), data);

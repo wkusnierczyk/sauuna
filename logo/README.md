@@ -64,3 +64,9 @@ changed.
 
 And on 2026-12-25 (#47) the notch beside a stem's round end was closed: in the `a` and `n`, with the lab's, and in the two
 u's, whose shapes `logo.js` gives the lab, now with the joint to close (`joint`). No setting, place or proportion changed.
+
+And on 2026-12-25 (#49) every edge became a real curve. The waves were 24 straight pieces each, every one of one width, and had
+angles; each is now one filled outline, that of a pen that thins evenly along the same sine, from the same width to the same
+tip. The letters and the u's are cubic curves through the lab's points, not straight lines between them. No setting, place, size or
+colour changed: the waves' edges moved by at most 0.00075 of the logo's height, the letters' lines by 0.00012, and the SVG is
+half the size. `make check` holds the edges smooth.
