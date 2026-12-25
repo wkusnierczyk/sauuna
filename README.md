@@ -78,7 +78,7 @@ make setup   # once: npm ci, Playwright's headless Chromium and the Python packa
 make check   # the checks; for now, that the glyph lab loads and draws every glyph it has so far,
              # that its marks and shared heights sit where design.md says, to 1e-9,
              # that font/sauuna.json is what the lab exports now, and is complete,
-             # that the font built from it is its ink, to 0.0015 of the cap height, and is sound,
+             # that the font built from it is its ink, to 0.0007 of the cap height, as smooth, and is sound,
              # that logo/ is what the logo's code and settings draw now,
              # and that the product page's pictures in site/ are what the lab and the logo draw now
 make spec    # export the font's spec, font/sauuna.json, from the lab, after a change to the shapes
