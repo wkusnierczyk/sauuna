@@ -209,6 +209,12 @@ class Edge:
                     return True
             if a.way and a.way == b.way and (a.level and abs(a.y - b.y) < 0.1 or a.plumb and abs(a.x - b.x) < 0.1):
                 return True  # nothing happens between them
+            if rank(a) + rank(b) == 1:
+                # a line's end beside an extreme of the round end it runs into: the line may as well begin there
+                end, other = (a, b) if rank(a) == 0 else (b, a)
+                off = (other.x - end.x) * end.way[1] - (other.y - end.y) * end.way[0]
+                if -FLAT < off < FLAT and _distance(a.x, a.y, b.x, b.y) < BESIDE:
+                    return True
             return rank(a) + rank(b) < 4 and _distance(a.x, a.y, b.x, b.y) < CLOSE
 
         i = 0

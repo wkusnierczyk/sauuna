@@ -83,7 +83,7 @@ One integration branch per release, as the family rules and the playbook's `rele
 
 Node (22 or newer) and Playwright, pinned by `package-lock.json`; for the font Python (3.9, macOS's own, or newer) and the packages
 `tools/generator/requirements.txt` pins with their hashes, in `.venv/`, which `make` creates by `tools/generator/python.sh`, one
-environment for each Python and set of pins, made again when it no longer runs (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
+environment for each Python and set of pins, made again when it no longer runs or was left half installed (`PYTHON=` picks the Python; Debian and Ubuntu need `python3-venv`). `make setup` once (`npm ci`, `.venv/` and Playwright's headless Chromium; on Debian and Ubuntu also its system libraries, with sudo; other Linux
 distributions install them themselves), then:
 
 - `make check`: for now the lab check (#17), the spec check (#3), the generator check (#4), the logo check (#21) and the site check (#8). The lab check,
@@ -124,7 +124,8 @@ distributions install them themselves), then:
   font built from `font/sauuna.json`, read back from the TTF, is the ink of the spec to 0.0015 of the cap height, by the rule of
   `font/README.md` and code apart from the generator's, along the edges and on rows a unit apart over each glyph, with the same number
   of parts and holes; no contour crosses another or itself, each is wound right and has points at
-  its extremes; heights equal in the spec are equal in the font; metrics, advances, names, licence fields (against `OFL.txt`) and
+  its extremes; heights equal in the spec are equal in the font; metrics, the 1.2 em line, advances, side bearings, `.notdef`, the dropout
+  control (`prep`, the only program), names and the version in both its places, licence fields (against `OFL.txt`) and
   characters (`tools/generator/characters.py`, §12.1's list) are right; two builds give the same bytes and the WOFF2 holds the TTF's font; broken specs are refused; a few hard glyphs (a small hole between dots,
   strokes that share a side) are drawn right, what cannot be drawn is refused by name, and a font that lacks a hole is caught; and
   `ots-sanitize` takes both files (no package for Linux arm64: there it says it was not run). `--spec <file>` checks the font of

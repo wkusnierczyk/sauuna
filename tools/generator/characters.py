@@ -1,9 +1,12 @@
-"""The font's characters, design.md section 12.1's, in its order: what the spec must hold and the font must map, no more and no
-less. A release that adds one adds it here."""
+"""The font's characters, design.md section 12.1's, in its order: what the spec must hold, no more and no less. A release that
+adds one adds it here."""
 
 from string import ascii_lowercase, ascii_uppercase, digits
 
 CHARACTERS = ascii_uppercase + ascii_lowercase + "äöü" + digits + " :·-+/%°.,;!?'\"()′×…–"
+
+# What the font maps besides, to a glyph it has: the no-break space, which is the space.
+ALSO = {"\u00a0": " "}
 
 
 def wrong_characters(chars):

@@ -9,7 +9,7 @@ from fontTools.ttLib import newTable
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.ttLib.tables.ttProgram import Program
 
-from characters import wrong_characters
+from characters import ALSO, wrong_characters
 from fit import Edge, Heights, outline, whole
 from ink import THINNEST, InkError, edges_of
 
@@ -27,6 +27,8 @@ LICENCE_URL = "https://openfontlicense.org"
 # The dates in the font are not those of the build, which would change its bytes: 2026-12-19, when the font was begun,
 # in seconds since 1904, as the format counts.
 DATE = 3880483200
+
+PREP = bytes([0xB8, 0x01, 0xFF, 0x85, 0xB0, 0x04, 0x8D])  # PUSHW 511, SCANCTRL, PUSHB 4, SCANTYPE
 
 CLOSE = 1.05  # units an outline may be off the ink: check.py's TOLERANCE
 
@@ -149,7 +151,8 @@ def build(spec, version):
     font = fb.font
     font.recalcTimestamp = False
     fb.setupGlyphOrder(list(drawn))
-    fb.setupCharacterMap({ord(g["char"]): name_of(g) for g in spec["glyphs"]})
+    names = {g["char"]: name_of(g) for g in spec["glyphs"]}
+    fb.setupCharacterMap({ord(c): names[like] for c, like in [*zip(names, names), *ALSO.items()]})
     fb.setupGlyf({name: _glyf(contours) for name, contours in drawn.items()})
     fb.setupHorizontalMetrics({name: (advances[name], min(xs[name], default=0)) for name in drawn})
 
@@ -176,7 +179,8 @@ def build(spec, version):
         "styleName": STYLE,
         "uniqueFontIdentifier": f"{version};{FAMILY}-{STYLE}",
         "fullName": f"{FAMILY} {STYLE}",
-        "version": f"Version {version}",
+        # the number of the head table first, where programs look for one; then the version as people write it
+        "version": f"Version {revision(version):.4f}; {version}",
         "psName": f"{FAMILY}-{STYLE}",
         "designer": "Wacław Kuśnierczyk",
         "vendorURL": HOME,
@@ -186,7 +190,13 @@ def build(spec, version):
     fb.setupPost(underlinePosition=whole(-1.5 * weight * CAP), underlineThickness=whole(weight * CAP))
     fb.setupHead(unitsPerEm=EM, fontRevision=revision(version), created=DATE, modified=DATE)
 
-    # no hinting: smooth in both directions at every size
+    # No hinting. Drawn in one bit a pixel, a stroke thinner than a pixel can fall between the pixels' centres; the program
+    # turns on the filling of such gaps (dropout control), at every size: SCANCTRL 511, SCANTYPE 4.
+    prep = font["prep"] = newTable("prep")
+    prep.program = Program()
+    prep.program.fromBytecode(PREP)
+    font["maxp"].maxStackElements = 1
+    # and smooth in both directions at every size, where there are greys
     gasp = font["gasp"] = newTable("gasp")
     gasp.version, gasp.gaspRange = 1, {0xFFFF: 0x000F}
 

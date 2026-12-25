@@ -11,6 +11,7 @@ import argparse
 import copy
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from characters import CHARACTERS
+from characters import ALSO, CHARACTERS
 from font import build, outlines
 from ink import SMALLEST, THINNEST, InkError
 from spec import SpecError, read_spec
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOLERANCE = 0.0015  # cap heights an outline may be off the ink of the spec, rounding to whole units included
 SEEN = 0.5  # units: a part or a hole counts if it has a point further than this from its edge
 CAP, EM = 700, 1000
+LINE = 1200  # units from one baseline to the next
 
 problems = []
 
@@ -388,22 +390,39 @@ def check_tables(font, spec, version):
     expect((os2.sTypoAscender, os2.sTypoDescender) == (top, bottom), "OS/2's typo metrics are not the ink's")
     expect((os2.usWinAscent, os2.usWinDescent) == (top, -bottom), "OS/2's win metrics are not the ink's")
     expect(hhea.lineGap == os2.sTypoLineGap, "the line gaps differ")
+    expect(top - bottom + hhea.lineGap == LINE, f"a line is {top - bottom + hhea.lineGap} units, not {LINE}")
+    expect(os2.fsSelection & 0x80, "OS/2 does not say that its typo metrics are the line's")
+    for name in font.getGlyphOrder():
+        # a glyph is drawn from its bearing, wherever its points are: another one shifts it
+        left = getattr(font["glyf"][name], "xMin", 0) if font["glyf"][name].numberOfContours else 0
+        expect(font["hmtx"][name][1] == left, f'the glyph "{name}" has the side bearing {font["hmtx"][name][1]}, its ink begins at {left}')
+    box, space = font["glyf"][".notdef"], font["hmtx"][".notdef"]
+    expect(space[0] == 420 and space[0] - box.xMax == box.xMin == 35 and (box.yMin, box.yMax) == (0, CAP),
+           ".notdef is not a box as tall as the capitals, in the middle of 420 units")
     expect(os2.fsType == 0, "the font is not installable")
     expect((os2.usWeightClass, os2.fsSelection & 0x61) == (400, 0x40), "the font is not a Regular")
     expect((os2.sCapHeight, os2.sxHeight) == (CAP, floor(spec["metrics"]["xHeight"] * CAP + 0.502)), "OS/2's heights are not the spec's")
-    maps = [set(table.cmap) for table in font["cmap"].tables]
-    expect(all(m == set(map(ord, CHARACTERS)) for m in maps), "the font maps other characters than design.md 12.1's: "
-           + " ".join(sorted(chr(c) for m in maps for c in m ^ set(map(ord, CHARACTERS)))))
+    wanted = set(map(ord, CHARACTERS)) | set(map(ord, ALSO))
+    for table in font["cmap"].tables:
+        expect(set(table.cmap) == wanted, "the font maps other characters than design.md 12.1's: "
+               + " ".join(f"U+{c:04X}" for c in sorted(set(table.cmap) ^ wanted)))
+        for char, like in ALSO.items():
+            expect(table.cmap.get(ord(char)) == table.cmap.get(ord(like)), f'U+{ord(char):04X} is not drawn as "{like}"')
     expect("".join(g["char"] for g in spec["glyphs"]) == CHARACTERS, "the spec's characters are not design.md 12.1's, in its order")
     expect(font.getGlyphOrder()[0] == ".notdef" and font["glyf"][".notdef"].numberOfContours == 2, "there is no .notdef box")
-    extra = {"GSUB", "GPOS", "GDEF", "kern", "fpgm", "prep", "cvt "} & set(font.keys())
+    extra = {"GSUB", "GPOS", "GDEF", "kern", "fpgm", "cvt "} & set(font.keys())
     expect(not extra, f"the font has {', '.join(sorted(extra))}")
+    prep = font["prep"].program.getBytecode().hex() if "prep" in font else "none"
+    expect(prep == "b801ff85b0048d" and font["maxp"].maxStackElements == 1, f"the program is not the dropout control alone: {prep}")
+    expect(not any(font["glyf"][n].program.getBytecode() for n in font.getGlyphOrder() if font["glyf"][n].numberOfContours), "a glyph has hints")
     figures = {g["advance"] for g in spec["glyphs"] if g["char"] in "0123456789"}
     widths = {font["hmtx"][font.getBestCmap()[ord(c)]][0] for c in "0123456789" if ord(c) in font.getBestCmap()}
     expect(len(figures) == len(widths) == 1, f"the figures have the widths {sorted(widths)}")
     names = {i: font["name"].getDebugName(i) for i in (0, 1, 2, 4, 5, 6, 13, 14)}
-    expect([names[i] for i in (1, 2, 4, 5, 6)] == ["Sauuna", "Regular", "Sauuna Regular", f"Version {version}", "Sauuna-Regular"],
-           f"the names are {names}")
+    expect([names[i] for i in (1, 2, 4, 6)] == ["Sauuna", "Regular", "Sauuna Regular", "Sauuna-Regular"], f"the names are {names}")
+    said = re.fullmatch(r"Version (\d+\.\d{4}); (.*)", names[5] or "")
+    expect(said and said[2] == version and abs(float(said[1]) - head.fontRevision) < 1e-4 / 2,
+           f'the font calls itself "{names[5]}", its head {head.fontRevision:.4f}, VERSION {version}')
     # the copyright and the reserved name as the licence itself has them
     line = " ".join((ROOT / "OFL.txt").read_text(encoding="utf-8").split("\n\n")[0].split())
     expect(names[0] == line, f'the font\'s copyright is "{names[0]}", OFL.txt\'s "{line}"')

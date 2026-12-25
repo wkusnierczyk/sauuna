@@ -155,8 +155,9 @@ The font is built from its spec, `font/sauuna.json`; the glyph lab makes the spe
 3. **Build** `Sauuna-Regular.ttf` and `Sauuna-Regular.woff2` with `fontTools`:
    - **Vertical metrics** are the ink's: the ascent is the highest point of any glyph (the dots of `i j ä ö ü`, above the ascenders), the descent the lowest, the same in `hhea` and in both sets of `OS/2`. Nothing is clipped, and no height is lost on a watch. The space between lines is a line gap apart from them, which makes a line 1.2 em.
    - **Advances** are the spec's, rounded; all ten figures are one width.
-   - **Names:** family Sauuna, style Regular, the copyright with the reserved name, the OFL and its URL; embedding is unrestricted. The version is the file `VERSION`'s at the repository's root, the one place it is written, for the bundle and the release too.
-   - **Characters:** exactly §12.1's, and `.notdef`, a box as tall as the capitals, which stands for any other character. No kerning, no features, no hinting.
+   - **Names:** family Sauuna, style Regular, the copyright with the reserved name, the OFL and its URL; embedding is unrestricted. The version is the file `VERSION`'s at the repository's root, the one place it is written, for the bundle and the release too; the font says it as `Version 0.0100; 0.1.0`, the number first being the one in its `head` table, which grows with every release (0.1.1 is 0.0101).
+   - **Characters:** exactly §12.1's, the no-break space, which has the space's glyph, and `.notdef`, a box as tall as the capitals, which stands for any other character. No kerning, no features.
+   - **No hinting, but dropout control:** drawn in one bit a pixel, without greys, a stroke thinner than a pixel can fall between the pixels' centres and vanish, as in `8` and `A` at 9 to 12 px to the em. The font's only program (`prep`, seven bytes, the usual one for unhinted fonts) turns on the filling of such gaps at every size. It moves no point.
    - **Reproducible:** the same spec, version and pinned packages (`tools/generator/requirements.txt`) give the same bytes on macOS and Linux. The dates in the font are fixed, not the build's.
 4. **Check** (`make check`): the font the generator builds is compared with the ink of the spec, by code apart from the generator's, along both their edges and on rows a unit apart over the whole glyph, on which the separate parts and the holes are counted too; its outlines do not cross and are wound right; its heights, metrics, names and characters are right; building twice gives the same bytes; and OpenType Sanitizer, the check browsers make, takes both files (where it is to be had: not on Linux arm64). Still to come (#5): each glyph rendered from the font compared with the lab's own drawing at the same size.
 5. **Bundle and release** (§12): the font files, the licence, the notes and a specimen, in one zip on the GitHub release.
@@ -199,7 +200,7 @@ Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tool
 The first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
-- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü` with heat waves; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`.
+- **Characters:** `A`–`Z`; `a`–`z`; `ä ö ü` with heat waves; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`. The no-break space (U+00A0) is mapped to the space's glyph; it is not a character of the lab or the spec.
 - **Punctuation off the baseline follows the waist and the bowls** (owner, 2026-12-19), so it sits in the same geometry as the figures it stands between (`12:45`, `2× 3:00`, `-5°`):
   - the dashes, `+`, `×` and `·` are centred on the 8's waist (§7, Waists);
   - the colon's dots sit at the centres of the 8's two bowls; the semicolon's upper dot sits like the colon's;
