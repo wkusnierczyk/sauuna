@@ -1,0 +1,112 @@
+# The release (#7; design.md §12.2): a tag v<version> on main becomes the GitHub release, with
+# the bundle, Sauuna-<version>.zip, attached and the version's entry in FONTLOG.txt as notes.
+#
+# Three jobs, each needing the one before:
+#   tag      refuses a tag that is not VERSION's or not on main, and a font log entry that is
+#            missing or still undated (tools/bundle/release.py), before anything is built;
+#   build    build.yml, whole: the font, every check, the bundle. So what is released has
+#            passed the checks of the same run, and no step is written twice;
+#   release  makes sure that the tag is still on the commit that was checked, then attaches
+#            the very zip that run checked. It is published at once, not a draft, and
+#            never over an existing release. The one job that may write, with the run's own
+#            token; it runs no code of the repository's. No other secret is needed.
+#
+# On demand (`gh workflow run release.yml --ref <branch>`, once the file is on main, where
+# GitHub looks for it) it is a dry run: the same bundle and notes, as the run's artifacts and
+# on its summary page, and no release. On main, before the tag, that is the release's rehearsal
+# (CLAUDE.md, Releases). `make release-dry-run` shows the files and the notes locally.
+#
+# Actions pinned by commit SHA, the release trailing, as build.yml pins them.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: tag and notes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # main, to see that the tag is on it
+          persist-credentials: false  # nothing after the checkout needs the token
+
+      - name: Check the tag, and write the notes
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          if [ -n "$TAG" ]; then
+            python3 tools/bundle/release.py --tag "$TAG" --notes notes.md
+          else
+            python3 tools/bundle/release.py --notes notes.md
+          fi
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  build:
+    name: build
+    needs: tag
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: release
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write  # to create the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: bundle
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: notes
+
+      # The tag may have been moved since the run began, and gh would release whatever it is on
+      # now: --verify-tag only asks that it is there. So its commit is asked of GitHub at the
+      # last moment, through the tag's own object where it has one (annotated, signed). For a
+      # tag's push github.sha is the commit, not that object: actions/checkout holds the two
+      # together as well, and stops where they differ. What is left is the moment between this
+      # step and the next; a tag rule against moving v* closes it (CLAUDE.md, Build).
+      - name: Check that the tag is still on the commit checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          object=$(gh api "repos/$GH_REPO/git/ref/tags/$GITHUB_REF_NAME" --jq '.object | "\(.type) \(.sha)"')
+          while [ "${object% *}" = tag ]; do
+            object=$(gh api "repos/$GH_REPO/git/tags/${object#* }" --jq '.object | "\(.type) \(.sha)"')
+          done
+          if [ "$object" != "commit $GITHUB_SHA" ]; then
+            echo "::error::$GITHUB_REF_NAME is on $object now; this run checked commit $GITHUB_SHA. Nothing is released."
+            exit 1
+          fi
+
+      # gh fails where the tag has a release already, and with --verify-tag where the tag is
+      # gone, rather than making one. The zip must be the tag's own.
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}  # no checkout here to read it from
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Sauuna $version" \
+            --notes-file notes.md "Sauuna-$version.zip"

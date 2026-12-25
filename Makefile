@@ -2,7 +2,7 @@
 # font, `make spec` exports its spec, `make logo` redraws the logo's files, `make site` the product page's pictures.
 # macOS and Linux (CI runs Linux); see CLAUDE.md, *Build*.
 
-.PHONY: setup venv check check-lab check-spec check-font check-logo check-site font spec logo site clean
+.PHONY: setup venv check check-lab check-spec check-font check-bundle check-logo check-site font bundle release-dry-run spec logo site clean
 
 # Node packages from the lockfile, and the headless Chromium the checks drive. Where apt-get exists
 # (Debian, Ubuntu, CI's runner) also the system libraries Chromium needs, which Playwright installs with
@@ -25,9 +25,9 @@ venv:
 	$(GENERATOR) -c ''
 
 # Every check: the lab (check-lab), the font's spec against the lab's drawing (check-spec), the font against its spec
-# (check-font), so the font against the lab too, the logo (check-logo) and the product page's pictures (check-site). With
+# (check-font), so the font against the lab too, the release's bundle (check-bundle), the logo (check-logo) and the product page's pictures (check-site). With
 # -k all of them run, whichever fails. The characters that differ are drawn in build/differences/.
-check: check-lab check-spec check-font check-logo check-site
+check: check-lab check-spec check-font check-bundle check-logo check-site
 
 # The glyph lab loads in headless Chromium with no error and draws its glyph sheet.
 check-lab: node_modules/.package-lock.json
@@ -42,6 +42,19 @@ font: venv
 # characters are right; the same input gives the same bytes; a spec it does not know is refused.
 check-font: venv
 	$(GENERATOR) tools/generator/check.py
+
+# The release's bundle, build/Sauuna-<version>.zip, as design.md section 12.2 lists it (tools/bundle/bundle.py), with a specimen drawn
+# from the font just built.
+bundle: font
+	$(GENERATOR) tools/bundle/bundle.py
+
+# The bundle is what it should be, with the fonts check-font has checked.
+check-bundle: bundle check-font
+	$(GENERATOR) tools/bundle/bundle.py --check
+
+# What a release of this commit would publish, and what its tag would be refused for (tools/bundle/release.py). Nothing leaves here.
+release-dry-run: bundle
+	$(GENERATOR) tools/bundle/release.py
 
 # The font's spec, font/sauuna.json, exported from the glyph lab in Take A (tools/font-spec.mjs; the format is
 # font/README.md's). Run it after a change to the shapes, and commit what it writes.

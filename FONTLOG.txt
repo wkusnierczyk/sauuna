@@ -7,20 +7,18 @@ derivative works.
 Basic Font Information
 
 Sauuna is a sans serif typeface for reading a watch in the sauna: through a
-fogged screen, without glasses, at a glance. It was made first for the sauna
-watch app (https://github.com/wkusnierczyk/garmin-sauna-app), and it is free
-for anyone to use under the SIL Open Font License 1.1 (OFL.txt).
+fogged screen, without glasses, at a glance. It is free for anyone to use under
+the SIL Open Font License 1.1 (OFL.txt).
 
-It is designed for legibility first: a tall x-height, wide apertures, roomy
-counters, even strokes, and look-alikes kept apart (I l 1, O 0, 5 S, 6 b,
-8 B). All ten figures are one width, so ticking numbers never shift.
+It is designed for legibility first: a tall x-height, roomy counters, strokes
+of one width, and I and l, O and 0, 6 and b drawn apart. All ten figures are
+one width, so numbers line up.
 
 The umlauts ä ö ü carry two plain dots, at the height of the i's dot.
 
 The face is generated from code: each glyph is a skeleton of lines and
-superelliptic arcs, drawn in the glyph lab and stroked with a pen by a Python
-generator built on fontTools. One style, Regular, as Sauuna-Regular.ttf and
-Sauuna-Regular.woff2.
+superelliptic arcs, stroked with a round pen of one width. One style, Regular,
+as Sauuna-Regular.ttf and Sauuna-Regular.woff2.
 
 This release supports the following characters:
 - A to Z, a to z
@@ -31,18 +29,16 @@ This release supports the following characters:
 
 Not in it: the capital umlauts Ä Ö Ü, a Bold, kerning.
 
-The design, the glyph lab, the font's spec and the generator are at
-https://github.com/wkusnierczyk/sauuna, with the design document in
-design/design.md.
+The sources are at https://github.com/wkusnierczyk/sauuna, with the design
+document in design/design.md.
 
 ChangeLog
 
 Unreleased, in progress (Wacław Kuśnierczyk) Sauuna version 0.1.0
 - First release
-- The character set above: capitals, lowercase, figures, and the punctuation
-  and symbols the sauna app shows
+- A to Z, a to z, ä ö ü, 0 to 9, the space, and 20 punctuation marks and
+  symbols
 - Plain dots on ä ö ü, at the height of the i's dot
-- Shapes from Take A of the glyph lab
 - Punctuation off the baseline follows the figures: the dashes, +, × and ·
   centred on the waist of the 8, the colon's dots at the centres of the 8's
   two bowls, and ° ′ ' " hanging from the cap height
