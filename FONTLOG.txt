@@ -28,7 +28,8 @@ This release supports the following characters:
 - space : · - + / % ° (the middle dot is U+00B7, the hyphen U+002D)
 - . , ; ! ? ' " ( ) ′ × … – (the prime is U+2032, the dash the en dash U+2013)
 
-Not in it: a Bold, kerning.
+Not in it: ß, accents other than the umlauts, & @ # and other symbols, curly
+quotes, a Bold, kerning.
 
 The sources are at https://github.com/wkusnierczyk/sauuna, with the design
 document in design/design.md.

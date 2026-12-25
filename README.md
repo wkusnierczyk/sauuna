@@ -27,7 +27,7 @@ Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (fo
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
 `Ä Ö Ü`, `ä ö ü`, `0`–`9`, the space, and the punctuation the sauna app shows (`: · - + / % °` and
 thirteen more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
-a Bold, kerning.
+`ß`, accents other than the umlauts, `& @ #` and other symbols, curly quotes, a Bold, kerning.
 
 - **Download:** once it is out, from the repository's
   [releases](https://github.com/wkusnierczyk/sauuna/releases), as `Sauuna-0.1.0.zip`: the two fonts,

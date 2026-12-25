@@ -87,7 +87,7 @@ Roughly in order of effect on reading small, blurred text:
 
 `ä ö ü` and `Ä Ö Ü` carry two plain dots (owner, 2026-12-25, #34, #11).
 
-- **The dots** are round, as the `i`'s is, and sit at its height (§4.11), apart and centred over the letter, at every size.
+- **The dots** are round, as the `i`'s is, and over the lowercase sit at its height (§4.11), apart and centred over the letter, at every size.
 - **No heat waves in the font.** From 2026-12-19 the umlauts were to carry two short heat waves in place of the dots, small a diaeresis, large steam. The owner chose plain dots in the lab.
 - **The lab keeps the waves as an option** (Steam, §7), off in Take A, for trying and for settings saved with them: always two, ending at the ascenders' ink at most, and never reaching into the letter. Only at extreme settings, where not even the waves' pen fits between the letter and the ascenders (flat terminals, or a strong taper on the upper ends, with the largest weights and x-heights), do they pass the ascenders, by the shortfall.
 - **`u` is always plain**, at every size.

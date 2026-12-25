@@ -35,7 +35,8 @@ The character set
   . , ; ! ? ' " ( ) ′ × … –
 
 The middle dot is U+00B7, the hyphen U+002D, the prime U+2032, the dash the en
-dash U+2013. Not in it: a Bold, kerning.
+dash U+2013. Not in it: ß, accents other than the umlauts, & @ # and other
+symbols, curly quotes, a Bold, kerning.
 
 
 Installing it on a computer
