@@ -2,9 +2,9 @@
 # on every push to main (the owner's fast-forward at a release, or a fix after it), and on demand.
 # A release needs no run of its own: its tag is main's head, which main's push has deployed.
 #
-# site/ is published as it is in the repository: the page, its fonts, and the pictures
-# tools/specimen.mjs draws from the glyph lab (`make site`), committed with the change that
-# redraws them, so the deployment needs no Node, no Playwright and no build. Pages runs no Jekyll
+# site/ is published as it is in the repository: the page and its fonts, Sauuna's own among them,
+# with what tools/specimen.mjs takes from the font and the logo (`make site`), committed with the
+# change that alters them, so the deployment needs no Node, no Playwright and no build. Pages runs no Jekyll
 # on an uploaded artifact, so no _config.yml is needed.
 #
 # Pages is enabled with the source "GitHub Actions" when the repository goes public at the 0.1.0
