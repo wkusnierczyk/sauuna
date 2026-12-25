@@ -2,26 +2,57 @@
 
 The default logo of the typeface and of the sauna app (wkusnierczyk/garmin-sauna-app).
 
-Copyright 2026 Wacław Kuśnierczyk. All rights reserved: the logo, and its drawing code and settings, are
-under neither the SIL Open Font License nor the MIT licence.
+Copyright 2026 Wacław Kuśnierczyk. All rights reserved: the logo, and its drawing code and settings (everything
+in this folder), are under neither the SIL Open Font License nor the MIT licence.
 
 | File | What |
 |:--|:--|
 | `sauuna-logo.svg` | the wordmark, ink `#1e1a16` and heat `#d2541a`, transparent background |
 | `sauuna-logo.png` | the same, 2048 px wide, rasterised from the SVG |
-| `sauuna-logo-on-dark.svg` | the wordmark for dark backgrounds, ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme `--ink` and `--heat`), transparent background |
+| `sauuna-logo-on-dark.svg` | the wordmark for dark backgrounds, ink `#efe9e2` and heat `#f2803f` (the lab's dark-theme `--ink` and `--heat`), transparent background; the paths of `sauuna-logo.svg` with only the two colours changed |
 | `sauuna-logo-on-dark.png` | the same, 2048 px wide, rasterised from the SVG |
-| `../site/img/sauuna-logo.svg` | the product page's: the same paths, its colours following the page's light or dark scheme (`sauuna-logo.svg`'s and `sauuna-logo-on-dark.svg`'s), drawn by `tools/specimen.mjs` (`make site`), which fails if the lab's export no longer equals the two files here |
+| `take-a-logo.json` | the logo's settings |
+| `logo.js` | the drawing code: the two u's, the steam, the layout, the favicon, the SVG and PNG export |
+| `logo.html` | the logo's page: its controls, previews and downloads |
 
-Drawn by the glyph lab (`design/mocks/glyphs.html`) from Take A (`design/takes/take-a.json`): load the take,
-switch the left panel to Logo, and use Download SVG or PNG. To redraw it after a change to the lab, do the
-same; the files here change only when the logo is meant to change.
+Shown elsewhere: the product page's logo, favicons and link preview (`../site/img/`, drawn by
+`../tools/specimen.mjs`, `make site`; its `sauuna-logo.svg` has the same paths, the colours following the page's
+light or dark scheme), and a copy of `sauuna-logo.svg` in the glyph lab (`../design/mocks/glyphs.html`), for its
+dials and its head. They are the logo's too: all rights reserved.
 
-The on-dark variant is the same drawing in other colours, from the same take, through the lab's own export:
-with Take A loaded, `window.sauunaLogo.svg('#efe9e2', '#f2803f')` and
-`window.sauunaLogo.png(2048, '#efe9e2', '#f2803f')`, run in the lab opened headless (2026-12-23). Its paths
-are those of `sauuna-logo.svg` with only the two colours changed. The repository's `README.md` shows it
-when it is viewed in a dark theme.
+## Try settings
 
-Other colour variants (one colour, the watch's orange) are made as they are needed, the same way, and added
-to the table above.
+Open `logo.html` in a browser, by double-click, in a clone of the repository; it needs no server. Its controls
+change the logo as they move: rise, overlap, the u's shape, and the steam's gap, waves, height, taper and so on.
+The browser keeps what you change; Back to the logo returns to `take-a-logo.json`.
+
+The letters `s`, `a`, `n`, the arcs of the u's and the pen are the glyph lab's: the page loads the lab in a hidden
+frame and asks it for them, so there is one source of shapes. The logo is drawn in the lab's Take A. Under Letters
+the page also offers the lab's other presets and the settings the lab was last left with in the same browser.
+
+## Change the logo
+
+The files here change only when the logo is meant to change, or when a shape of the font's `s`, `a` or `n` was:
+
+1. Put the settings in `take-a-logo.json` (Copy settings on the page gives the whole file).
+2. `make logo` writes the SVGs and PNGs, and the two copies: of the settings in `logo.html`, which cannot fetch a
+   file when opened from disk, and of the logo in the glyph lab.
+3. `make site` redraws the product page's.
+4. Commit what they write.
+
+`make check` redraws the logo and fails if any of these files is not what the code and the settings draw, so
+nothing drifts silently. Other colour variants (one colour, the watch's orange) are made as they are needed, by
+`tools/logo.mjs`, and added to the table above.
+
+## History
+
+| Date | Setting | Before | After | What it changes |
+|:--|:--|:--|:--|:--|
+| 2026-12-24 (#26) | `logoCup` | 1 | 0.9 | the u's narrower |
+| 2026-12-24 (#26) | `logoSteamGap` | 0.1 | 0.05 | the waves closer to the rim |
+| 2026-12-24 (#21) | `logoSteamGap` | 0.05 | 0.06 | the waves a hair further from the rim, as the owner set it |
+
+Also on 2026-12-24 (#26) the letters changed with Take A: a new `a`, and a lighter weight and tighter spacing
+(`../design/takes/README.md`). Until 2026-12-25 (#21) the lab drew the logo, and its settings were in Take A. The
+steam's number, height, amplitude and cycles, which Take A then took from its umlauts' steam, are written out here
+(`logoWaves`, `logoSteamHeight`, `logoSteamAmp`, `logoSteamCycles`); the drawing did not change.

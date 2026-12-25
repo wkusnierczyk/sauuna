@@ -108,4 +108,4 @@ and anything generated from them (such as build/skeletons.json) are under the
 OFL; all other code, wherever it lives (tools/, the generator, the Makefile,
 the workflows), and everything else (site/, README.md, ...) are under the MIT
 licence; except the Sauuna logo, wherever it appears, with its drawing code
-and settings: all rights reserved, under neither licence.
+and settings (logo/): all rights reserved, under neither licence.
