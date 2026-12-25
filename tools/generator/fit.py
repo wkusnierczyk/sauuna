@@ -17,21 +17,22 @@ from math import ceil, floor, sqrt
 
 from curves import distance, unit
 
-# In font units, for an em of EM:
-EM = 2000
+EM = 2000            # font units to the em
 CAP = 1400           # the cap height
 PER = EM / 1000      # units to a thousandth of the em, in which the ink is measured
 
+# In font units. What has to do with rounding is a number of them; what has to do with the size of a shape follows the em.
+
 FLAT = 0.15          # an edge that rises by no more than this, ...
 SLOPE = 0.004        # ... and nowhere by more than this for its length (a quarter of a degree), is flat ...
-LEVEL = 40.0         # ... if it goes on so for this long at least
+LEVEL = 20 * PER     # ... if it goes on so for this long at least
 NEAR = 0.3           # a line that ends this close to a curve's extreme may as well end there
-GENTLE = 150.0       # the radius from which a side is gentle, beside a round end
+GENTLE = 75 * PER    # the radius from which a side is gentle, beside a round end
 PLACE = 0.35         # how far a chain may be off the edge, ...
 FAR = 0.55           # (further than this it is bad, however well it runs)
 TURN = 0.0052        # ... and its direction off the edge's (0.3 of a degree), to be good enough
 WEIGHT = 60.0        # how much the direction counts beside the place: units to a radian; less ...
-TIGHT = 15.0         # ... where the edge bends about as tightly as this radius, or more so: the eye sees less of it there
+TIGHT = 7.5 * PER    # ... where the edge bends about as tightly as this radius, or more so: the eye sees less of it there
 CORNER = 0.25        # and so much of it at a corner
 MOST = 10            # off-curve points in one chain
 SHORT = 3.0          # and none closer than this to the next: such a point is worth nothing
@@ -229,6 +230,8 @@ class Edge:
             here, behind = self.places[j % self.size], self.places[(j - 1) % self.size]
             off = abs(self.points[j % self.size][across] - c)
             slope = abs(here.n[1 - across])
+            if off > FLAT and (behind if step > 0 else here).line:
+                return last  # a straight line that leans, however little, is flat nowhere: one line, not a flat and a slant
             if off > FLAT or slope > SLOPE:
                 far = min([(FLAT - before) / (off - before)] if off > FLAT else [1.0], default=1.0)
                 if slope > SLOPE:
@@ -259,9 +262,9 @@ def _apart(nodes):
             i = 0
             continue
         if a.corner != b.corner and not a.line and near < 10 * PER:
-            # an extreme beside a corner that is as far out
+            # an extreme, or the end of a flat, beside a corner that is as far out
             corner, other = (a, b) if a.corner else (b, a)
-            if other.extreme and (other.level and abs(a.y - b.y) < 0.1 * PER or other.plumb and abs(a.x - b.x) < 0.1 * PER):
+            if (other.level and abs(a.y - b.y) < 0.1 * PER or other.plumb and abs(a.x - b.x) < 0.1 * PER):
                 if other.level:
                     corner.level, corner.y = True, other.y
                 else:
@@ -269,7 +272,8 @@ def _apart(nodes):
                 _drop(nodes, a if other is a else b, a, b)
                 i = 0
                 continue
-        if a.corner != b.corner and not a.line and near < 1.5 * PER:
+        if a.corner != b.corner and not a.line and near < (1.5 if a.level or a.plumb or b.level or b.plumb else 3) * PER:
+            # (a point that may slide along the edge could pass the corner from further off than one that lies fast)
             # what lies between a corner and the end of a curve or a line right beside it is nothing to draw
             if a.corner:
                 a.line, a.after, a.next = b.line, b.after, b.next
@@ -361,8 +365,11 @@ class Mirrors:
             nodes = [n for d, e in found if d is not None and abs(d - c) < SAME for n in e.nodes]
             round_dot = any(dot(e.nodes) for d, e in found if d is not None and abs(d - c) < SAME)  # its middle is whole
             wide = [c - n.x for n in nodes if n.plumb and c - n.x > SAME]
+            stem = [w for w in wide if w < CAP / 8]  # both sides of a stem that stands on the axis
             choices = [t for t in (floor(2 * c), floor(2 * c) + 1) if not (round_dot and t % 2)] or [2 * whole(c)]
-            self.axes.append((c, min(choices, key=lambda t: abs(t / 2 - c) + max([abs(half(t, w) - w) for w in wide], default=0.0))))
+            # a stem must be as wide as every other, and shows twice what is wrong with its half: it comes first
+            self.axes.append((c, min(choices, key=lambda t: (max([floor(4 * abs(half(t, w) - w)) for w in stem], default=0),
+                                                             abs(t / 2 - c) + max([abs(half(t, w) - w) for w in wide], default=0.0)))))
 
     def __getitem__(self, c):
         return next(twice for axis, twice in self.axes if abs(c - axis) < SAME)
@@ -402,7 +409,7 @@ def place(edge, heights, mirrors):
     whole ones (it is then no point of its own: the points beside it are as far on either side)."""
     nodes = edge.nodes
     for i, n in enumerate(nodes):
-        x, y = whole(n.x), heights[n.y] if n.level else whole(n.y)
+        x, y = heights.whole(n.x), heights[n.y] if n.level else whole(n.y)
         if not n.corner and not n.level and not n.plumb:
             n.options = _on_line(n)
             x, y = n.options[0]

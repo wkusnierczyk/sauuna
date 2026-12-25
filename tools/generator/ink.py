@@ -31,7 +31,7 @@ CORNER = 0.9925      # cosine of 7 degrees: a turn sharper than this, at one poi
                      # dense polylines, which turn by a few degrees at a point; strokes meet at more
 STRAIGHT = 1 - 1e-9  # cosine under which two directions are not one
 SKIN = 1e-3          # where ink begins again this close outside an edge, the edge is a seam between two strokes, not one
-TINY = 3.0           # a closed edge shorter than this has no point further than half a unit from it: a hole is left out
+TINY = 3.0           # a closed edge shorter than this has no point further than half a thousandth of the em, a unit of the font, from it: a hole is left out
 
 
 SMALLEST = 0.004     # cap heights, the smallest radius of a dot, and ...
@@ -165,7 +165,7 @@ class Ink:
         if around >= TINY:
             return None
         if area > 0:
-            raise InkError(f"has a spot of ink only {around / 3:.1f} units wide, too small to draw in whole units")
+            raise InkError(f"has a spot of ink only {around / 3:.1f} thousandths of the em wide, too small to draw in whole units")
         return edge
 
     def _places(self):
