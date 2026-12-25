@@ -19,7 +19,7 @@ node_modules/.package-lock.json: package.json package-lock.json
 # Python for the generator, with its pinned packages in .venv/ (tools/generator/python.sh, which makes the environment that
 # PYTHON and the pins ask for where there is none). Any Python from 3.9 on: `make PYTHON=python3.13 font` picks one.
 PYTHON ?= python3
-GENERATOR := PYTHON=$(PYTHON) tools/generator/python.sh
+GENERATOR := PYTHON="$(PYTHON)" tools/generator/python.sh
 
 venv:
 	$(GENERATOR) -c ''
