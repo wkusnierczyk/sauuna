@@ -61,3 +61,6 @@ steam's number, height, amplitude and cycles, which Take A then took from its um
 On 2026-12-25 (#34) Take A's `width` went from 0.64 to 0.65: the letters `s a n` and the two
 u's 1.6% wider, with the waves' places over them, and the wordmark 1.3% wider; no logo setting, height or stroke
 changed.
+
+And on 2026-12-25 (#47) the notch beside a stem's round end was closed: in the `a` and `n`, with the lab's, and in the two
+u's, whose shapes `logo.js` gives the lab, now with the joint to close (`joint`). No setting, place or proportion changed.

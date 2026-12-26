@@ -18,7 +18,7 @@ const cupW=P=>P.width*0.92*P.logoCup;
 function logoU(P,mirror){const X=P.xheight,w=P.weight,base=cupW(P),hw=P.logoHandle==='on'?w*2.4+X*0.06:0;
   const L=w/2,R=base-w/2,B=w/2,T=X-w/2,cx=(L+R)/2,rx=(R-L)/2,strokes=[];
   if(P.logoBowl==='cup'){const ry=(T-B)*0.72;strokes.push([[L,T],{arc:[cx,B+ry,rx,ry,180,360]},[R,T]]);}
-  else{const ry=(T-B)*0.5;strokes.push([[L,T],{arc:[cx,B+ry,rx,ry,180,360,[3]]}],[[R,T],[R,B]]);}
+  else{const ry=(T-B)*0.5;strokes.push([[L,T],{arc:[cx,B+ry,rx,ry,180,360,[3]]}],[[R,T],[R,B]],{joint:[cx,B+ry,rx,ry,3]});}
   if(hw)strokes.push([{arc:[R,B+(T-B)*0.56,hw-w/2,(T-B)*0.33,90,-90]}]);
   return {w:base+hw,strokes,mirror};}
 /* what the drawing needs of the lab, to pass to its shapes(): the letters, then the two u's */

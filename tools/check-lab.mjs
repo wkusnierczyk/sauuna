@@ -10,7 +10,7 @@
 // families of shared heights of design.md §4 and §7 (#26): lowercase, capital and figure middles, the rounds on the
 // baseline and the x-height, P's and R's bowls, the comma's depth, the springs of arches and bowls, the dots. Under
 // every preset, and Take A with flat terminals and with taper, no glyph's drawn ink passes its advance, and at the ends
-// of the controls the r is sound by rules of its own (#38). And
+// of the controls the r is sound by rules of its own (#38), and the joints of stems and curves are clean (#47). And
 // a saved state from before the logo left the lab (#21) loads with its logo settings dropped, and one with a Waists mode
 // its row does not offer loads it as Own (#34). And the bar that saves
 // the owner's choices (#33) sends them when asked, and only then, to a stand-in for the artifact's database.
@@ -567,7 +567,7 @@ try {
       for (const g of grid) sets.push([g.map(([k, v]) => `${k} ${v}`).join(', '), { ...A, ...Object.fromEntries(g) }]);
       const notch = ({ d }, w, X) => {
         const pts = [], L = d[0][0][0], mid = d[1].reduce((a, p) => (p[1] > a[1] ? p : a))[0];
-        for (const l of d.slice(0, 2)) for (let i = 1; i < l.length; i++) {
+        for (const l of d) for (let i = 1; i < l.length; i++) {
           const [[x0, y0], [x1, y1]] = [l[i - 1], l[i]], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (w / 20));
           for (let k = 0; k <= n; k++) { pts.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); }
         }
@@ -601,6 +601,94 @@ try {
     for (const b of out.bad.slice(0, 10)) problems.push(`the r, ${b}`);
     if (out.bad.length > 10) problems.push(`the r: ${out.bad.length - 10} more failures of its rules`);
     report.push(`the r: its own rules checked in ${out.sets} settings, every preset and the ends of its controls (in ${out.asWide} it is as wide as n, in ${out.closed} of them n's counter is closed)`);
+  })();
+  // The joints of stems and curves are clean (#47): where a stem's round end meets the arch or the bowl that leaves it, the
+  // ink's edge runs on the line (x-height or baseline) from the middle of the stem's end to the middle of the curve, to
+  // EPS, so the outline there is a straight edge and one round corner, with no dip between them. With Joins from 0 to 0.5
+  // (above, Joins opens the joint on purpose, up to the notch at 1, which must be there), under every preset, and at both ends and
+  // the middle of weight, width, x-height and squareness, in every combination. a is measured with its bowl on the stem
+  // (a bowl to stem at 0: more leaves a gap, as asked), in both its forms.
+  // Flat terminals have no line to be on (§4.11): there the edge must not fall again once it has risen. Nor with
+  // taper on the strokes' other ends, to one unit of the font; a stem's end that is itself thinned is not measured.
+  // And k's leg starts on the middle line of its arm, and the comma's tail leaves its dot along a line that touches both.
+  await (async () => {
+    const out = await page.evaluate(([EPS, UNIT]) => {
+      const { presets } = window.sauunaLab.settings(), A = presets['Take A'], bad = [], JOINS = [0, 0.25, 0.5];
+      // the quadrant of the curve with the joint: 0 upper right, 1 upper left, 2 lower left, 3 lower right
+      const JOINTS = { n: [1], m: [1], p: [1], r: [1], q: [0], g: [0], a: [3], d: [3], u: [3], b: [2], ä: [3], ü: [3] };
+      // how far up (s 1) or down (s -1) the strokes' ink reaches at x, from the pen as the lab uses it
+      const reach = (pen, x, s) => {
+        let y = -Infinity;
+        for (const { op, path, lineWidth, lineCap } of pen) {
+          if (op !== 'stroke') continue;
+          const h = lineWidth / 2, shut = path[path.length - 1][0] === 'closePath', p = path.filter((c) => c[0] !== 'closePath').map((c) => [c[1], s * c[2]]);
+          if (shut) p.push(p[0]);
+          for (let i = 0; i < p.length; i++) {
+            let [a, b] = p[i];
+            if ((shut || lineCap === 'round' || (i > 0 && i < p.length - 1)) && Math.abs(x - a) <= h) y = Math.max(y, b + Math.sqrt(h * h - (x - a) ** 2));
+            if (!i) continue;
+            let [a0, b0] = p[i - 1];
+            if (a0 > a) [a0, b0, a, b] = [a, b, a0, b0];
+            const d = Math.hypot(a - a0, b - b0), ux = (a - a0) / d, uy = (b - b0) / d, t = (x + uy * h - a0) / ux;
+            if (ux > EPS && t >= 0 && t <= d) y = Math.max(y, b0 + uy * t + ux * h);
+          }
+        }
+        return y;
+      };
+      // the edge's heights from the stem's end (`from` its middle: 0, or less for outside it) to the curve's middle
+      const edge = (s, ch, q, from) => {
+        const [g] = window.sauunaLab.shapes(s, [ch]), w = s.weight, left = q === 1 || q === 2, dir = left ? 1 : -1;
+        const x = left ? w / 2 : g.w - w / 2, mid = (g.w - w) / (ch === 'm' ? 4 : 2), out = [];
+        for (let i = 0; i <= 40; i++) out.push(reach(g.pen, x + dir * (from + (mid - from) * (i / 40) ** 2), q < 2 ? 1 : -1));
+        return out;
+      };
+      const falls = (ys) => { let most = -Infinity, by = 0; for (const y of ys) { most = Math.max(most, y); by = Math.max(by, most - y); } return by; };
+      let joints = 0;
+      const look = (name, s, chars = Object.keys(JOINTS)) => {
+        for (const ch of chars) for (const q of ch === 'a' && s.aStorey === 'single' ? [0, 3] : JOINTS[ch]) {
+          joints++;
+          const flat = s.terminals === 'flat', tapered = s.taper > 0, ys = edge({ ...s, aInset: 0 }, ch, q, flat ? -0.49 * s.weight : 0), line = q < 2 ? s.xheight : 0;
+          const by = flat || tapered ? falls(ys) : Math.max(...ys.map((y) => Math.abs(y - line)));
+          if (!(by <= (tapered ? UNIT : EPS))) bad.push(`in ${name}, ${ch}'s edge dips by ${by.toFixed(5)} beside its stem's end`);
+        }
+      };
+      const range = (id) => { const { min, max } = document.getElementById(id); return [+min, (+min + +max) / 2, +max]; };
+      let grid = [[]];
+      for (const id of ['weight', 'width', 'xheight', 'squareness']) grid = grid.flatMap((g) => range(id).map((v) => [...g, [id, v]]));
+      for (const join of JOINS) {
+        for (const [name, s] of Object.entries(presets)) for (const aStorey of ['double', 'single']) look(`${name}, Joins ${join}, a ${aStorey}`, { ...s, join, aStorey });
+        for (const g of grid) for (const terminals of ['round', 'flat']) look([...g.map((c) => c.join(' ')), `Joins ${join}`, terminals].join(', '), { ...A, ...Object.fromEntries(g), join, terminals });
+        for (const taperAt of ['top', 'bottom']) for (const taper of [0.1, 0.85]) for (const taperLength of [0.05, 0.3, 0.8])
+          look(`Take A, Joins ${join}, taper ${taper} over ${taperLength}, ${taperAt}`, { ...A, join, taperAt, taper, taperLength }, Object.keys(JOINTS).filter((ch) => (JOINTS[ch][0] < 2) === (taperAt === 'bottom')));
+      }
+      // and Joins still opens the joint: at 1 the notch is there, at 0.75 a shallower one
+      for (const [name, s] of Object.entries(presets)) for (const ch of ['n', 'd']) {
+        const [half, full] = [0.75, 1].map((join) => falls(edge({ ...s, join, terminals: 'round' }, ch, JOINTS[ch][0], 0)));
+        if (!(half > EPS && full > half)) bad.push(`in ${name}, Joins leaves ${ch} no notch at 1 (${full}), or no shallower one at 0.75 (${half})`);
+      }
+      // k and the comma
+      for (const [name, s] of [...Object.entries(presets), ...grid.map((g) => [g.map((c) => c.join(' ')).join(', '), { ...A, ...Object.fromEntries(g) }])]) {
+        const [k, ...commas] = window.sauunaLab.shapes(s, ['k', ',', ';']), [, [[x1, y1], [x0, y0]], [[x, y]]] = k.d;
+        const off = Math.abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) / Math.hypot(x1 - x0, y1 - y0);
+        if (!(off <= EPS)) bad.push(`in ${name}, k's leg starts ${off.toFixed(5)} off its arm's middle line`);
+        if (s.terminals !== 'round') continue;
+        for (const [i, { d: [tail], dots }] of commas.entries()) {
+          const [cx, cy, r] = dots[dots.length - 1], h = s.weight / 2, at = tail.find((p) => Math.abs(p[1] - cy) <= EPS && p[0] > cx);
+          if (!at) { bad.push(`in ${name}, "${',;'[i]}" has no tail beside its dot`); continue; }
+          const c = (r - h) / (at[0] - cx), n = [c, Math.sqrt(1 - c * c)];
+          const gap = ([px, py]) => Math.min(Math.hypot(px - cx, py - cy) - r, ...tail.slice(1).map(([bx, by], j) => {
+            const [ax, ay] = tail[j], dx = bx - ax, dy = by - ay, t = Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+            return Math.hypot(px - ax - t * dx, py - ay - t * dy) - h;
+          }));
+          const dent = Math.max(...Array.from({ length: 21 }, (_, j) => gap([cx + r * n[0] + (at[0] - cx + (h - r) * n[0]) * j / 20, cy + r * n[1] + (h - r) * n[1] * j / 20])));
+          if (!(dent <= EPS)) bad.push(`in ${name}, "${',;'[i]}" has a dent of ${dent.toFixed(5)} between its dot and its tail`);
+        }
+      }
+      return { bad, joints };
+    }, [EPS, 1 / 1400]);
+    for (const b of out.bad.slice(0, 12)) problems.push(b);
+    if (out.bad.length > 12) problems.push(`the joints: ${out.bad.length - 12} more that are not clean`);
+    report.push(`joints: ${out.joints} of a stem's end and a curve looked at, with Joins from 0 to 0.5, in n m p r q g a d u b ä ü; the notch at Joins 1; k's leg, the comma's tail`);
   })();
   // The Waists row of P and R shows the share P is drawn at (bowlShare()), and "held" where the floor holds it.
   await (async () => {
