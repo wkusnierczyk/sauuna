@@ -1,5 +1,5 @@
 # Build and checks for the Sauuna typeface. `make setup` once, then `make check`; `make font` builds the
-# font, `make spec` exports its spec, `make logo` redraws the logo's files, `make site` the product page's pictures.
+# font, `make spec` exports its spec, `make logo` redraws the logo's files, `make site` brings the product page up to date.
 # macOS and Linux (CI runs Linux); see CLAUDE.md, *Build*.
 
 .PHONY: setup venv check check-lab check-spec check-font check-bundle check-logo check-site font bundle release-dry-run spec logo site clean
@@ -25,7 +25,7 @@ venv:
 	$(GENERATOR) -c ''
 
 # Every check: the lab (check-lab), the font's spec against the lab's drawing (check-spec), the font against its spec
-# (check-font), so the font against the lab too, the release's bundle (check-bundle), the logo (check-logo) and the product page's pictures (check-site). With
+# (check-font), so the font against the lab too, the release's bundle (check-bundle), the logo (check-logo) and the product page (check-site). With
 # -k all of them run, whichever fails. The characters that differ are drawn in build/differences/.
 check: check-lab check-spec check-font check-bundle check-logo check-site
 
@@ -77,16 +77,16 @@ logo: node_modules/.package-lock.json
 check-logo: node_modules/.package-lock.json
 	node tools/logo.mjs --check
 
-# The product page's pictures, drawn by the glyph lab in Take A (tools/specimen.mjs): the specimen SVGs, the
-# logo (by logo/logo.js), the favicons and the link preview, into site/; site/index.html takes the specimens' sizes and alt
-# texts. Run it after a change to the lab's shapes, and commit what it writes.
-site: node_modules/.package-lock.json
+# The product page's parts that come from the font and the logo (tools/specimen.mjs): the font just built, with its licence, the
+# diagrams in site/index.html, from the spec, the logo, the favicons and the link preview. Run it after any change to the font,
+# its spec or the logo, and commit what it writes.
+site: node_modules/.package-lock.json font
 	node tools/specimen.mjs
 
-# The committed site/ is what the lab draws now: redrawn into build/site-check/ and compared, the SVGs, the
-# page and the PNG favicons byte for byte; the JPEG preview only decoded at its size (its bytes differ by
-# platform).
-check-site: node_modules/.package-lock.json
+# The committed site/ holds the font as built now, byte for byte, and the diagrams, the logo and the favicons as they are drawn
+# now; the link preview is compared as a picture (its bytes differ by platform). And the page opens from disk, needs nothing
+# from other sites, fits a phone and shows the font's whole set.
+check-site: node_modules/.package-lock.json font
 	node tools/specimen.mjs --check
 
 # What `make font` and the checks write. The packages (.venv, node_modules) stay.

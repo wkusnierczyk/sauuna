@@ -1,444 +1,286 @@
 #!/usr/bin/env node
-// Draws the product page's pictures from the glyph lab, so the page never holds hand-made glyph art:
-// opens design/mocks/glyphs.html from disk in headless Chromium, loads the Take A preset (the settings
-// the font is exported from), and has the lab's own drawing code, and the logo's (logo/logo.js, given the
-// lab's shapes and logo/take-a-logo.json), write
+// Writes the parts of the product page that come from the font and the logo, so none of them is kept by hand:
 //
-//   site/specimen/*.svg        the specimen: the capitals, the lowercase, the figures and marks, the
-//                              umlauts, and a sample at watch sizes on black
-//   site/img/sauuna-logo.svg   the logo, as logo/sauuna-logo.svg, its colours following the page's scheme
-//   site/img/favicon-32.png    the logo's three waves in its heat on white (logo.js's favicon), at 32 and 180 px
-//   site/img/favicon-180.png
-//   site/img/og-preview.jpg    the link preview, 1200 x 630: the logo and a line set in Sauuna
+//   site/fonts/Sauuna-Regular.woff2   the font just built (build/, `make font`), and its licence beside it
+//   site/fonts/Sauuna-OFL.txt
+//   site/index.html                   the diagrams of its design section, between `<!-- drawn: <name> -->` and
+//                                     `<!-- /drawn -->`, from the font's spec, font/sauuna.json
+//   site/img/sauuna-logo.svg          logo/sauuna-logo.svg, its colours following the page's scheme
+//   site/img/favicon-32.png, -180.png the logo's three waves, by logo/logo.html
+//   site/img/og-preview.jpg           the link preview, 1200 x 630: the logo, and two lines set in the font
 //
-// and writes site/index.html with each specimen's <img> given the SVG's width, height and title as its
-// alt text, and each specimen's caption the characters the lab does not draw yet.
+//   node tools/specimen.mjs           `make site`
+//   node tools/specimen.mjs --check   `make check-site`: writes them into build/site-check/ instead, and fails unless
+//                                     site/ holds the same, byte for byte. The preview is compared as a picture, since
+//                                     its bytes and the edges of its letters differ between platforms. Then the
+//                                     page is opened from disk, light and dark, scrolled and its slider moved: no error,
+//                                     no request or hint to another site, no sideways scrolling on a phone, the font's
+//                                     whole set shown, the fog moving, and every link of its own leading somewhere.
 //
-//   node tools/specimen.mjs                      `make site`: the repository's lab, into site/
-//   node tools/specimen.mjs --check              `make check`: into build/site-check/, then compared with
-//                                                site/ (SVG, HTML and PNG byte for byte, the JPEG only
-//                                                decoded at its size); fails if they differ
-//   node tools/specimen.mjs --out DIR [LAB]      another lab (default design/mocks/glyphs.html), into DIR
+// It needs no network: the glyph lab's Google Fonts stylesheet (logo.html opens the lab) is answered with an empty
+// one, any other request that is not a local file fails the run, and Chromium resolves no host names.
 //
-// The page it writes is site/index.html as committed, with those attributes and captions brought up to
-// date, so the check fails when the lab gains or changes a glyph and `make site` was not run. The JPEG
-// preview's bytes differ between platforms (Chromium's JPEG encoder on macOS and on Linux amd64), so the
-// check only decodes it, and a `make site` that rewrites it with the drawing unchanged is not committed.
-//
-// The specimen is drawn with the lab's drawText through a recording context (as the logo's export
-// records its own), so each SVG holds the lab's strokes as paths. It is generated from the lab, so it is under
-// the OFL (OFL.txt), as each specimen SVG says in a comment; the logo, the favicons and the preview show
-// the logo, all rights reserved (logo/README.md), as the logo SVG says.
-//
-// A character of a specimen row that the lab does not draw yet is left out of the row and reported; the
-// watch sample must be drawn whole. The site's logo must be the drawing logo/sauuna-logo.svg holds, byte for byte (only its colours become classes), so the logo cannot change on the page alone.
-//
-// Like tools/check-lab.mjs it needs no network: the lab's Google Fonts stylesheet is answered with an
-// empty one, any other request that is not a local file fails the run, and Chromium resolves no host
-// names. Any page error or console error fails it too.
-//
-// Exit status: 0 when every file is written (and, with --check, site/ matches), 1 when the lab cannot draw
-// them or site/ differs, 2 when the tool cannot run.
+// Exit status: 0 when the files are written (with --check, when they match), 1 when they cannot be drawn or differ, 2
+// when the tool cannot run.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = resolve(ROOT, 'site');
-const PAGE = resolve(SITE, 'index.html');
-const DEFAULT_LAB = resolve(ROOT, 'design/mocks/glyphs.html');
-const CHECK_DIR = resolve(ROOT, 'build/site-check');
-const LOGO_CODE = resolve(ROOT, 'logo/logo.js');
-const LOGO_SETTINGS = resolve(ROOT, 'logo/take-a-logo.json');
-const LOGO_FILE = resolve(ROOT, 'logo/sauuna-logo.svg');
-const LOGO_DARK_FILE = resolve(ROOT, 'logo/sauuna-logo-on-dark.svg');
-
-const usage = () => {
-  console.error('usage: node tools/specimen.mjs [--check | --out DIR] [path/to/glyphs.html]');
-  process.exit(2);
-};
-const args = process.argv.slice(2);
-let outArg = null, check = false, labArg = null;
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--check') check = true;
-  else if (args[i] === '--out') { if (!args[i + 1]) usage(); outArg = args[++i]; }
-  else if (args[i].startsWith('-') || labArg) usage();
-  else labArg = args[i];
-}
-if (check && outArg) usage();
-const labPath = resolve(labArg ?? DEFAULT_LAB);
-// Another lab never writes over the repository's site/: it needs --out.
-if (labPath !== DEFAULT_LAB && !outArg && !check) {
-  console.error('specimen: another lab writes elsewhere: give --out DIR');
+const args = process.argv.slice(2), check = args[0] === '--check';
+if (args.length > (check ? 1 : 0)) {
+  console.error('usage: node tools/specimen.mjs [--check]');
   process.exit(2);
 }
-const OUT = check ? CHECK_DIR : resolve(outArg ?? SITE);
-const TAKE = 'Take A';
-const TAKE_FILE = resolve(ROOT, 'design/takes/take-a.json');
-const SETTLE_MS = 1500;
+const read = (f) => readFileSync(resolve(ROOT, f));
+const text = (f) => read(f).toString('utf8');
+const PREVIEW = 'img/og-preview.jpg';
+// How far the preview may be off, 0 to 255, after both are shrunk 8 times, which evens out how a platform draws edges.
+// Measured: 0 to the same platform's, 7 between macOS and Linux; 25 for 0.01 of the cap height more between the letters.
+const PREVIEW_TOLERANCE = 15;
 
-if (!existsSync(labPath)) {
-  console.error(`specimen: no such file: ${labPath}`);
-  process.exit(2);
+// The page's ink and heat, light and dark (its --ink and --heat; the logo's colours too).
+const SCHEME = { light: { ink: '#1e1a16', heat: '#d2541a' }, dark: { ink: '#efe9e2', heat: '#f2803f' } };
+
+// ---- The diagrams, from the spec: lengths there are in cap heights, y up from the baseline ----
+
+const spec = JSON.parse(text('font/sauuna.json'));
+const glyph = (ch) => spec.glyphs.find((g) => g.char === ch);
+const EM = 1 / 0.7; // the em, in cap heights (design.md section 8)
+const n = (v) => `${+v.toFixed(1)}`;
+// Where each character of a text starts, and where the last ends, in cap heights.
+const starts = (t) => [...t].reduce((xs, ch) => [...xs, xs.at(-1) + glyph(ch).advance], [0]);
+const setText = (t, x, y, cap, attrs = 'class="letters"') => `<text x="${n(x)}" y="${n(y)}" font-size="${n(cap * EM)}" ${attrs}>${t}</text>`;
+const svg = (w, h, label, body) => `<svg viewBox="0 0 ${n(w)} ${n(h)}" role="img" aria-label="${label}">${body}</svg>`;
+
+// One word, with lines over it: `over` gets the scale (px to a cap height), x and y in px from cap heights, and the width.
+function word(t, label, over) {
+  const cap = 130, left = 14, base = 155, w = starts(t).at(-1) * cap + 2 * left;
+  return svg(w, 180, label, setText(t, left, base, cap) + over({ cap, x: (v) => left + v * cap, y: (v) => base - v * cap, w }));
+}
+const line = ({ y, w }, at, cls) => `<line class="${cls}" x1="4" x2="${n(w - 4)}" y1="${n(y(at))}" y2="${n(y(at))}"/>`;
+
+// The pen's path through a text: every stroke of the spec, without the points closer to the last one drawn than 1.2 px.
+function penPath(t, { x, y }) {
+  const xs = starts(t);
+  return [...t].flatMap((ch, i) => {
+    const { open, closed } = glyph(ch);
+    return [...open.map((s) => [s, '']), ...closed.map((s) => [s, 'Z'])].map(([stroke, end]) => {
+      let last = null;
+      const kept = stroke.map(([u, v]) => [x(xs[i] + u), y(v)]).filter((p, k) => {
+        const keep = !last || k === stroke.length - 1 || Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) > 1.2;
+        if (keep) last = p;
+        return keep;
+      });
+      return `M${kept.map((p) => p.map(n).join(' ')).join('L')}${end}`;
+    });
+  }).join('');
 }
 
-// The page's palette, the lab's light and dark tokens (--ink, --heat): the colours the pictures take in
-// each scheme. The watch sample keeps the lab's watch colours whatever the scheme, since a watch is black.
-const SCHEME = {
-  light: { ink: '#1e1a16', heat: '#d2541a' },
-  dark: { ink: '#efe9e2', heat: '#f2803f' },
+function figures() {
+  const cap = 92, left = 20, rows = [['10:48', 112, '#fff'], ['11:11', 232, SCHEME.dark.heat]];
+  const columns = starts(rows[0][0]).map((v) => n(left + v * cap));
+  return svg(+columns.at(-1) + left, 252, '10:48 above 11:11 in Sauuna: every figure stands in a column of the same width',
+    columns.map((x) => `<line class="column" x1="${x}" x2="${x}" y1="8" y2="246"/>`).join('') +
+    rows.map(([t, y, colour]) => setText(t, left, y, cap, `fill="${colour}"`)).join(''));
+}
+
+const DIAGRAMS = {
+  curves: () => word('OoS8D', 'O, o, S, 8 and D in Sauuna, with a circle drawn over the O', ({ cap, x, y }) =>
+    `<circle class="guide" cx="${n(x(glyph('O').advance / 2))}" cy="${n(y(0.5))}" r="${n(cap / 2)}"/>`),
+  pen: () => word('Hamc5', 'H, a, m, c and 5 in Sauuna, with the path of the pen drawn inside the strokes', (at) =>
+    `<path class="pen" d="${penPath('Hamc5', at)}"/>`),
+  // the waist: the height of the H's bar, its one level stroke
+  waist: () => word('BEHS89', 'B, E, H, S, 8 and 9 in Sauuna, with a line through the middles of all but the 9, above the half-way line', (at) =>
+    line(at, glyph('H').open.find(([a, b]) => a[1] === b[1])[0][1], 'guide') + line(at, 0.5, 'guide quiet')),
+  lowercase: () => word('Hxoen', 'H, x, o, e and n in Sauuna, with a line on top of the lowercase, at four fifths of the capital', (at) =>
+    line(at, spec.metrics.xHeight, 'guide') + line(at, 1, 'guide quiet') + line(at, 0, 'guide quiet')),
+  figures,
+  pairs: () => svg(500, 226, 'Pairs that are easily confused, in Sauuna: capital I and small l; O and 0; 6 and b; c l and d',
+    [['Il', 130, 95], ['O0', 370, 95], ['6b', 130, 209], ['cld', 370, 209]]
+      .map(([t, middle, y]) => setText(t, middle - starts(t).at(-1) * 78 / 2, y, 78)).join('')),
 };
 
-// The specimen, in cap heights of CSS px (the page shows each SVG at its own size, smaller only where the
-// screen is narrower). The character set is design.md §12.1's; what the lab lacks is left out and listed.
-// A row's text goes into the picture's title, and so into the page's alt text, spelt out character by
-// character, unless the row is marked a word.
-const ROWS = {
-  capitals: { label: 'The capitals', rows: [['ABCDEFGHIJKLM', 56], ['NOPQRSTUVWXYZ', 56]] },
-  lowercase: { label: 'The lowercase', rows: [['abcdefghijklm', 56], ['nopqrstuvwxyz', 56]] },
-  figures: {
-    label: 'The figures and marks',
-    rows: [['0123456789', 56], [': · - + / % ° . , ; ! ? \' " ( ) ′ × … –', 56]],
-  },
-  umlauts: { label: 'The umlauts', rows: [['Ä Ö Ü', 110], ['ä ö ü', 110], ['löyly', 72, 'word']] },
-};
+function pageWithDiagrams() {
+  let html = text('site/index.html');
+  for (const [name, draw] of Object.entries(DIAGRAMS)) {
+    const place = new RegExp(`(<!-- drawn: ${name} -->)[^]*?(<!-- /drawn -->)`, 'g');
+    if (html.match(place)?.length !== 1) throw new Error(`site/index.html has no single place for the diagram "${name}"`);
+    html = html.replace(place, (_, open, close) => open + draw() + close);
+  }
+  return html;
+}
 
-// The same colours as classes, for the SVGs whose colours follow the page's scheme: s/f for stroke and
-// fill, i/h for ink and heat. An SVG shown by <img> takes the scheme of the page that shows it.
-const SCHEME_STYLE = `<style>.si{stroke:${SCHEME.light.ink}}.fi{fill:${SCHEME.light.ink}}` +
-  `.sh{stroke:${SCHEME.light.heat}}.fh{fill:${SCHEME.light.heat}}@media (prefers-color-scheme:dark){` +
-  `.si{stroke:${SCHEME.dark.ink}}.fi{fill:${SCHEME.dark.ink}}.sh{stroke:${SCHEME.dark.heat}}.fh{fill:${SCHEME.dark.heat}}}</style>`;
+// ---- The logo ----
 
-const REPO = 'https://github.com/wkusnierczyk/sauuna/blob/main';
-const LICENCE_OFL = `Drawn by the Sauuna glyph lab (${REPO}/design/mocks/glyphs.html) in Take A, by tools/specimen.mjs. ` +
-  `Copyright 2026 Wacław Kuśnierczyk. SIL Open Font License 1.1, Reserved Font Name "Sauuna": ${REPO}/OFL.txt`;
-const LICENCE_LOGO = `The Sauuna logo, drawn by the logo's own code (${REPO}/logo/logo.js). ` +
-  `Copyright 2026 Wacław Kuśnierczyk. All rights reserved, under neither the OFL nor the MIT licence: ${REPO}/logo/README.md`;
+// Its two colours become classes, which an SVG shown by <img> takes from the scheme of the page.
+const logo = text('logo/sauuna-logo.svg');
+const colours = ({ ink, heat }) => `.ink{stroke:${ink}}.heat{stroke:${heat}}`;
+const siteLogo = logo.replaceAll(`stroke="${SCHEME.light.ink}"`, 'class="ink"').replaceAll(`stroke="${SCHEME.light.heat}"`, 'class="heat"')
+  .replace('<title>', '<!-- The Sauuna logo. Copyright 2026 Wacław Kuśnierczyk. All rights reserved, under neither the OFL nor the MIT ' +
+    'licence: https://github.com/wkusnierczyk/sauuna/blob/main/logo/README.md -->\n' +
+    `<style>${colours(SCHEME.light)}@media (prefers-color-scheme:dark){${colours(SCHEME.dark)}}</style>\n<title>`);
 
-// How the picture titles, the page's alt texts and its captions name a character: letters and figures
-// as themselves, marks by name, since a screen reader says little of a bare mark.
-const MARK_NAMES = {
-  ':': 'colon', '·': 'middle dot', '-': 'hyphen', '+': 'plus', '/': 'slash', '%': 'percent', '°': 'degree',
-  '.': 'full stop', ',': 'comma', ';': 'semicolon', '!': 'exclamation mark', '?': 'question mark',
-  "'": 'apostrophe', '"': 'quotation mark', '(': 'opening parenthesis', ')': 'closing parenthesis',
-  '′': 'prime', '×': 'multiplication sign', '…': 'ellipsis', '–': 'en dash',
-};
-// A list of characters: letters and figures spaced, marks by name and comma-separated.
-const spell = (chars) => chars.some((c) => MARK_NAMES[c]) ? chars.map((c) => MARK_NAMES[c] ?? c).join(', ') : chars.join(' ');
+// The link preview: on the page's light ground the logo, and two lines in the font under it.
+function preview(font) {
+  const lines = ['A typeface for reading a watch in the sauna', 'löyly · 86° · 12:47'];
+  const cap = 1000 / starts(lines[0]).at(-1);
+  const middle = (t, y, colour) => setText(t, 600 - starts(t).at(-1) * cap / 2, y, cap, `fill="${colour}"`);
+  return `<style>@font-face{font-family:Sauuna;src:url(data:font/woff2;base64,${font.toString('base64')})}body{margin:0;background:#f5f3f0}` +
+    'svg{display:block}text{font-family:Sauuna;text-rendering:geometricPrecision}</style><svg width="1200" height="630">' +
+    logo.replace(/ width="\d+" height="\d+"/, ' x="247" y="78" width="706" height="330"') +
+    `${middle(lines[0], 500, SCHEME.light.ink)}${middle(lines[1], 572, '#6b6259')}</svg>`;
+}
 
-const problems = [];
-const external = new Set();
+// ---- Drawing, writing, checking ----
+
 const firstLine = (e) => String(e?.message ?? e).split('\n')[0];
-
-let chromium;
-try {
-  ({ chromium } = await import('playwright'));
-} catch (e) {
-  console.error(`specimen: cannot load Playwright (${firstLine(e)}).`);
-  console.error('specimen: run `make setup` first.');
-  process.exit(2);
-}
-
 let browser;
 try {
+  const { chromium } = await import('playwright');
   browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND'] });
 } catch (e) {
-  console.error(`specimen: cannot start headless Chromium (${firstLine(e)}).`);
+  console.error(`specimen: cannot start Playwright's headless Chromium (${firstLine(e)}).`);
   console.error('specimen: run `make setup` first.');
   process.exit(2);
 }
 
-// The rasters the tool writes, with their sizes. The check decodes the committed ones, compares the PNGs
-// byte for byte (Chromium's PNG encoder gave the same bytes on macOS, Linux arm64 and Linux amd64), and
-// skips comparing the JPEG, whose bytes differ between them (measured on PR #25).
-const RASTERS = [['img/favicon-32.png', 32, 32, 'compare'], ['img/favicon-180.png', 180, 180, 'compare'],
-  ['img/og-preview.jpg', 1200, 630, 'decode only']];
-let rasterSizes = {};
-
-let out = null;
-try {
-  const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1280, height: 900 } });
-  const page = await context.newPage();
-  await page.route(/^(?!file:)/, (route) => {
+const problems = [];
+async function open(options) {
+  const page = await (await browser.newContext({ colorScheme: 'light', ...options })).newPage();
+  await page.route(/^(?!file:|data:)/, (route) => {
     const url = route.request().url();
-    if (url.startsWith('https://fonts.googleapis.com/')) {
+    if (url.startsWith('https://fonts.googleapis.com/') && page.url().endsWith('/logo/logo.html')) {
       return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
     }
-    external.add(url);
+    problems.push(`request to the network refused: ${url}`);
     return route.abort('blockedbyclient');
   });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith('file:')) problems.push(`not found: ${relative(ROOT, fileURLToPath(r.url()))}`); });
+  return page;
+}
 
-  await page.goto(pathToFileURL(labPath).href, { waitUntil: 'load' });
-  await page.waitForTimeout(SETTLE_MS);
+async function favicons() {
+  const page = await open();
+  await page.goto(pathToFileURL(resolve(ROOT, 'logo/logo.html')).href);
+  await page.waitForFunction(() => document.documentElement.dataset.drawn, null, { timeout: 30000 });
+  const urls = await page.evaluate(async (settings) => {
+    window.sauunaLogo.load(settings);
+    const logo = await window.sauunaLogo.current();
+    return [32, 180].map((size) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+      logo.favicon(canvas);
+      return canvas.toDataURL('image/png');
+    });
+  }, JSON.parse(text('logo/take-a-logo.json')));
+  return urls.map((u) => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'));
+}
 
-  // Take A through its preset button, as the owner loads it; then each slider whose id is a setting of the
-  // saved take must show it, within half its step, as tools/check-lab.mjs checks. (The lab's settings live
-  // inside its script's block, out of reach; its drawing functions are global.)
-  const take = page.locator(`#presets button[data-preset="${TAKE}"]`);
-  if (await take.count() !== 1) throw new Error(`the lab has no single "${TAKE}" preset button`);
-  await take.click();
-  const saved = JSON.parse(readFileSync(TAKE_FILE, 'utf8'));
-  const sliders = await page.evaluate((keys) => keys.map((k) => {
-    const el = document.getElementById(k);
-    return el && el.type === 'range' ? { k, v: +el.value, step: +el.step || 0.001 } : null;
-  }).filter(Boolean), Object.keys(saved).filter((k) => typeof saved[k] === 'number'));
-  if (sliders.length === 0) problems.push(`no slider of the lab matches a setting of ${TAKE}`);
-  for (const { k, v, step } of sliders) {
-    if (Math.abs(v - saved[k]) > step / 2 + 1e-9) problems.push(`the controls do not show ${TAKE}: ${k} is ${v}, ${TAKE} has ${saved[k]}`);
+async function previewJpeg(font) {
+  const page = await open({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(preview(font));
+  await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
+  return page.screenshot({ type: 'jpeg', quality: 88 });
+}
+
+// The largest difference between two pictures of 1200 x 630, each shrunk 8 times.
+async function difference(a, b) {
+  const page = await open();
+  return page.evaluate(async (pictures) => {
+    const [p, q] = await Promise.all(pictures.map(async (b64) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${b64}`)).blob());
+      if (bitmap.width !== 1200 || bitmap.height !== 630) throw new Error(`the preview is ${bitmap.width} x ${bitmap.height}`);
+      const context = Object.assign(document.createElement('canvas'), { width: 150, height: 78 }).getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, 150, 78);
+      return context.getImageData(0, 0, 150, 78).data;
+    }));
+    return p.reduce((most, v, i) => Math.max(most, Math.abs(v - q[i])), 0);
+  }, [a, b].map((picture) => picture.toString('base64')));
+}
+
+// Where the page points: no `<link>` to another site but the canonical one, and everything of its own is there.
+function links({ canonical, preview, linked, refs, ids }) {
+  const other = (ref) => /^([a-z]+:|\/\/)/i.test(ref);
+  for (const ref of linked.filter(other)) problems.push(`the page's head points to another site: ${ref}`);
+  if (!preview.startsWith(canonical)) problems.push(`og:image is not under ${canonical}: ${preview}`);
+  for (const ref of [...refs.filter((r) => !other(r)), preview.replace(canonical, '')]) {
+    const there = ref.startsWith('#') ? ids.includes(ref.slice(1)) : existsSync(resolve(ROOT, 'site', ref));
+    if (!there) problems.push(`the page points to what is not there: ${ref}`);
   }
+}
 
-  // The logo's drawing code, beside the lab's.
-  await page.addScriptTag({ path: LOGO_CODE });
-  const logoSettings = JSON.parse(readFileSync(LOGO_SETTINGS, 'utf8'));
-
-  out = await page.evaluate(({ logoSettings, TAKE, ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES }) => {
-    const spell = (chars) => chars.some((c) => MARK_NAMES[c]) ? chars.map((c) => MARK_NAMES[c] ?? c).join(', ') : chars.join(' ');
-    const missing = {};
-    const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const num = (v) => { const s = v.toFixed(1); return s === '-0.0' ? '0' : s.replace(/\.0$/, ''); };
-    // Paint: the class names below stand for the scheme's colours; anything else is a literal colour.
-    const PAINT = { ink: 'i', heat: 'h' };
-    const paint = (kind, c) => (PAINT[c] ? `class="${kind}${PAINT[c]}"` : `${kind === 's' ? 'stroke' : 'fill'}="${c}"`);
-    // A glyph the lab does not draw comes back from its layout() as the space, which has no ink.
-    const has = (ch) => { const [g] = layout(ch); return g.d.length + g.c.length + g.dots.length + g.waves.length > 0; };
-
-    // A recording context for the few canvas calls the lab's drawText makes (as SvgCtx in
-    // logo/logo.js records the logo's; that class is inside its function, out of reach):
-    // points transformed, so the SVG has no transforms; one decimal of a CSS px, repeated points dropped,
-    // the round caps and joins of the pen on the group, and the scheme's colours as classes.
-    class Spec {
-      constructor() {
-        this.m = [1, 0, 0, 1, 0, 0]; this.st = []; this.out = []; this.d = ''; this.pts = [];
-        this.lineWidth = 1; this.strokeStyle = '#000'; this.fillStyle = '#000';
-        this.lineCap = 'butt'; this.lineJoin = 'miter'; this.miterLimit = 10;
-        this.box = [Infinity, Infinity, -Infinity, -Infinity];
-      }
-      setTransform(a, b, c, d, e, f) { this.m = [a, b, c, d, e, f]; }
-      save() { this.st.push({ m: [...this.m], lw: this.lineWidth, ss: this.strokeStyle, fs: this.fillStyle, lc: this.lineCap, lj: this.lineJoin }); }
-      restore() { const t = this.st.pop(); if (!t) return; ({ m: this.m, lw: this.lineWidth, ss: this.strokeStyle, fs: this.fillStyle, lc: this.lineCap, lj: this.lineJoin } = t); }
-      translate(x, y) { const [a, b, c, d, e, f] = this.m; this.m = [a, b, c, d, e + a * x + c * y, f + b * x + d * y]; }
-      scale(x, y) { const [a, b, c, d, e, f] = this.m; this.m = [a * x, b * x, c * y, d * y, e, f]; }
-      k() { return Math.hypot(this.m[0], this.m[1]); }
-      tp(x, y) { const [a, b, c, d, e, f] = this.m; return [a * x + c * y + e, b * x + d * y + f]; }
-      pt(x, y) { const [u, v] = this.tp(x, y); this.pts.push([u, v]); return `${num(u)} ${num(v)}`; }
-      beginPath() { this.d = ''; this.pts = []; this.last = null; }
-      moveTo(x, y) { const p = this.pt(x, y); this.d += 'M' + p; this.last = p; }
-      lineTo(x, y) { const p = this.pt(x, y); if (p !== this.last) this.d += 'L' + p; this.last = p; }
-      closePath() { this.d += 'Z'; }
-      arc(x, y, r, a0, a1) {
-        const n = 48, end = Math.min(a1, a0 + 2 * Math.PI);
-        for (let i = 0; i <= n; i++) {
-          const a = a0 + (end - a0) * i / n;
-          (i === 0 && !this.d ? this.moveTo : this.lineTo).call(this, x + r * Math.cos(a), y + r * Math.sin(a));
-        }
-      }
-      rect(x, y, w, h) { this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); }
-      clearRect() {}
-      grow(pad) {
-        for (const [u, v] of this.pts) {
-          this.box = [Math.min(this.box[0], u - pad), Math.min(this.box[1], v - pad), Math.max(this.box[2], u + pad), Math.max(this.box[3], v + pad)];
-        }
-      }
-      stroke() {
-        const w = this.lineWidth * this.k();
-        this.grow(w / 2);
-        const cap = this.lineCap === 'round' ? '' : ` stroke-linecap="${this.lineCap}"`;
-        const join = this.lineJoin === 'round' ? '' : ` stroke-linejoin="${this.lineJoin}"`;
-        this.out.push(`<path d="${this.d}" ${paint('s', this.strokeStyle)} stroke-width="${+w.toFixed(2)}"${cap}${join}/>`);
-      }
-      fill() { this.grow(0); this.out.push(`<path d="${this.d}" ${paint('f', this.fillStyle)}/>`); }
-      file(label, { margin = 6, scheme = true } = {}) {
-        const [x0, y0, x1, y1] = this.box, x = Math.floor(x0 - margin), y = Math.floor(y0 - margin);
-        const w = Math.ceil(x1 + margin) - x, h = Math.ceil(y1 + margin) - y;
-        const style = scheme ? `${SCHEME_STYLE}\n` : '';
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${xml(label)}">\n` +
-          `<!-- ${LICENCE_OFL} -->\n<title>${xml(label)}</title>\n${style}` +
-          `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="3">\n${this.out.join('\n')}\n</g>\n</svg>\n`;
-      }
-    }
-
-    // A specimen: its rows left-aligned, one under the other, each with its own cap height; a character
-    // the lab does not draw is left out of its row (with the space after it) and listed.
-    const specimen = (name, { label, rows }) => {
-      const c = new Spec();
-      let y = 0;
-      const drawn = [];
-      rows.forEach(([text, cap, kind], i) => {
-        const lack = [...text].filter((ch) => ch !== ' ' && !has(ch));
-        if (lack.length) missing[name] = [...(missing[name] ?? []), ...lack];
-        const kept = [...text].filter((ch, k, a) => ch === ' ' ? k > 0 && has(a[k - 1]) : has(ch)).join('').trim();
-        y += i === 0 ? cap * 1.05 : cap * 1.6;
-        drawText(c, kept, 0, y, cap, 'ink');
-        drawn.push(kind === 'word' ? kept : spell([...kept.replace(/ /g, '')]));
-      });
-      return c.file(`${label} in Sauuna: ${drawn.join(', then ')}`);
+// The page as a visitor opens it, on a phone, in one scheme: scrolled to its end, the fog moved.
+async function visit(colorScheme) {
+  const page = await open({ viewport: { width: 360, height: 740 }, colorScheme });
+  await page.goto(pathToFileURL(resolve(ROOT, 'site/index.html')).href);
+  const { wide, shown, font } = await page.evaluate(async () => {
+    await document.fonts.ready;
+    document.body.style.overflowX = 'visible';
+    return {
+      wide: document.documentElement.scrollWidth,
+      shown: [...document.querySelectorAll('#characters .sa')].map((e) => e.textContent).join(''),
+      font: [...document.fonts].some((f) => /Sauuna/.test(f.family) && f.status === 'loaded'),
     };
+  });
+  if (wide > 360) problems.push(`the page is ${wide} px wide on a phone of 360`);
+  if (!font) problems.push('the page does not load the font');
+  const set = (s) => [...s.replace(/\s/g, '')].sort().join('');
+  if (set(shown) !== set(spec.glyphs.map((g) => g.char).join(''))) problems.push("the page's rows of characters are not the font's set");
+  const blur = () => page.evaluate(() => getComputedStyle(document.querySelector('.dial svg')).filter);
+  const before = await blur();
+  await page.locator('#fog').press('End');
+  if (await blur() === before) problems.push('the slider does not move the fog');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(300); // for a request made late
+  links(await page.evaluate(() => {
+    const all = (selector, name) => [...document.querySelectorAll(selector)].map((e) => e.getAttribute(name));
+    return {
+      canonical: all('link[rel=canonical]', 'href')[0],
+      preview: all('meta[property="og:image"]', 'content')[0],
+      linked: all('link:not([rel=canonical])', 'href'),
+      refs: [...all('[href]', 'href'), ...all('[src]', 'src')],
+      ids: all('[id]', 'id'),
+    };
+  }));
+}
 
-    const files = {};
-    for (const [name, spec] of Object.entries(ROWS)) files[`specimen/${name}.svg`] = specimen(name, spec);
-
-    // The watch sample, after the lab's 416 px running screen (drawDial): its kinds of text, at sizes and
-    // places like its own, without the logo, the ring and the heart, which are not type. Every character
-    // must be drawn.
-    {
-      const c = new Spec(), white = '#F3F5F7', grey = '#8E98A2', orange = '#FF8A3D', zone = '#FF9F2E';
-      c.fillStyle = '#000'; c.beginPath(); c.arc(208, 208, 208, 0, 2 * Math.PI); c.closePath(); c.fill();
-      const lines = [['SAUNA', 98, 34, orange], ['Löyly · 86°', 134, 18, grey], ['12:47', 238, 92, white],
-        ['Round 2 of 3', 276, 18, grey], ['148', 336, 40, zone], ['Next: cold 2:00', 370, 16, grey]];
-      for (const [text, y, cap, col] of lines) {
-        const lack = [...text].filter((ch) => ch !== ' ' && !has(ch));
-        if (lack.length) missing.watch = [...(missing.watch ?? []), ...lack];
-        drawText(c, text, 208, y, cap, col, { align: 'center' });
-      }
-      files['specimen/watch.svg'] = c.file('A running screen of the sauna app, as on a 416 px watch, set in Sauuna: ' +
-        lines.map(([t]) => t).join(', then '), { margin: 0, scheme: false });
+const OUT = check ? 'build/site-check' : 'site';
+try {
+  const font = read('build/Sauuna-Regular.woff2');
+  const [small, large] = await favicons();
+  const files = {
+    'fonts/Sauuna-Regular.woff2': font,
+    'fonts/Sauuna-OFL.txt': read('OFL.txt'),
+    'index.html': Buffer.from(pageWithDiagrams()),
+    'img/sauuna-logo.svg': Buffer.from(siteLogo),
+    'img/favicon-32.png': small,
+    'img/favicon-180.png': large,
+    [PREVIEW]: await previewJpeg(font),
+  };
+  if (problems.length) throw new Error('nothing is written');
+  for (const [f, data] of Object.entries(files)) {
+    const committed = resolve(ROOT, 'site', f), had = existsSync(committed) ? readFileSync(committed) : null;
+    const same = had?.equals(data);
+    if (same && !check) continue;
+    if (check && !same && !(had && f === PREVIEW && await difference(had, data) <= PREVIEW_TOLERANCE)) {
+      problems.push(`site/${f} is not what the font and the logo give now`);
     }
-
-    // The logo, in Take A: the drawing logo/ holds, its two colours later turned into the scheme's classes.
-    const S = window.sauunaLab.settings().presets[TAKE];
-    const theLogo = SauunaLogo(S, logoSettings, window.sauunaLab.shapes(S, SauunaLogo.parts(S, logoSettings)));
-    const logo = theLogo.svg(SCHEME.light.ink, SCHEME.light.heat);
-    const logoDark = theLogo.svg(SCHEME.dark.ink, SCHEME.dark.heat);
-
-    // The favicons: the logo's three waves alone, in its heat on white, at 32 and 180 px.
-    const png = (n) => { const cv = cellCanvas(n, n); theLogo.favicon(cv, 'heat', 'waves'); return cv.toDataURL('image/png'); };
-
-    // The link preview: the page's light ground, the logo, and a line set in Sauuna under it.
-    const og = (() => {
-      const W = 1200, H = 630, cv = cellCanvas(W, H), ctx = cv.getContext('2d');
-      ctx.fillStyle = '#f5f3f0'; ctx.fillRect(0, 0, W, H);
-      const lg = cellCanvas(W, 400);
-      theLogo.draw(lg.getContext('2d'), W, 400, SCHEME.light.ink, SCHEME.light.heat);
-      ctx.drawImage(lg, 0, 40);
-      const line = 'A typeface for reading a watch in the sauna', second = 'löyly · 86° · 12:47', cap = fitCap(line, 1000, 40);
-      // Like the watch sample, the preview must be drawn whole.
-      const lack = [...line + second].filter((ch) => ch !== ' ' && !has(ch));
-      if (lack.length) missing.preview = lack;
-      drawText(ctx, line, W / 2, 500, cap, SCHEME.light.ink, { align: 'center' });
-      drawText(ctx, second, W / 2, 572, cap, '#6b6259', { align: 'center' });
-      return cv.toDataURL('image/jpeg', 0.88);
-    })();
-
-    return { files, logo, logoDark, png32: png(32), png180: png(180), og, missing, LICENCE_LOGO };
-  }, { logoSettings, TAKE, ROWS, SCHEME, SCHEME_STYLE, LICENCE_OFL, LICENCE_LOGO, MARK_NAMES });
-  // The check also needs each committed raster to decode at its size; Chromium decodes them.
-  if (check) {
-    const committed = Object.fromEntries(RASTERS.filter(([f]) => existsSync(resolve(SITE, f)))
-      .map(([f]) => [f, readFileSync(resolve(SITE, f)).toString('base64')]));
-    rasterSizes = await page.evaluate(async (files) => {
-      const sizes = {};
-      for (const [f, b64] of Object.entries(files)) {
-        try {
-          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-          const bm = await createImageBitmap(new Blob([bytes]));
-          sizes[f] = [bm.width, bm.height];
-        } catch { sizes[f] = null; }
-      }
-      return sizes;
-    }, committed);
+    mkdirSync(dirname(resolve(ROOT, OUT, f)), { recursive: true });
+    writeFileSync(resolve(ROOT, OUT, f), data);
+    if (!check) console.log(`specimen: wrote site/${f} (${data.length} bytes)`);
   }
-  for (const url of external) problems.push(`request to the network refused: ${url}`);
+  if (problems.length) problems.push('run `make site` and commit what it writes (what it gives now is in build/site-check/)');
+  for (const scheme of ['light', 'dark']) await visit(scheme);
 } catch (e) {
   problems.push(`the run stopped: ${firstLine(e)}`);
 } finally {
   await browser.close().catch(() => {});
 }
 
-if (out) {
-  if (out.missing.watch) problems.push(`the watch sample needs glyphs the lab lacks: ${out.missing.watch.join(' ')}`);
-  if (out.missing.preview) problems.push(`the link preview needs glyphs the lab lacks: ${out.missing.preview.join(' ')}`);
-  const onDisk = existsSync(LOGO_FILE) ? readFileSync(LOGO_FILE, 'utf8') : null;
-  if (out.logo !== onDisk) {
-    problems.push('the logo drawn from logo/logo.js differs from logo/sauuna-logo.svg: run `make logo` first if the logo is meant to change');
-  }
-  if (existsSync(LOGO_DARK_FILE) && out.logoDark !== readFileSync(LOGO_DARK_FILE, 'utf8')) {
-    problems.push('the logo drawn in the dark colours differs from logo/sauuna-logo-on-dark.svg');
-  }
-}
-
-// The page shows each specimen at its own size, and says what it shows: every specimen's <img> in
-// site/index.html, written as `<img src="specimen/<name>.svg" width=".." height=".." alt=".."`, takes
-// the SVG's width, height and title, and every row specimen's caption holds a
-// `<span class="missing" data-specimen="<name>">` that lists what the lab does not draw yet, so the page
-// stays true as the rows grow with the lab (#2's J and Q), and the list goes when they are all drawn.
-const escHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-let pageHtml = existsSync(PAGE) ? readFileSync(PAGE, 'utf8') : null;
-if (out && pageHtml === null) problems.push(`no page to update: ${relative(ROOT, PAGE)}`);
-if (out && pageHtml !== null) {
-  for (const [path, svg] of Object.entries(out.files)) {
-    const [, w, h] = svg.match(/ width="(\d+)" height="(\d+)"/);
-    const [, title] = svg.match(/<title>([^<]*)<\/title>/);
-    const tag = new RegExp(`<img src="${path.replace(/[.]/g, '\\.')}" width="\\d+" height="\\d+" alt="[^"]*"`, 'g');
-    const found = pageHtml.match(tag)?.length ?? 0;
-    if (found !== 1) problems.push(`site/index.html has ${found} <img src="${path}" width height alt> tags, not one`);
-    else pageHtml = pageHtml.replace(tag, () => `<img src="${path}" width="${w}" height="${h}" alt="${title}"`);
-  }
-  for (const name of Object.keys(ROWS)) {
-    const span = new RegExp(`<span class="missing" data-specimen="${name}">[^<]*</span>`, 'g');
-    const found = pageHtml.match(span)?.length ?? 0;
-    const lack = out.missing[name] ?? [];
-    const text = lack.length ? ` Not drawn yet: ${spell(lack)}.` : '';
-    if (found !== 1) problems.push(`site/index.html has ${found} <span class="missing" data-specimen="${name}"> tags, not one`);
-    else pageHtml = pageHtml.replace(span, () => `<span class="missing" data-specimen="${name}">${escHtml(text)}</span>`);
-  }
-}
-
-if (problems.length) {
-  for (const p of problems) console.error(`specimen: FAIL ${p}`);
-  process.exit(1);
-}
-
-if (check) rmSync(CHECK_DIR, { recursive: true, force: true });
-const write = (path, data) => {
-  const to = resolve(OUT, path);
-  mkdirSync(dirname(to), { recursive: true });
-  writeFileSync(to, data);
-  if (!check) console.log(`specimen: wrote ${relative(ROOT, to)} (${Buffer.byteLength(data)} bytes)`);
-};
-const fromDataUrl = (u) => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64');
-
-for (const [path, svg] of Object.entries(out.files)) write(path, svg);
-const logo = out.logo
-  .replace(/(stroke|fill)="(#[0-9a-f]{6})"/gi, (m, kind, c) => {
-    const k = c.toLowerCase() === SCHEME.light.ink ? 'i' : c.toLowerCase() === SCHEME.light.heat ? 'h' : null;
-    return k ? `class="${kind[0]}${k}"` : m;
-  })
-  .replace('<title>sauuna</title>', () => `<!-- ${out.LICENCE_LOGO} -->\n<title>sauuna</title>\n${SCHEME_STYLE}`);
-write('img/sauuna-logo.svg', logo);
-write('img/favicon-32.png', fromDataUrl(out.png32));
-write('img/favicon-180.png', fromDataUrl(out.png180));
-write('img/og-preview.jpg', fromDataUrl(out.og));
-write('index.html', pageHtml);
-for (const [name, chars] of Object.entries(out.missing)) {
-  console.log(`specimen: ${name}: not drawn by the lab yet, left out: ${chars.join(' ')}`);
-}
-// The check: every SVG, HTML and PNG file drawn must be in site/ as drawn; site/specimen/ must hold no
-// SVG the tool does not draw (a specimen dropped from it); the JPEG must be there and decode at its size.
-// Other files under site/ (the fonts, a hand-written page) are not the tool's and are left alone.
-if (check) {
-  const drawnFiles = readdirSync(CHECK_DIR, { recursive: true }).filter((f) => /\.(svg|html|png)$/.test(f)).sort();
-  const same = (f) => existsSync(resolve(SITE, f)) && readFileSync(resolve(SITE, f)).equals(readFileSync(resolve(CHECK_DIR, f)));
-  const fails = [];
-  for (const f of drawnFiles) if (!same(f)) fails.push(`site/${f} is not what the lab draws now`);
-  const specDir = resolve(SITE, 'specimen');
-  for (const f of existsSync(specDir) ? readdirSync(specDir) : []) {
-    if (!existsSync(resolve(CHECK_DIR, 'specimen', f))) fails.push(`site/specimen/${f} is not drawn by tools/specimen.mjs`);
-  }
-  for (const [f, w, h] of RASTERS) {
-    const got = rasterSizes[f];
-    if (got === undefined) fails.push(`site/${f} is missing`);
-    else if (got === null) fails.push(`site/${f} does not decode`);
-    else if (got[0] !== w || got[1] !== h) fails.push(`site/${f} is ${got[0]}×${got[1]}, not ${w}×${h}`);
-  }
-  for (const f of fails) console.error(`specimen: FAIL ${f}`);
-  if (fails.length) {
-    console.error('specimen: run `make site` and commit what it writes (the drawing is in build/site-check/)');
-    process.exit(1);
-  }
-  console.log(`specimen: site/ matches the lab (${drawnFiles.length} SVG, HTML and PNG files byte for byte; ` +
-    'the JPEG preview decodes at 1200×630, its bytes not compared)');
-}
-console.log('specimen: OK');
+for (const p of new Set(problems)) console.error(`specimen: FAIL ${p}`);
+if (problems.length) process.exit(1);
+console.log(check ? 'specimen: site/ is what the font and the logo give now, and the page opens from disk' : 'specimen: OK');

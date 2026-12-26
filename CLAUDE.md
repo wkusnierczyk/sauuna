@@ -36,9 +36,9 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   code, wherever it lives (`tools/`, the generator in it, `Makefile`, workflows), and everything else (the rest
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
   (`logo/`, the product page, the copy in the lab's block `wordmark`), with its drawing code and settings
-  (`logo/`): all rights reserved. Under `site/`: `site/specimen/`, drawn from `design/`, under the OFL;
-  `site/fonts/`, Atkinson Hyperlegible, © Braille Institute, under its own OFL (its licence file beside
-  it); the logo's files in `site/img/` all rights reserved; the rest MIT.
+  (`logo/`): all rights reserved. Under `site/`: in `site/fonts/`, Sauuna under the OFL and
+  Atkinson Hyperlegible, © Braille Institute, under its own OFL (each with its licence file beside it); the diagrams in
+  `site/index.html`, generated from the spec, under the OFL; the logo's files in `site/img/` all rights reserved; the rest MIT.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
   repository goes public at 0.1.0.
 - Design document headings stay valid anchors: no em or en dashes, slashes or colons. Keep the two
@@ -161,13 +161,15 @@ distributions install them themselves), then:
   logo's width); so too at the ends of the logo's controls and of the lab's that shape its letters; and a square put on a letter, a corner in a
   wave, a stroke painted twice and waves too wide are seen. The SVG is two paths, the letters' strokes and the steam: as paths of their own,
   strokes that overlap look heavier along an edge they share.
-  The site check, `node tools/specimen.mjs --check`: the lab redraws the page's pictures and page into
-  `build/site-check/`, and the SVGs, `site/index.html` and the PNG favicons must equal the committed
-  ones byte for byte (they did on macOS, Linux arm64 and Linux amd64); the JPEG preview must exist and
-  decode at 1200×630, its bytes not compared (Chromium's JPEG encoder differs between platforms). No
-  SVG under `site/specimen/` may be one the tool does not draw; other files under `site/` (the fonts, a
-  hand-written page) are not the tool's and are not checked. So a change to the lab's shapes fails
-  `make check` until `make site` is run and its output committed (expected when #2 lands).
+  The site check, `make check-site` (`node tools/specimen.mjs --check`, after `make font`): what `make site` would write now goes into
+  `build/site-check/` and must equal what `site/` holds byte for byte: the font just built, so a stale one fails, its licence,
+  `site/index.html` with its diagrams, the logo's SVG and the favicons; the JPEG preview is compared as a picture, shrunk 8 times,
+  since its bytes and the edges of its letters differ between platforms, closely enough that another spacing or shape shows.
+  Then the page opens from disk at 360 px, light and dark, is scrolled to its end and its slider moved: no error, no request or hint (`preconnect`)
+  to another site, no sideways scrolling, the fog changes, the font loads, the rows under Characters hold the spec's characters, no more and no
+  fewer, and its own files, its anchors and the `og:image` are there. So a change to the shapes fails `make check` until
+  `make spec` and `make site` are run and their output committed. The page's words are not checked: after a change to the shapes or to
+  Take A read them against the font (the stroke, the x-height, the waist, which letters share a height, which are open, how far `c` and `l` stand apart).
 - `make font`: `build/Sauuna-Regular.ttf` and `.woff2`, `tools/generator/build.py` (#4), from `font/sauuna.json` alone, as
   `design.md` §8 says; `make clean` removes `build/`. The version is `VERSION`'s, for the font, the bundle and the release;
   a release changes it there only. A release that adds a character adds it to `characters.py`. **Reproducible:** the same bytes on macOS and Linux, arm64 and amd64, Python 3.9 to 3.15.
@@ -188,16 +190,14 @@ distributions install them themselves), then:
 - `make logo`: the logo's files, `tools/logo.mjs` (#21), after a deliberate change to
   `logo/take-a-logo.json`, `logo/logo.js` or the letters: `logo/`'s SVGs and PNGs, the page's copy of the
   settings and the lab's copy of the logo (then the lab's artifact needs republishing). `make site` after it.
-- `make site`: the product page's pictures, `tools/specimen.mjs` (#8): the lab, in Take A, draws the
-  specimen SVGs (`site/specimen/`, under the OFL), the logo with its colours following the page's scheme,
-  the favicons and the 1200×630 link preview (by `logo/logo.js`; `site/img/`, the logo's: all rights reserved), and gives
-  each specimen's `<img>` in `site/index.html` the SVG's size and title as alt text. A glyph the lab
-  lacks is left out of its row and listed, also in its caption; the site's logo must equal
-  `logo/sauuna-logo.svg` (and its dark colours `logo/sauuna-logo-on-dark.svg`). Rerun it after any
-  change to the shapes and commit what it writes, except `site/img/og-preview.jpg` when only its bytes
-  changed and not its drawing (a run on another platform re-encodes it).
-  `node tools/specimen.mjs --out <dir> [<lab>]` draws from another lab, or into another folder; another
-  lab always needs `--out`. The watch sample and the link preview must be drawn whole.
+- `make site`: what the product page takes from the font and the logo, `tools/specimen.mjs` (#8), one command after any change to
+  either: `site/fonts/Sauuna-Regular.woff2`, the font it has `make font` build, with `OFL.txt` beside it; the diagrams of the
+  page's design section, drawn from `font/sauuna.json` into `site/index.html` between `<!-- drawn: <name> -->` and `<!-- /drawn -->` (edit the
+  rest of the page by hand, never those); the logo, `logo/sauuna-logo.svg` with its colours following the page's scheme; the
+  favicons, by `logo/logo.html`; and the 1200×630 link preview, the logo and two lines set in the font. It writes only the files whose bytes
+  changed: commit them all, but the preview when a run on another platform changed nothing else. After a change to the shapes: `make spec`, `make logo` if `s a n` changed, `make site`.
+- **What the page says:** the font alone. No sauna app or other app, none of our tools, no lab, no Take A (the owner's wish), and no claim that
+  Sauuna was tested. Its design and words are the owner's (2026-12-25).
 - The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`
   and on demand, once Pages is enabled with the source GitHub Actions. Enable it after the switch to
   public and before the owner's fast-forward of `main`, so that push deploys the page:

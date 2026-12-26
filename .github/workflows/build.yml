@@ -6,7 +6,7 @@
 # The artifacts: `fonts`, the TTF and the WOFF2 as built, of a failed run too; `bundle`, the
 # release's zip (#7), of a run whose checks passed, for release.yml, which runs this whole
 # workflow on a release's tag and publishes that zip; and, when a check fails, `differences`: a picture of every character that is not what it should be
-# (build/differences/) and the product page as the lab draws it now (build/site-check/).
+# (build/differences/) and the product page as the font and the logo give it now (build/site-check/).
 #
 # The checks need no network: tools/check-lab.mjs answers the lab's Google Fonts
 # stylesheet with an empty one, refuses any other request that is not a local file, and

@@ -182,7 +182,7 @@ The repository is licensed in three parts (owner, 2026-12-20):
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
 - **Except the logo, wherever it appears** (`logo/`, the product page, the copy of the SVG the lab shows), with its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 
-Under `site/`, the product page: `site/specimen/`, drawn from `design/` by `tools/specimen.mjs`, under the OFL; `site/fonts/`, Atkinson Hyperlegible, Copyright 2020 Braille Institute of America, Inc., under its own OFL (`site/fonts/AtkinsonHyperlegible-OFL.txt`); the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the rest of `site/` under MIT.
+Under `site/`, the product page: `site/fonts/` holds Sauuna, under the OFL (`site/fonts/Sauuna-OFL.txt`), and Atkinson Hyperlegible, Copyright 2020 Braille Institute of America, Inc., under its own OFL (`site/fonts/AtkinsonHyperlegible-OFL.txt`); the diagrams in `site/index.html`, generated from the spec by `tools/specimen.mjs`, under the OFL; the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the rest of `site/` under MIT.
 
 ## 11. Open questions
 
@@ -235,13 +235,15 @@ The version is semantic: 0.x while the shapes may still change; a change to a sh
 
 A page for the font, not for the app, on GitHub Pages (`wkusnierczyk.github.io/sauuna`), built from `site/` in the repository:
 
-- what Sauuna is for: reading a watch in the sauna, through fog, without glasses;
-- a specimen set in the font itself: the alphabet, the figures, the umlauts, a sample at watch sizes, the logo;
-- what makes it legible (§4), briefly;
-- **Download**, pointing at the latest release's bundle;
-- the licence, and a link to the repository.
+- the logo, what Sauuna is for (reading a watch in the sauna, through fog, without glasses), and a watch screen set in it, with fog the visitor moves;
+- **Legibility:** what research says of type read through fog, blur and at a glance, each finding with its source, also what speaks against the design; and that Sauuna itself has not been tested;
+- **Design:** the six ideas behind the shapes (§4), each with a diagram;
+- **Characters:** the whole set, and a line to type in;
+- **Download**, pointing at the latest release (before the first one GitHub shows the repository's releases page, still empty), the licence, and links to the repository.
 
-The page loads the release's WOFF2, so what it shows is the released font.
+The page is about the font alone: no app, no word of how or with what tools the font is made (owner, 2026-12-25).
+
+It loads the font as built from the spec, the same bytes as the release's WOFF2, so what it shows is the released font. The font on the page, its diagrams (from the spec's advances, heights and strokes), the logo, the favicons and the link preview are written by `make site`, and `make check` fails while any of them is not what the font and the logo give now. The rest of the page is written by hand. It asks nothing of other sites, works opened from disk, and keeps no record of its visitors.
 
 ### 12.4 Going public
 

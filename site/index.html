@@ -9,10 +9,9 @@
 <meta name="theme-color" content="#13110f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://wkusnierczyk.github.io/sauuna/">
-<!-- The favicon: the logo's three waves alone, in its heat on white (drawn by logo/logo.js), at 32 and 180 px, by tools/specimen.mjs -->
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/favicon-180.png">
-<!-- The link preview (chat apps, social sites): the logo and a line set in Sauuna by the glyph lab, both in Take A, at 1200 x 630, by tools/specimen.mjs -->
+<!-- The link preview, in chat apps and on social sites -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sauuna">
 <meta property="og:title" content="Sauuna">
@@ -26,14 +25,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="The Sauuna logo, the word sauuna with steam over its two u's, above two lines set in Sauuna: A typeface for reading a watch in the sauna; löyly · 86° · 12:47">
 <style>
-/* Atkinson Hyperlegible, by the Braille Institute, for the running text: the whole fonts, converted from
-   google/fonts' TTFs to WOFF2 unchanged; SIL Open Font License 1.1, fonts/AtkinsonHyperlegible-OFL.txt. */
+/* The running text: Atkinson Hyperlegible, by the Braille Institute, the whole fonts, converted from google/fonts' TTFs
+   to WOFF2 unchanged; SIL Open Font License 1.1, fonts/AtkinsonHyperlegible-OFL.txt. */
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
+/* Sauuna itself, the released file; SIL Open Font License 1.1, fonts/Sauuna-OFL.txt. */
+@font-face { font-family: "Sauuna"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/Sauuna-Regular.woff2") format("woff2"); }
 
-/* The glyph lab's palette (design/mocks/glyphs.html): ink, heat and the warm grounds, light and dark.
-   --heat is the lab's, for marks and large text; --accent is the heat darkened for small text in light
-   mode, 4.96:1 on --bg, where the lab's heat gives 3.77:1. */
+/* Ink, heat and the warm grounds, light and dark. --heat is for marks; --accent is the heat darkened for small text in
+   light mode, 4.96:1 on --bg, where --heat gives 3.77:1. */
 :root {
   color-scheme: light dark;
   --bg: #f5f3f0;
@@ -43,8 +43,6 @@
   --ink-muted: #6b6259;
   --heat: #d2541a;
   --accent: #b4460f;
-  --focus: #b4460f;
-  --screen: #000000;
   --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
   --wrap: 1080px;
   --gutter: 16px;
@@ -59,51 +57,58 @@
     --ink-muted: #a79d92;
     --heat: #f2803f;
     --accent: #f2803f;
-    --focus: #f2803f;
   }
 }
 @media (min-width: 720px) { :root { --gutter: 32px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* scroll-padding: what is jumped to or focused stays clear of the navigation, which sticks to the top */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
+h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 17px/1.6 var(--sans);
-  overflow-x: hidden;
+  font: 400 1.0625rem/1.6 var(--sans);
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: var(--gutter); top: 8px; z-index: 10; background: var(--bg); padding: 6px 10px; }
+.sa, .try, svg text { font-family: "Sauuna", sans-serif; font-weight: 400; }
+/* the letters at their exact places, under the lines drawn over them: Linux browsers else round each to a pixel */
+svg text { text-rendering: geometricPrecision; }
 
-/* ---- Hero: the logo, still; nothing on the page moves ---- */
+/* ---- Hero: the logo, what the font is for, and a watch with fog on it ---- */
 .hero { border-bottom: 1px solid var(--line); }
-.hero-inner {
-  padding-block: 56px 72px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
-}
-.eyebrow { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hero-inner { padding-block: 56px 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+@media (min-width: 900px) { .hero-inner { grid-template-columns: minmax(0, 1fr) 420px; gap: 56px; } }
+.hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 h1 { margin: 0; width: min(100%, 520px); }
 h1 img { width: 100%; }
-.lede { max-width: 34em; font-size: 19px; margin: 0; }
+.lede { max-width: 30em; font-size: 1.25rem; margin: 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: center; }
 .btn {
   display: inline-flex; align-items: baseline; gap: 8px;
   min-height: 44px; padding: 10px 18px;
   border-radius: 999px; border: 1px solid var(--line);
-  font: 700 16px/1.4 var(--sans); text-decoration: none; color: var(--ink);
+  font: 700 1rem/1.4 var(--sans); text-decoration: none; color: var(--ink);
   background: var(--surface);
 }
-.btn small { font-weight: 400; font-size: 14px; color: var(--ink-muted); }
-.btn-ghost:hover { border-color: var(--heat); }
-/* Download: plain text, not a button, until the release has a bundle to fetch (#8's second part) */
-.soon { margin: 0; padding: 10px 4px; font-weight: 700; }
-.soon span { font-weight: 400; color: var(--ink-muted); }
+.btn small { font-weight: 400; font-size: .875rem; color: var(--ink-muted); }
+.btn:hover { border-color: var(--heat); }
+.btn:focus-visible { border-radius: 999px; }
+
+.glass { --fog: .3; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
+.dial { container-type: inline-size; position: relative; width: calc(100% - 24px); max-width: 392px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; box-shadow: 0 0 0 10px #2a2622, 0 0 0 12px #4a443d; margin: 12px; }
+.dial svg { display: block; width: 100%; height: 100%; filter: blur(calc(var(--fog) * 1.8cqw)); }
+.dial::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: calc(var(--fog) * .75); background: radial-gradient(circle at 38% 30%, #f3f6f8, #cfd8de 62%, #b9c4cb); }
+.fog { display: flex; align-items: center; gap: 12px; width: min(100%, 392px); font-size: .9375rem; color: var(--ink-muted); }
+.fog input { flex: 1; min-width: 0; accent-color: var(--heat); min-height: 44px; }
 
 /* ---- Navigation ---- */
 nav.toc {
@@ -115,125 +120,165 @@ nav.toc {
 nav.toc ul {
   list-style: none; margin: 0 auto; padding: 0 var(--gutter);
   max-width: var(--wrap);
-  display: flex; gap: 4px 20px; flex-wrap: wrap;
-  font: 700 15px/1 var(--sans);
+  display: flex; gap: clamp(8px, 14vw - 36px, 20px); overflow-x: auto; scrollbar-width: none; /* one row at any width */
+  font: 700 .9375rem/1 var(--sans);
 }
 nav.toc a { display: inline-block; padding: 14px 0; color: var(--ink); text-decoration: none; }
 nav.toc a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ---- Sections ---- */
-section { padding: 72px 0; }
+section { padding: 72px 0; scroll-margin-top: -40px; }
 section + section { border-top: 1px solid var(--line); }
-h2 { font: 700 clamp(26px, 4.4vw, 38px)/1.15 var(--sans); margin: 0 0 8px; }
-.kicker { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h2 { font: 700 clamp(1.625rem, 4.4vw, 2.375rem)/1.15 var(--sans); margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .section-lede { color: var(--ink-muted); max-width: 40em; margin: 0 0 36px; }
 
-/* Specimen: each picture at its own size (one CSS px per px drawn), smaller only on a narrow screen */
-.specimen { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
-.spec {
-  margin: 0; padding: 24px 22px 18px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  display: flex; flex-direction: column; gap: 14px;
-}
-.spec figcaption { font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
-.spec figcaption b { color: var(--ink); }
-.spec.watch { display: grid; gap: 22px; align-items: center; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 820px) { .spec.watch { grid-template-columns: auto minmax(0, 1fr); } }
-.watch img { width: 416px; border-radius: 50%; box-shadow: 0 0 0 8px #2a2622, 0 0 0 10px #4a443d; margin: 10px; max-width: calc(100% - 20px); }
+/* Legibility: the studies */
+.studies { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 40px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .studies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.studies p { margin: 0; }
+.studies .source { margin-top: 4px; font-size: .9375rem; }
+.aside { max-width: 44em; margin: 32px 0 0; color: var(--ink-muted); }
 
-/* Legibility: short points */
-.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 720px) { .points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; } }
-.points li { padding-left: 16px; border-left: 3px solid var(--heat); }
-.points b { display: block; font-size: 18px; }
-.points span { color: var(--ink-muted); }
+/* Design: idea by idea, each with its diagram */
+.ideas { display: grid; gap: 56px; }
+.idea { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: center; }
+@media (min-width: 860px) { .idea { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 48px; } }
+.show { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.show.dark { background: #000; border-color: #000; }
+.show svg { display: block; width: 100%; height: auto; }
+.show.dark svg { max-width: 420px; margin: 0 auto; }
+.idea h3 { font: 700 1.4375rem/1.2 var(--sans); margin: 0 0 8px; }
+.idea p { margin: 0; color: var(--ink-muted); }
+.letters { fill: var(--ink); }
+.guide { stroke: var(--heat); stroke-width: 1.5; fill: none; }
+.guide.quiet { stroke: var(--ink-muted); stroke-dasharray: 2 5; }
+.pen { stroke: var(--surface); stroke-width: 1.3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.column { stroke: #6b6259; }
+
+/* Characters, and trying them. A row is one line, the capitals the widest (17.4 em), and on a phone breaks between
+   its groups only. */
+.set { display: grid; gap: 40px; margin-top: 28px; }
+.set .sa { font-size: clamp(32px, calc((100vw - 64px) / 17.7), 57px); line-height: 1.32; margin: 0; }
+.set .sa span { display: inline-block; }
+.set .marks { font-size: clamp(28px, 5vw, 46px); letter-spacing: .18em; }
+.set .note { display: block; margin: 8px 0 0; color: var(--ink-muted); max-width: 40em; }
+.set label.note { margin: 0 0 10px; }
+.try { width: 100%; font-size: clamp(34px, 7vw, 76px); line-height: 1.3; color: #fff; background: #000; border: 0; border-radius: var(--radius); padding: 24px 26px; }
+.try:focus-visible { border-radius: var(--radius); }
 
 /* Download */
-.download p { max-width: 40em; }
-code { font-size: .92em; }
-.download .cta { margin: 26px 0 0; }
+.download p { max-width: 42em; }
+.download .cta { margin-top: 26px; }
+code { font-size: .92em; overflow-wrap: anywhere; }
 
-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 0 40px;
-  font-size: 15px; line-height: 1.6;
-  color: var(--ink-muted);
-}
-footer .wrap { display: flex; flex-direction: column; gap: 6px; }
-footer p { margin: 0; }
-footer a { color: var(--ink-muted); }
-footer a:hover { color: var(--accent); }
+footer { border-top: 1px solid var(--line); padding: 36px 0 60px; font-size: .9375rem; color: var(--ink-muted); }
+footer p { margin: 0 0 6px; }
 </style>
+<noscript><style>.fog { display: none; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="hero">
   <div class="wrap hero-inner">
-    <p class="eyebrow">An open typeface</p>
-    <h1><img src="img/sauuna-logo.svg" width="742" height="347" alt="Sauuna"></h1>
-    <p class="lede">A typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance. The two u's of its name are cups with steam rising from them.</p>
-    <div class="cta">
-      <p class="soon">Download <span>with release 0.1.0</span></p>
-      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
+    <div class="hero-text">
+      <h1><img src="img/sauuna-logo.svg" width="742" height="347" alt="Sauuna"></h1>
+      <p class="lede">Sauuna is an open source typeface for reading a watch in the sauna: through a fogged screen, without glasses, at a glance.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/wkusnierczyk/sauuna/releases/latest">Download <small>GitHub</small></a>
+        <a class="btn" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
+      </div>
     </div>
+    <figure class="glass">
+      <div class="dial">
+        <svg viewBox="0 0 416 416" role="img" aria-label="A round watch screen set in Sauuna: SAUNA 86°, 12:47, 148, cold in 2:00">
+          <text x="208" y="104" text-anchor="middle" font-size="34.3" fill="#FF8A3D">SAUNA 86°</text>
+          <text x="208" y="232" text-anchor="middle" font-size="137.1" fill="#fff">12:47</text>
+          <text x="208" y="306" text-anchor="middle" font-size="65.7" fill="#5AD08A">148</text>
+          <text x="208" y="352" text-anchor="middle" font-size="28.6" fill="#c9d2d8">cold in 2:00</text>
+        </svg>
+      </div>
+      <label class="fog"><span>Clear</span><input type="range" id="fog" min="0" max="100" step="5" value="30" autocomplete="off" aria-label="Fog on the glass, from clear to fogged"><span>Fogged</span></label>
+    </figure>
   </div>
 </header>
 
 <nav class="toc" aria-label="On this page">
   <ul>
-    <li><a href="#specimen">Specimen</a></li>
     <li><a href="#legible">Legibility</a></li>
+    <li><a href="#design">Design</a></li>
+    <li><a href="#characters">Characters</a></li>
     <li><a href="#download">Download</a></li>
-    <li><a href="https://github.com/wkusnierczyk/sauuna">Source</a></li>
   </ul>
 </nav>
 
 <main id="main">
 
-<section id="specimen" aria-labelledby="specimen-h">
-  <div class="wrap">
-    <p class="kicker">Specimen</p>
-    <h2 id="specimen-h">Set in Sauuna</h2>
-    <p class="section-lede">Drawn by the glyph lab, the parametric drawing the font is generated from, in the settings of the first release (Take A).</p>
-    <div class="specimen">
-      <figure class="spec">
-        <img src="specimen/capitals.svg" width="648" height="165" alt="The capitals in Sauuna: A B C D E F G H I J K L M, then N O P Q R S T U V W X Y Z">
-        <figcaption><b>Capitals.</b> For labels: SAUNA, COLD, REST.<span class="missing" data-specimen="capitals"></span></figcaption>
-      </figure>
-      <figure class="spec">
-        <img src="specimen/lowercase.svg" width="541" height="176" alt="The lowercase in Sauuna: a b c d e f g h i j k l m, then n o p q r s t u v w x y z">
-        <figcaption><b>Lowercase.</b> A tall x-height: bigger shapes in the same line.<span class="missing" data-specimen="lowercase"></span></figcaption>
-      </figure>
-      <figure class="spec">
-        <img src="specimen/figures.svg" width="1204" height="168" alt="The figures and marks in Sauuna: 0 1 2 3 4 5 6 7 8 9, then colon, middle dot, hyphen, plus, slash, percent, degree, full stop, comma, semicolon, exclamation mark, question mark, apostrophe, quotation mark, opening parenthesis, closing parenthesis, prime, multiplication sign, ellipsis, en dash">
-        <figcaption><b>Figures and marks.</b> Every figure one width, so a ticking timer never shifts. No decoration on the figures.<span class="missing" data-specimen="figures"></span></figcaption>
-      </figure>
-      <figure class="spec">
-        <img src="specimen/umlauts.svg" width="410" height="461" alt="The umlauts in Sauuna: Ä Ö Ü, then ä ö ü, then löyly">
-        <figcaption><b>Umlauts.</b> Plain round dots, over the lowercase at the height of the i's dot, and as high above the capitals.<span class="missing" data-specimen="umlauts"></span></figcaption>
-      </figure>
-      <figure class="spec watch">
-        <img src="specimen/watch.svg" width="416" height="416" alt="A running screen of the sauna app, as on a 416 px watch, set in Sauuna: SAUNA, then Löyly · 86°, then 12:47, then Round 2 of 3, then 148, then Next: cold 2:00">
-        <figcaption><b>At watch sizes, on black.</b> A running screen of the sauna app as on a 416&nbsp;px AMOLED watch, one CSS pixel to a watch pixel where the screen allows: the timer at a 92&nbsp;px cap height, the labels at 16 to 18&nbsp;px.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <section id="legible" aria-labelledby="legible-h">
   <div class="wrap">
     <p class="kicker">Legibility</p>
     <h2 id="legible-h">Made to be read through fog</h2>
-    <p class="section-lede">Blur, fog and small pixels close gaps and erase thin parts first. Every choice answers to that.</p>
-    <ul class="points">
-      <li><b>A tall x-height</b><span>The lowercase stands tall beside the capitals: the largest single gain at small sizes.</span></li>
-      <li><b>Open apertures</b><span>Wide openings in c e s a and 2 3 5 6 9. An open e stays an e when the screen fogs up.</span></li>
-      <li><b>Even strokes</b><span>One round pen, the same width everywhere: no thin parts for blur to take.</span></li>
-      <li><b>Distinct look-alikes</b><span>I l 1, O 0, 5 S, 6 b and 8 B kept apart; 1 has a flag, 4 is open, 0 is narrower than O.</span></li>
-      <li><b>Tabular figures</b><span>All figures one width, so the seconds tick without the time shifting.</span></li>
-      <li><b>Soft, squarish rounds</b><span>Superelliptic curves and round terminals sit on the pixel grid and stay crisp.</span></li>
+    <p class="section-lede">Expect blur from fogging in the sauna. Sauuna was designed for readability in difficult conditions, without glasses.</p>
+    <ul class="studies">
+      <li><p><b>Fog costs time and accuracy.</b> When 30 students read numbers through goggles with simulated fog, the heaviest fog slowed them from 722 to 952 milliseconds and cut accuracy from 89 to 77 per cent.</p>
+        <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8730785/">Ren and others, 2022, Displays</a></p></li>
+      <li><p><b>Size matters first.</b> With three dioptres of blur, 19 young adults needed print about seven times larger to reach four fifths of their top reading speed. Hence the tall lowercase.</p>
+        <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3572218/">Chung, Jarvis and Cheung, 2007, Vision Research</a></p></li>
+      <li><p><b>Strokes must not be thin.</b> For light characters on a dark screen, one study found the best strokes between about 0.10 and 0.16 of the character height, and thicker ones gained as contrast fell. Sauuna's stroke, at 0.10, is at the light end.</p>
+        <p class="source"><a href="https://doi.org/10.5100/jje.25.271">Kubota, 1989, Japanese Journal of Ergonomics</a></p></li>
+      <li><p><b>Openings help.</b> In brief exposures, seen a little to the side, letters including a, c, e and s were recognised less often when their openings were drawn closed.</p>
+        <p class="source"><a href="https://doi.org/10.1016/j.apergo.2022.103709">Beier and Oderkerk, 2022, Applied Ergonomics</a></p></li>
     </ul>
+    <p class="aside">No study we found settles which typeface reads best through steam, and Sauuna itself has not been tested. Not everything speaks for it: in quick glances, the squarish Eurostile was read more slowly than the rounder, more open Frutiger, though the study cannot say which feature made the difference (<a href="https://www.tandfonline.com/doi/full/10.1080/00140139.2020.1714748">Sawyer and others, 2020, Ergonomics</a>). And while Sauuna's c and e are open, its a, s, 6 and 9 are fairly closed.</p>
+  </div>
+</section>
+
+<section id="design" aria-labelledby="design-h">
+  <div class="wrap">
+    <p class="kicker">Design</p>
+    <h2 id="design-h">Simple, square, high in the waist</h2>
+    <p class="section-lede">Six ideas shape every character. Together they give Sauuna its look: plain, upright and a little technical, with soft corners.</p>
+    <div class="ideas">
+      <div class="idea">
+        <div class="show"><!-- drawn: curves --><svg viewBox="0 0 585.9 180" role="img" aria-label="O, o, S, 8 and D in Sauuna, with a circle drawn over the O"><text x="14" y="155" font-size="185.7" class="letters">OoS8D</text><circle class="guide" cx="76.4" cy="90" r="65"/></svg><!-- /drawn --></div>
+        <div><h3>Squarish curves</h3><p>The rounds are neither circles nor boxes. Their sides and tops run nearly straight, so each letter fills its space, and the inside stays open.</p></div>
+      </div>
+      <div class="idea">
+        <div class="show"><!-- drawn: pen --><svg viewBox="0 0 574.8 180" role="img" aria-label="H, a, m, c and 5 in Sauuna, with the path of the pen drawn inside the strokes"><text x="14" y="155" font-size="185.7" class="letters">Hamc5</text><path class="pen" d="M30.9 148.5L30.9 31.5M109.2 148.5L109.2 31.5M30.9 78.3L109.2 78.3M143.6 68.3L143.8 67.2L144 66.1L144.6 64.4L145.3 62.9L146.2 61.7L147.3 60.7L148.6 59.8L150.1 59.1L151.9 58.5L152.9 58.3L154.1 58L155.4 57.9L156.9 57.7L158.7 57.6L161 57.6L164.3 57.5L175.3 57.5L179.9 57.5L187 57.5L190.1 57.6L192.2 57.6L194 57.8L195.5 57.9L196.8 58.1L197.9 58.3L198.9 58.5L199.9 58.8L201.5 59.5L202.8 60.3L204 61.2L205 62.4L205.8 63.7L206.4 65.4L206.7 66.3L206.9 67.3L207.1 68.5L207.3 69.7L207.4 71.2L207.6 73L207.6 75.2L207.7 78.3L207.7 89.6L207.7 148.5L175.3 148.5M207.7 121L207.7 99.8L207.7 98.2L207.7 96.9L207.6 95.7L207.4 94.7L206.9 94L206 93.6L204.9 93.5L203.6 93.5L202.1 93.4L200.3 93.4L175.3 93.4L167.6 93.4L165.5 93.5L163.9 93.5L162.7 93.5L160.8 93.5L159.2 93.5L157.9 93.6L156.8 93.7L155.3 93.8L154 93.9L152.8 94.1L151.8 94.3L150.6 94.6L149.5 95L148.5 95.4L147.6 95.9L146.9 96.5L146.2 97.1L145.6 97.8L145 98.6L144.6 99.4L144.2 100.4L143.8 101.5L143.5 102.8L143.4 103.9L143.2 105.2L143.1 106.7L143 107.9L143 109.4L143 111.3L143 112.6L143 114.4L143 121L143 127.5L143 129.4L143 130.7L143 132.6L143 134L143.1 135.2L143.2 136.8L143.4 138L143.5 139.1L143.8 140.4L144.2 141.5L144.6 142.5L145 143.4L145.6 144.2L146.2 144.9L146.9 145.5L147.6 146L148.5 146.5L149.5 146.9L150.6 147.3L151.8 147.6L152.8 147.8L154 148L155.3 148.2L156.8 148.3L157.9 148.4L159.2 148.4L160.8 148.4L162.7 148.5L163.9 148.5L165.5 148.5L167.6 148.5L175.3 148.5L200.3 148.5L202.1 148.5L203.3 148.5L204.6 148.5L205.7 148.4L206.7 148.1L207.3 147.5L207.6 146.5L207.7 145.2L207.7 143.7L207.7 142.2ZM241.5 148.5L241.5 57.5L267.4 57.5M241.5 103L241.5 67.9L241.5 66.3L241.5 64.7L241.5 63.3L241.5 61.9L241.6 60.7L241.7 59.6L242 58.6L242.6 57.9L243.5 57.6L244.6 57.5L246 57.5L247.4 57.5L267.4 57.5L273.6 57.5L275.3 57.5L276.5 57.5L278.3 57.6L279.7 57.6L280.8 57.7L282.3 57.9L283.5 58.1L284.5 58.3L285.4 58.6L286.5 59.1L287.4 59.6L288.3 60.2L289 61L289.7 61.8L290.3 62.8L290.8 63.8L291.2 64.7L291.5 65.6L291.8 66.7L292.1 67.8L292.3 69L292.6 70.4L292.7 71.9L292.8 73L292.9 74.2L293 75.5L293.1 76.9L293.2 78.5L293.2 80.4L293.3 82.5L293.3 83.8L293.3 85.3L293.3 87L293.3 89.1L293.3 92.1L293.3 103L293.3 148.5M293.3 103L293.3 67.9L293.3 66.3L293.3 64.7L293.3 63.3L293.3 61.9L293.4 60.7L293.5 59.6L293.8 58.6L294.4 57.9L295.3 57.6L296.4 57.5L297.8 57.5L299.2 57.5L319.2 57.5L325.4 57.5L327.1 57.5L328.3 57.5L330.1 57.6L331.5 57.6L332.6 57.7L334.1 57.9L335.3 58.1L336.3 58.3L337.2 58.6L338.3 59.1L339.3 59.6L340.1 60.2L340.8 61L341.5 61.8L342.1 62.8L342.7 63.8L343 64.7L343.3 65.6L343.6 66.7L343.9 67.8L344.1 69L344.4 70.4L344.5 71.9L344.7 73L344.8 74.2L344.8 75.5L344.9 76.9L345 78.5L345 80.4L345.1 82.5L345.1 83.8L345.1 85.3L345.1 87L345.1 89.1L345.1 92.1L345.1 103L345.1 148.5M437.1 67.3L436.7 66.2L436.4 65.2L436 64.3L435.6 63.5L435.1 62.7L434.6 62L434 61.3L432.7 60.2L432 59.7L431.2 59.3L430.4 58.9L429.4 58.6L428.3 58.3L427.1 58L425.7 57.8L424.1 57.7L422 57.6L419 57.5L408.7 57.5L404.8 57.5L398 57.5L395.2 57.6L393.2 57.7L391.6 57.9L390.2 58.1L389 58.3L387.9 58.6L387 59L386.1 59.3L385.4 59.8L384.7 60.3L383.4 61.4L382.8 62.1L382.3 62.8L381.9 63.6L381.4 64.4L381.1 65.3L380.7 66.3L380.4 67.4L380.1 68.6L379.8 69.9L379.6 71.4L379.4 73L379.3 74.8L379.1 76.9L379 79.4L379 82.6L378.9 87L378.9 103L378.9 119L379 123.4L379 126.6L379.1 129.1L379.3 131.2L379.4 133L379.6 134.6L379.8 136.1L380.1 137.4L380.4 138.6L380.7 139.7L381.1 140.7L381.4 141.6L381.9 142.4L382.3 143.2L382.8 143.9L383.4 144.6L384.7 145.7L385.4 146.2L386.1 146.7L387 147L387.9 147.4L389 147.7L390.2 147.9L391.6 148.1L393.2 148.3L395.2 148.4L398 148.5L404.8 148.5L408.7 148.5L419 148.5L422 148.4L424.1 148.3L425.7 148.2L427.1 148L428.3 147.7L429.4 147.4L430.4 147.1L431.2 146.7L432 146.3L432.7 145.8L434 144.7L434.6 144L435.1 143.3L435.6 142.5L436 141.7L436.4 140.8L436.7 139.8L437.1 138.7M543.9 31.5L475.6 31.5L475.6 83.4L476.7 82.2L478 81.2L479.5 80.3L480.4 79.9L481.4 79.6L482.4 79.3L483.6 79.1L484.9 78.9L486.3 78.7L488 78.5L490 78.4L492.6 78.4L496.4 78.3L508.1 78.3L515 78.3L521.4 78.3L524.6 78.4L527 78.5L528.9 78.6L530.5 78.8L531.9 78.9L533.1 79.2L534.2 79.4L535.3 79.7L536.2 80.1L537 80.5L538.5 81.3L539.8 82.4L540.8 83.6L541.7 85.1L542.1 85.9L542.4 86.8L542.7 87.8L543 89L543.2 90.2L543.4 91.6L543.6 93.2L543.7 95.1L543.8 97.4L543.9 100.7L543.9 108L543.9 113.4L543.9 125.3L543.8 128.9L543.7 131.3L543.6 133.3L543.5 134.9L543.3 136.4L543.1 137.6L542.8 138.7L542.5 139.8L542.2 140.7L541.8 141.5L540.9 143L539.9 144.3L538.6 145.4L537.2 146.3L536.3 146.7L535.4 147L534.4 147.3L533.4 147.6L532.1 147.8L530.8 148L529.2 148.2L527.4 148.3L525.2 148.4L522.2 148.5L517 148.5L508.1 148.5L497.5 148.5L493.2 148.5L490.5 148.4L488.4 148.3L486.6 148.1L485.1 148L483.8 147.8L482.6 147.5L481.6 147.2L480.6 146.9L479.7 146.6L478.9 146.2L477.4 145.3L476.2 144.2L475.2 142.9L474.4 141.3L474 140.5L473.7 139.5L473.4 138.5L473.1 137.3L472.9 136"/></svg><!-- /drawn --></div>
+        <div><h3>One pen</h3><p>Every stroke is drawn with one round pen of one width. There are no thin parts for blur to swallow, and nothing is added for ornament.</p></div>
+      </div>
+      <div class="idea">
+        <div class="show"><!-- drawn: waist --><svg viewBox="0 0 664 180" role="img" aria-label="B, E, H, S, 8 and 9 in Sauuna, with a line through the middles of all but the 9, above the half-way line"><text x="14" y="155" font-size="185.7" class="letters">BEHS89</text><line class="guide" x1="4" x2="660" y1="78.3" y2="78.3"/><line class="guide quiet" x1="4" x2="660" y1="90" y2="90"/></svg><!-- /drawn --></div>
+        <div><h3>A high waist</h3><p>The middles of most capitals and figures meet on one line, three fifths of the way up. The 8 gets a small top on a large base; the 9 is the other way round, so the two are easy to tell apart.</p></div>
+      </div>
+      <div class="idea">
+        <div class="show"><!-- drawn: lowercase --><svg viewBox="0 0 535.9 180" role="img" aria-label="H, x, o, e and n in Sauuna, with a line on top of the lowercase, at four fifths of the capital"><text x="14" y="155" font-size="185.7" class="letters">Hxoen</text><line class="guide" x1="4" x2="531.9" y1="51" y2="51"/><line class="guide quiet" x1="4" x2="531.9" y1="25" y2="25"/><line class="guide quiet" x1="4" x2="531.9" y1="155" y2="155"/></svg><!-- /drawn --></div>
+        <div><h3>A tall lowercase</h3><p>Small letters stand four fifths as high as the capitals. In a line of the same height, they are drawn larger than in most typefaces.</p></div>
+      </div>
+      <div class="idea">
+        <div class="show dark"><!-- drawn: figures --><svg viewBox="0 0 373 252" role="img" aria-label="10:48 above 11:11 in Sauuna: every figure stands in a column of the same width"><line class="column" x1="20" x2="20" y1="8" y2="246"/><line class="column" x1="94.5" x2="94.5" y1="8" y2="246"/><line class="column" x1="169" x2="169" y1="8" y2="246"/><line class="column" x1="204" x2="204" y1="8" y2="246"/><line class="column" x1="278.5" x2="278.5" y1="8" y2="246"/><line class="column" x1="353" x2="353" y1="8" y2="246"/><text x="20" y="112" font-size="131.4" fill="#fff">10:48</text><text x="20" y="232" font-size="131.4" fill="#f2803f">11:11</text></svg><!-- /drawn --></div>
+        <div><h3>Figures of one width</h3><p>A 1 takes as much room as an 8. Numbers line up under each other, and a clock keeps its place when its figures change.</p></div>
+      </div>
+      <div class="idea">
+        <div class="show"><!-- drawn: pairs --><svg viewBox="0 0 500 226" role="img" aria-label="Pairs that are easily confused, in Sauuna: capital I and small l; O and 0; 6 and b; c l and d"><text x="97.6" y="95" font-size="111.4" class="letters">Il</text><text x="301" y="95" font-size="111.4" class="letters">O0</text><text x="68.1" y="209" font-size="111.4" class="letters">6b</text><text x="299.2" y="209" font-size="111.4" class="letters">cld</text></svg><!-- /drawn --></div>
+        <div><h3>Look-alikes</h3><p>The capital I has bars where the small l is a plain stem. The 0 is narrower than the O, and the 6 curls over where the b stands straight. The c and l stand two strokes apart, where the d is closed.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="characters" aria-labelledby="characters-h">
+  <div class="wrap">
+    <p class="kicker">Characters</p>
+    <h2 id="characters-h">The whole set</h2>
+    <div class="set">
+      <div><p class="sa" lang="en"><span>ABCDEFGHIJKLM</span><span>NOPQRSTUVWXYZ</span><span>ÄÖÜ</span></p><p class="note">Capitals: squarish, built from few strokes, most of their bars and joints high; plain dots on Ä, Ö and Ü.</p></div>
+      <div><p class="sa" lang="en"><span>abcdefghijklm</span><span>nopqrstuvwxyz</span><span>äöü</span></p><p class="note">Lowercase: tall, with the arches of h, m and n and the bowls of u and y springing from the stems at one height. The arm of r springs higher.</p></div>
+      <div><p class="sa">0123456789</p><p class="note">Figures: every figure one width.</p></div>
+      <div><p class="sa marks"><span>.,:;…!?</span><span>'"′()</span><span>-–+×/%°·</span></p></div>
+      <div><label class="note" for="try">Try it: type your own words.</label><input class="try" id="try" value="Löyly 86°" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="try-note"><p class="note" id="try-note">Characters that Sauuna does not have appear in another typeface.</p></div>
+    </div>
   </div>
 </section>
 
@@ -241,13 +286,12 @@ footer a:hover { color: var(--accent); }
   <div class="wrap">
     <p class="kicker">Download</p>
     <h2 id="download-h">Free, under the Open Font License</h2>
-    <p>Sauuna is free under the SIL Open Font License 1.1, with Sauuna as a Reserved Font Name: use it, embed it in apps, paid ones included, change it and share it; a changed version takes another name.</p>
-    <!-- Rewritten by #8's second part, at the release, with the Download link. -->
-    <p>The first release, 0.1.0, brings <code>Sauuna-Regular.ttf</code> for apps and watch pipelines and <code>Sauuna-Regular.woff2</code> for the web, in one zip with the licence and a specimen.</p>
+    <p>Use it, embed it in apps, paid ones included, change it and share it. A changed version takes another name.</p>
+    <p>The download holds the font for apps and desktops (<code>Sauuna-Regular.ttf</code>) and for the web (<code>Sauuna-Regular.woff2</code>), with its licence.</p>
     <div class="cta">
-      <p class="soon">Download <span>with release 0.1.0</span></p>
-      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">Licence <small>OFL 1.1</small></a>
-      <a class="btn btn-ghost" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
+      <a class="btn" href="https://github.com/wkusnierczyk/sauuna/releases/latest">Download <small>GitHub</small></a>
+      <a class="btn" href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">Licence <small>OFL 1.1</small></a>
+      <a class="btn" href="https://github.com/wkusnierczyk/sauuna">Source <small>GitHub</small></a>
     </div>
   </div>
 </section>
@@ -256,10 +300,12 @@ footer a:hover { color: var(--accent); }
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/wkusnierczyk/sauuna">wkusnierczyk/sauuna</a> on GitHub. Made first for the sauna watch app, <a href="https://github.com/wkusnierczyk/garmin-sauna-app">garmin-sauna-app</a>.</p>
-    <p>Copyright 2026 Wacław Kuśnierczyk. The font and the specimen: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">SIL Open Font License 1.1</a>. This page: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/LICENSE">MIT License</a>. The logo: all rights reserved.</p>
-    <p>Text set in <a href="fonts/AtkinsonHyperlegible-OFL.txt">Atkinson Hyperlegible</a>, by the Braille Institute, under the SIL Open Font License 1.1.</p>
+    <p>Copyright 2026 Wacław Kuśnierczyk. The font and the diagrams: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">SIL Open Font License 1.1</a>. This page: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/LICENSE">MIT License</a>. The logo: all rights reserved.</p>
+    <p>Running text set in <a href="fonts/AtkinsonHyperlegible-OFL.txt">Atkinson Hyperlegible</a>, by the Braille Institute, under the SIL Open Font License 1.1.</p>
   </div>
 </footer>
+<script>
+document.getElementById('fog').addEventListener('input', (e) => e.target.closest('.glass').style.setProperty('--fog', e.target.value / 100));
+</script>
 </body>
 </html>
