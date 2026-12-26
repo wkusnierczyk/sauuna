@@ -18,20 +18,19 @@ The logo above is artwork, drawn once: its steaming u's are the logo's, not the 
 
 ## Status
 
-**Release 0.1.0 is in progress; there is nothing to download yet.** The glyph lab draws the whole character
-set of the release and exports it to the font's spec, and `make font` builds the font files from that
-([Build](#build)). Their shapes may still change before the release.
+**Release 0.1.0 is the first.** While the version is 0.x, the shapes may still change from one release to the next;
+[`FONTLOG.txt`](FONTLOG.txt) says what did.
 
-Release 0.1.0 is planned to ship one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
+It has one Regular weight, as `Sauuna-Regular.ttf` (for apps, and for
 converting to a watch's bitmap fonts) and `Sauuna-Regular.woff2` (for the web), with `A`–`Z`, `a`–`z`,
 `Ä Ö Ü`, `ä ö ü`, `0`–`9`, the space, and the punctuation a watch shows (`: · - + / % °` and
 thirteen more; the full list is in [`design/design.md`](design/design.md#121-release-010) §12.1). Not in it:
 `ß`, accents other than the umlauts, `& @ #` and other symbols, curly quotes, a Bold, kerning.
 
-- **Download:** once it is out, from the repository's
-  [releases](https://github.com/wkusnierczyk/sauuna/releases), as `Sauuna-0.1.0.zip`: the two fonts,
+- **Download:** from the
+  [latest release](https://github.com/wkusnierczyk/sauuna/releases/latest), as `Sauuna-0.1.0.zip`: the two fonts,
   the licence, a changelog, a README on installing and using the font, and a specimen.
-- **Product page:** from the release on, at <https://wkusnierczyk.github.io/sauuna/>: the font itself, what shapes it, and a line to type in.
+- **Product page:** <https://wkusnierczyk.github.io/sauuna/>: the font itself, what shapes it, and a line to type in.
 
 ## What makes it legible
 

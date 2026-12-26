@@ -1,8 +1,8 @@
 # Sauuna. Design
 
-Status: Draft  
-Version: 0.5  
-Date: 2026-12-25  
+Status: Released as 0.1.0  
+Version: 0.6  
+Date: 2026-12-26  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/sauuna  
 First user: the sauna app, wkusnierczyk/garmin-sauna-app  
@@ -198,7 +198,7 @@ Under `site/`, the product page: `site/fonts/` holds Sauuna, under the OFL (`sit
 
 ### 12.1 Release 0.1.0
 
-The first release, for the sauna app first and for anyone else under the OFL.
+Released on 2026-12-26: the first release, for the sauna app first and for anyone else under the OFL.
 
 - **Shapes:** Take A (`design/takes/take-a.json`), with the umlauts of §5.
 - **Characters:** `A`–`Z`; `a`–`z`; `Ä Ö Ü`; `ä ö ü`; `0`–`9`; and what the sauna app shows: space `: · - + / % °` and `. , ; ! ? ' " ( ) ′ × … –`. The no-break space (U+00A0) is mapped to the space's glyph; it is not a character of the lab or the spec.
@@ -247,7 +247,7 @@ It loads the font as built from the spec, the same bytes as the release's WOFF2,
 
 ### 12.4 Going public
 
-The repository is private until 0.1.0 and public from its release (owner, 2026-12-19): GitHub Pages and public release downloads need it. Before the switch: no secrets, no Claude session links in the history (none on 2026-12-19), the licence files in place, and `main` protected once the plan allows it.
+The repository was private until 0.1.0 and is public from its release (owner, 2026-12-19): GitHub Pages and public release downloads need it. Before the switch: no secrets, no Claude session links in the history (none on 2026-12-19), the licence files in place, and `main` protected once the plan allows it.
 
 ## 13. References
 
