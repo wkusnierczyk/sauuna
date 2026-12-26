@@ -138,3 +138,10 @@ pictures are redrawn.
 And from 2026-12-25 (#11), every take also draws `Ä Ö Ü`: `A O U` with their lowercase's two dots, as high above the cap height
 as the `i`'s is above the x-height (`design.md` §5), and dots whatever `steam` says. No setting is new, and no other glyph
 changes.
+
+And a glyph fix (#47), in the takes with `join` below 1, so in Take A: the notch in the outline beside a stem's round end, where
+an arch or a bowl leaves it (`a b d g m n p q r u ä ü`), is closed. The curve came short of its line there by up to 0.0015 of the cap
+height (2 units of the font's 2000); a flat line in the skeleton now fills it, up to `join` 0.5, and less of it from there to 1,
+where the notch is asked for and stays. In every take, `k`'s leg starts on the middle line of its arm, along the same line, so
+its end no longer pokes through, and the comma's tail starts a little further inside its dot, which fills the dent
+between them (`,` and `;`). No setting, width, height, spacing or other shape changes. The logo's two u's, drawn by `logo/`, close their joints the same way.

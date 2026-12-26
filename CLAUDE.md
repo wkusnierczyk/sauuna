@@ -116,7 +116,11 @@ distributions install them themselves), then:
   terminals and with taper, no glyph's drawn ink passes its advance (the check can name known ones; there are
   none). And `r`, whose arm springs higher than `n`'s arch on purpose, keeps rules of its own
   (#38) at the ends of every control that shapes it: its ink inside its box, its arm turned down and clear of the
-  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. It
+  stem wherever `n`'s counter is open, its notch no deeper than `n`'s, itself no wider than `n`. And the joints of
+  a stem's round end and a curve (`a b d g m n p q r u ä ü`) are clean (#47) with Joins at 0.5 and below, under every preset and
+  at the ends of the controls: the ink's edge is on its line from the stem's end to the curve's middle (flat terminals: it
+  never dips); Joins at 1 still leaves its notch; `k`'s leg starts on its arm's middle line; no dent between the comma's dot and
+  its tail. It
   needs no network: the Google Fonts stylesheet is answered with an empty one, any other non-file request
   fails the check, and Chromium resolves no host names, so the lab's preconnect hints open no
   connection either.
@@ -151,7 +155,12 @@ distributions install them themselves), then:
   `logo/take-a-logo.json` is that file, it draws `logo/`'s SVGs and PNGs and the lab's copy of the logo byte
   for byte (they did on macOS, Linux arm64 and Linux amd64), and each of its controls changes the drawing
   and leaves the whole page redrawn, ink on every canvas and nothing on its problem line; and the controls are
-  the settings file's keys.
+  the settings file's keys. And the logo's edges are smooth (#49): no path of the SVG turns by 1° or more but at a corner of
+  the lab's, its letters' lines are the lab's, compared both ways, and each wave is one outline, that of a pen thinning evenly along a sine,
+  reckoned apart from `logo.js`, both to 0.03 of a unit (742 to the
+  logo's width); so too at the ends of the logo's controls and of the lab's that shape its letters; and a square put on a letter, a corner in a
+  wave, a stroke painted twice and waves too wide are seen. The SVG is two paths, the letters' strokes and the steam: as paths of their own,
+  strokes that overlap look heavier along an edge they share.
   The site check, `make check-site` (`node tools/specimen.mjs --check`, after `make font`): what `make site` would write now goes into
   `build/site-check/` and must equal what `site/` holds byte for byte: the font just built, so a stale one fails, its licence,
   `site/index.html` with its diagrams, the logo's SVG and the favicons; the JPEG preview is compared as a picture, shrunk 8 times,
