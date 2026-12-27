@@ -17,7 +17,7 @@ in this folder), are under neither the SIL Open Font License nor the MIT licence
 
 Shown elsewhere: the product page's logo, favicons and link preview (`../site/img/`, drawn by
 `../tools/specimen.mjs`, `make site`; its `sauuna-logo.svg` has the same paths, the colours following the page's
-light or dark scheme), and a copy of `sauuna-logo.svg` in the glyph lab (`../design/mocks/glyphs.html`), for its
+light or dark scheme), the picture at the README's head (`../docs/img/hero.png`, drawn by the same), and a copy of `sauuna-logo.svg` in the glyph lab (`../design/mocks/glyphs.html`), for its
 dials and its head. They are the logo's too: all rights reserved.
 
 ## Try settings

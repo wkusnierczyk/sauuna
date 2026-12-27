@@ -78,13 +78,13 @@ check-logo: node_modules/.package-lock.json
 	node tools/logo.mjs --check
 
 # The product page's parts that come from the font and the logo (tools/specimen.mjs): the font just built, with its licence, the
-# diagrams in site/index.html, from the spec, the logo, the favicons and the link preview. Run it after any change to the font,
+# diagrams in site/index.html, from the spec, the logo, the favicons and the link preview; and the README's picture, docs/img/hero.png. Run it after any change to the font,
 # its spec or the logo, and commit what it writes.
 site: node_modules/.package-lock.json font
 	node tools/specimen.mjs
 
 # The committed site/ holds the font as built now, byte for byte, and the diagrams, the logo and the favicons as they are drawn
-# now; the link preview is compared as a picture (its bytes differ by platform). And the page opens from disk, needs nothing
+# now; the link preview and the README's picture are compared as pictures (their bytes differ by platform). And the page opens from disk, needs nothing
 # from other sites, fits a phone and shows the font's whole set.
 check-site: node_modules/.package-lock.json font
 	node tools/specimen.mjs --check
