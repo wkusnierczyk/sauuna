@@ -37,7 +37,7 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
   (`logo/`, the product page, the README's picture, the copy in the lab's block `wordmark`), with its drawing code and settings
   (`logo/`): all rights reserved. Under `site/`: in `site/fonts/`, Sauuna under the OFL and
-  Atkinson Hyperlegible, © Braille Institute, under its own OFL (each with its licence file beside it); the diagrams in
+  Noto Sans SemiCondensed, © The Noto Project Authors, under its own OFL (each with its licence file beside it); the diagrams in
   `site/index.html`, generated from the spec, under the OFL; the logo's files in `site/img/` all rights reserved; the rest MIT.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
   repository is public from 0.1.0 on.
@@ -199,7 +199,8 @@ distributions install them themselves), then:
 - **`README.md` is the front page, and short** (owner, 2026-12-27): what the font is, its characters, how to use it. The lab, the build, the layout and the licences
   file by file are in `docs/development.md`; a change to them goes there.
 - **What the page says:** the font alone. No sauna app or other app, none of our tools, no lab, no Take A (the owner's wish), and no claim that
-  Sauuna was tested. Its design and words are the owner's (2026-12-25).
+  Sauuna was tested. Its design and words are the owner's (2026-12-25); titles in Sauuna, running text in Noto Sans
+  SemiCondensed, never Sauuna in paragraphs (2026-12-27).
 - The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`
   and on demand, once Pages is enabled with the source GitHub Actions. Enable it after the switch to
   public and before the owner's fast-forward of `main`, so that push deploys the page:
