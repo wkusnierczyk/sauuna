@@ -126,6 +126,13 @@ const siteLogo = logo.replaceAll(`stroke="${SCHEME.light.ink}"`, 'class="ink"').
     'licence: https://github.com/wkusnierczyk/sauuna/blob/main/logo/README.md -->\n' +
     `<style>${colours(SCHEME.light)}@media (prefers-color-scheme:dark){${colours(SCHEME.dark)}}</style>\n<title>`);
 
+// The logo's SVG in a place of its own in a picture.
+function placed(svg, x, y, width, height) {
+  const size = / width="\d+" height="\d+"/;
+  if (!size.test(svg)) throw new Error("the logo's SVG does not begin with its width and height");
+  return svg.replace(size, ` x="${x}" y="${y}" width="${width}" height="${height}"`);
+}
+
 // The link preview: on the page's light ground the logo, and two lines in the font under it.
 function preview(font) {
   const lines = ['A typeface for reading a watch in the sauna', 'löyly · 86° · 12:47'];
@@ -133,14 +140,15 @@ function preview(font) {
   const middle = (t, y, colour) => setText(t, 600 - starts(t).at(-1) * cap / 2, y, cap, `fill="${colour}"`);
   return `<style>@font-face{font-family:Sauuna;src:url(data:font/woff2;base64,${font.toString('base64')})}body{margin:0;background:#f5f3f0}` +
     'svg{display:block}text{font-family:Sauuna;text-rendering:geometricPrecision}</style><svg width="1200" height="630">' +
-    logo.replace(/ width="\d+" height="\d+"/, ' x="247" y="78" width="706" height="330"') +
+    placed(logo, 247, 78, 706, 330) +
     `${middle(lines[0], 500, SCHEME.light.ink)}${middle(lines[1], 572, '#6b6259')}</svg>`;
 }
 
 // The README's picture: on the logo's dark ground, which suits a light page and a dark one, the logo, a line in the font and
 // the watch of the page's head, fogged.
 function hero(font) {
-  const { ink } = SCHEME.dark, dial = text('site/index.html').match(/<div class="dial">\s*<svg[^>]*>([^]*?)<\/svg>/)[1];
+  const { ink } = SCHEME.dark, dial = text('site/index.html').match(/<div class="dial">\s*<svg[^>]*>([^]*?)<\/svg>/)?.[1];
+  if (!dial) throw new Error('site/index.html has no watch, <div class="dial"> with an <svg> in it, for the README\'s picture');
   return `<style>@font-face{font-family:Sauuna;src:url(data:font/woff2;base64,${font.toString('base64')})}body{margin:0}` +
     'svg{display:block}text{font-family:Sauuna;text-rendering:geometricPrecision}</style><svg width="1280" height="520"><defs>' +
     '<clipPath id="glass"><circle cx="208" cy="208" r="208"/></clipPath>' +
@@ -148,7 +156,7 @@ function hero(font) {
     '<radialGradient id="haze" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".16"/>' +
     '<stop offset="1" stop-color="#dce4eb" stop-opacity=".09"/></radialGradient></defs>' +
     '<rect width="1280" height="520" rx="24" fill="#1b1815"/>' +
-    text('logo/sauuna-logo-on-dark.svg').replace(/ width="\d+" height="\d+"/, ' x="80" y="92" width="520" height="243"') +
+    placed(text('logo/sauuna-logo-on-dark.svg'), 80, 92, 520, 243) +
     setText('For reading a watch in the sauna', 86, 418, 26.6, `fill="${ink}"`) +
     '<g transform="translate(784 64) scale(.9423)"><circle cx="208" cy="208" r="222" fill="#4a443d"/>' +
     '<circle cx="208" cy="208" r="220" fill="#2a2622"/><circle cx="208" cy="208" r="208"/>' +
@@ -208,20 +216,20 @@ async function picture(content, width, height, scale, options) {
   return page.screenshot(options);
 }
 
-// The largest difference between two pictures of one size, each shrunk 8 times.
+// The largest difference between two pictures of one size, each shrunk 8 times; Infinity when one is no picture, or of another size.
 async function difference(a, b, [width, height]) {
   const page = await open();
   return page.evaluate(async ({ pictures, width, height }) => {
     const w = Math.floor(width / 8), h = Math.floor(height / 8);
     const [p, q] = await Promise.all(pictures.map(async (b64) => {
-      const bitmap = await createImageBitmap(await (await fetch(`data:;base64,${b64}`)).blob());
-      if (bitmap.width !== width || bitmap.height !== height) throw new Error(`a picture is ${bitmap.width} x ${bitmap.height}, not ${width} x ${height}`);
+      const bitmap = await createImageBitmap(await (await fetch(`data:;base64,${b64}`)).blob()).catch(() => null);
+      if (bitmap?.width !== width || bitmap.height !== height) return null;
       const context = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
       context.imageSmoothingQuality = 'high';
       context.drawImage(bitmap, 0, 0, w, h);
       return context.getImageData(0, 0, w, h).data;
     }));
-    return p.reduce((most, v, i) => Math.max(most, Math.abs(v - q[i])), 0);
+    return !p || !q ? Infinity : p.reduce((most, v, i) => Math.max(most, Math.abs(v - q[i])), 0);
   }, { pictures: [a, b].map((data) => data.toString('base64')), width, height });
 }
 

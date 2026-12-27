@@ -43,7 +43,8 @@ make check   # the checks: that the glyph lab loads and draws every glyph of the
              # that the bundle holds what it should, and its texts are true to it,
              # that logo/ is what the logo's code and settings draw now,
              # and that the product page in site/ has the font as built, its diagrams and the logo as they are now,
-             # and opens with nothing from other sites, and the README's picture too;
+             # and opens with nothing from other sites,
+             # and that the README's picture is what the font, the logo and the page's watch give now;
              # characters that differ are drawn in build/differences/
 make spec    # export the font's spec, font/sauuna.json, from the lab, after a change to the shapes
 make logo    # redraw the logo's files, after a deliberate change to the logo; then make site

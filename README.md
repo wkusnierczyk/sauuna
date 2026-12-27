@@ -29,6 +29,8 @@ One style, Regular, with 89 characters:
 - **Figures:** `0`–`9`
 - **Marks:** `: · - + / % ° . , ; ! ? ' " ( ) ′ × … –`, and the space
 
+The logo is a drawing: in the font, `u` is plain and has no steam.
+
 Not in it yet: `ß`, other accents, `& @ #` and other symbols, curly quotes, a Bold, kerning.
 
 ## Use
@@ -47,9 +49,9 @@ README on installing it and using it in apps.
   ```
 
 - **On a watch** that reads bitmap fonts, as Garmin's do: convert the TTF with
-  [`garmin-font-scaler`](https://github.com/wkusnierczyk/garmin-font-scaler), which makes the sizes for every screen of a Connect IQ
-  app, or with [`ttf2bmp`](https://github.com/wkusnierczyk/ttf2bmp), for the sizes you name. A converted font is a changed version, so
-  give it another name.
+  [`garmin-font-scaler`](https://github.com/wkusnierczyk/garmin-font-scaler), for every screen size your Connect IQ app lists, or with
+  [`ttf2bmp`](https://github.com/wkusnierczyk/ttf2bmp), for the sizes you name. A converted font is a changed version and needs another
+  name: rename the TTF first, since both tools name their files after it.
 
 While the version is 0.x, shapes may still change from one release to the next; the [font log](FONTLOG.txt) says what did.
 Bugs and wishes are welcome as [issues](https://github.com/wkusnierczyk/sauuna/issues).
@@ -64,7 +66,8 @@ Bugs and wishes are welcome as [issues](https://github.com/wkusnierczyk/sauuna/i
 Copyright 2026 Wacław Kuśnierczyk.
 
 - **The font** and its sources: the [SIL Open Font License 1.1](OFL.txt). Use it, embed it in apps, paid ones included, change it and
-  share it, but don't sell it by itself. A changed version takes another name.
+  share it, but don't sell it by itself. Include the copyright line and `OFL.txt` with it. A changed version takes another name and
+  stays under the same licence.
 - **The code:** [MIT](LICENSE).
 - **The logo:** all rights reserved.
 

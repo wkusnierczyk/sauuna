@@ -225,7 +225,7 @@ Sauuna-0.1.0/
   specimen.png       every character, and a sample at watch sizes
 ```
 
-The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, which is for the repository, not the font). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes. These texts are for anyone who downloads the font: they do not speak of the sauna app or of the tools the font is made with (the owner's wish).
+The text files come from the repository: `OFL.txt` and `FONTLOG.txt` from its root, `README.txt` from `bundle/README.txt` (kept apart from the repository's `README.md`, its front page on GitHub). `LICENSE` (MIT, §10) stays out of the bundle: the bundle holds no code. A release's FONTLOG entry is written while its work goes on, marked unreleased, and dated in the release PR; the GitHub release takes the entry as its notes. These texts are for anyone who downloads the font: they do not speak of the sauna app or of the tools the font is made with (the owner's wish).
 
 A tag `v<version>` on `main` publishes the release (`.github/workflows/release.yml`), after every check has passed on it. A tag that is not the file `VERSION`'s or not on `main`, or an entry not yet dated, is refused.
 
