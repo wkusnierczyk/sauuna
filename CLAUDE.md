@@ -35,7 +35,7 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   anything generated from them under the OFL 1.1 with "Sauuna" reserved (`OFL.txt`); all other
   code, wherever it lives (`tools/`, the generator in it, `Makefile`, workflows), and everything else (the rest
   of `site/`, `README.md`, `CLAUDE.md`, ...) under MIT (`LICENSE`); except the logo, wherever it appears
-  (`logo/`, the product page, the copy in the lab's block `wordmark`), with its drawing code and settings
+  (`logo/`, the product page, the README's picture, the copy in the lab's block `wordmark`), with its drawing code and settings
   (`logo/`): all rights reserved. Under `site/`: in `site/fonts/`, Sauuna under the OFL and
   Atkinson Hyperlegible, © Braille Institute, under its own OFL (each with its licence file beside it); the diagrams in
   `site/index.html`, generated from the spec, under the OFL; the logo's files in `site/img/` all rights reserved; the rest MIT.
@@ -162,9 +162,9 @@ distributions install them themselves), then:
   wave, a stroke painted twice and waves too wide are seen. The SVG is two paths, the letters' strokes and the steam: as paths of their own,
   strokes that overlap look heavier along an edge they share.
   The site check, `make check-site` (`node tools/specimen.mjs --check`, after `make font`): what `make site` would write now goes into
-  `build/site-check/` and must equal what `site/` holds byte for byte: the font just built, so a stale one fails, its licence,
-  `site/index.html` with its diagrams, the logo's SVG and the favicons; the JPEG preview is compared as a picture, shrunk 8 times,
-  since its bytes and the edges of its letters differ between platforms, closely enough that another spacing or shape shows.
+  `build/site-check/` and must equal what is committed byte for byte: the font just built, so a stale one fails, its licence,
+  `site/index.html` with its diagrams, the logo's SVG and the favicons; the JPEG preview and the README's `docs/img/hero.png` are compared as pictures, shrunk 8 times,
+  since their bytes and the edges of their letters differ between platforms, closely enough that another spacing or shape shows.
   Then the page opens from disk at 360 px, light and dark, is scrolled to its end and its slider moved: no error, no request or hint (`preconnect`)
   to another site, no sideways scrolling, the fog changes, the font loads, the rows under Characters hold the spec's characters, no more and no
   fewer, and its own files, its anchors and the `og:image` are there. So a change to the shapes fails `make check` until
@@ -194,8 +194,10 @@ distributions install them themselves), then:
   either: `site/fonts/Sauuna-Regular.woff2`, the font it has `make font` build, with `OFL.txt` beside it; the diagrams of the
   page's design section, drawn from `font/sauuna.json` into `site/index.html` between `<!-- drawn: <name> -->` and `<!-- /drawn -->` (edit the
   rest of the page by hand, never those); the logo, `logo/sauuna-logo.svg` with its colours following the page's scheme; the
-  favicons, by `logo/logo.html`; and the 1200×630 link preview, the logo and two lines set in the font. It writes only the files whose bytes
-  changed: commit them all, but the preview when a run on another platform changed nothing else. After a change to the shapes: `make spec`, `make logo` if `s a n` changed, `make site`.
+  favicons, by `logo/logo.html`; the 1200×630 link preview, the logo and two lines set in the font; and the README's picture, `docs/img/hero.png`, the logo, a line in the font and the page's watch, fogged. It writes only the files whose bytes
+  changed: commit them all, but the preview and the README's picture when a run on another platform changed nothing else. After a change to the shapes: `make spec`, `make logo` if `s a n` changed, `make site`.
+- **`README.md` is the front page, and short** (owner, 2026-12-27): what the font is, its characters, how to use it. The lab, the build, the layout and the licences
+  file by file are in `docs/development.md`; a change to them goes there.
 - **What the page says:** the font alone. No sauna app or other app, none of our tools, no lab, no Take A (the owner's wish), and no claim that
   Sauuna was tested. Its design and words are the owner's (2026-12-25).
 - The product page: `.github/workflows/pages.yml` deploys `site/` as committed, on every push to `main`

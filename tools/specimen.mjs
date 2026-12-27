@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes the parts of the product page that come from the font and the logo, so none of them is kept by hand:
+// Writes the parts of the product page, and the picture at the README's head, that come from the font and the logo, so none of
+// them is kept by hand:
 //
 //   site/fonts/Sauuna-Regular.woff2   the font just built (build/, `make font`), and its licence beside it
 //   site/fonts/Sauuna-OFL.txt
@@ -8,11 +9,13 @@
 //   site/img/sauuna-logo.svg          logo/sauuna-logo.svg, its colours following the page's scheme
 //   site/img/favicon-32.png, -180.png the logo's three waves, by logo/logo.html
 //   site/img/og-preview.jpg           the link preview, 1200 x 630: the logo, and two lines set in the font
+//   docs/img/hero.png                 the README's picture, 1280 x 520 at twice the pixels: the logo, a line set in the font,
+//                                     and the page's watch, fogged
 //
 //   node tools/specimen.mjs           `make site`
 //   node tools/specimen.mjs --check   `make check-site`: writes them into build/site-check/ instead, and fails unless
-//                                     site/ holds the same, byte for byte. The preview is compared as a picture, since
-//                                     its bytes and the edges of its letters differ between platforms. Then the
+//                                     the same is there, byte for byte. The preview and the README's picture are compared
+//                                     as pictures, since their bytes and the edges of their letters differ between platforms. Then the
 //                                     page is opened from disk, light and dark, scrolled and its slider moved: no error,
 //                                     no request or hint to another site, no sideways scrolling on a phone, the font's
 //                                     whole set shown, the fog moving, and every link of its own leading somewhere.
@@ -35,10 +38,11 @@ if (args.length > (check ? 1 : 0)) {
 }
 const read = (f) => readFileSync(resolve(ROOT, f));
 const text = (f) => read(f).toString('utf8');
-const PREVIEW = 'img/og-preview.jpg';
-// How far the preview may be off, 0 to 255, after both are shrunk 8 times, which evens out how a platform draws edges.
-// Measured: 0 to the same platform's, 7 between macOS and Linux; 25 for 0.01 of the cap height more between the letters.
-const PREVIEW_TOLERANCE = 15;
+const PREVIEW = 'site/img/og-preview.jpg', HERO = 'docs/img/hero.png';
+const PICTURES = { [PREVIEW]: [1200, 630], [HERO]: [2560, 1040] };
+// How far a picture may be off, 0 to 255, after both are shrunk 8 times, which evens out how a platform draws edges.
+// Measured: 0 to the same platform's, 7 (the preview) and 6 (the README's) between macOS and Linux; 25 for 0.01 of the cap height more between the letters.
+const TOLERANCE = 15;
 
 // The page's ink and heat, light and dark (its --ink and --heat; the logo's colours too).
 const SCHEME = { light: { ink: '#1e1a16', heat: '#d2541a' }, dark: { ink: '#efe9e2', heat: '#f2803f' } };
@@ -122,6 +126,13 @@ const siteLogo = logo.replaceAll(`stroke="${SCHEME.light.ink}"`, 'class="ink"').
     'licence: https://github.com/wkusnierczyk/sauuna/blob/main/logo/README.md -->\n' +
     `<style>${colours(SCHEME.light)}@media (prefers-color-scheme:dark){${colours(SCHEME.dark)}}</style>\n<title>`);
 
+// The logo's SVG in a place of its own in a picture.
+function placed(svg, x, y, width, height) {
+  const size = / width="\d+" height="\d+"/;
+  if (!size.test(svg)) throw new Error("the logo's SVG does not begin with its width and height");
+  return svg.replace(size, ` x="${x}" y="${y}" width="${width}" height="${height}"`);
+}
+
 // The link preview: on the page's light ground the logo, and two lines in the font under it.
 function preview(font) {
   const lines = ['A typeface for reading a watch in the sauna', 'löyly · 86° · 12:47'];
@@ -129,8 +140,27 @@ function preview(font) {
   const middle = (t, y, colour) => setText(t, 600 - starts(t).at(-1) * cap / 2, y, cap, `fill="${colour}"`);
   return `<style>@font-face{font-family:Sauuna;src:url(data:font/woff2;base64,${font.toString('base64')})}body{margin:0;background:#f5f3f0}` +
     'svg{display:block}text{font-family:Sauuna;text-rendering:geometricPrecision}</style><svg width="1200" height="630">' +
-    logo.replace(/ width="\d+" height="\d+"/, ' x="247" y="78" width="706" height="330"') +
+    placed(logo, 247, 78, 706, 330) +
     `${middle(lines[0], 500, SCHEME.light.ink)}${middle(lines[1], 572, '#6b6259')}</svg>`;
+}
+
+// The README's picture: on the logo's dark ground, which suits a light page and a dark one, the logo, a line in the font and
+// the watch of the page's head, fogged.
+function hero(font) {
+  const { ink } = SCHEME.dark, dial = text('site/index.html').match(/<div class="dial">\s*<svg[^>]*>([^]*?)<\/svg>/)?.[1];
+  if (!dial) throw new Error('site/index.html has no watch, <div class="dial"> with an <svg> in it, for the README\'s picture');
+  return `<style>@font-face{font-family:Sauuna;src:url(data:font/woff2;base64,${font.toString('base64')})}body{margin:0}` +
+    'svg{display:block}text{font-family:Sauuna;text-rendering:geometricPrecision}</style><svg width="1280" height="520"><defs>' +
+    '<clipPath id="glass"><circle cx="208" cy="208" r="208"/></clipPath>' +
+    '<filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter>' +
+    '<radialGradient id="haze" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".16"/>' +
+    '<stop offset="1" stop-color="#dce4eb" stop-opacity=".09"/></radialGradient></defs>' +
+    '<rect width="1280" height="520" rx="24" fill="#1b1815"/>' +
+    placed(text('logo/sauuna-logo-on-dark.svg'), 80, 92, 520, 243) +
+    setText('For reading a watch in the sauna', 86, 418, 26.6, `fill="${ink}"`) +
+    '<g transform="translate(784 64) scale(.9423)"><circle cx="208" cy="208" r="222" fill="#4a443d"/>' +
+    '<circle cx="208" cy="208" r="220" fill="#2a2622"/><circle cx="208" cy="208" r="208"/>' +
+    `<g clip-path="url(#glass)"><g filter="url(#blur)">${dial}</g><circle cx="208" cy="208" r="208" fill="url(#haze)"/></g></g></svg>`;
 }
 
 // ---- Drawing, writing, checking ----
@@ -179,27 +209,28 @@ async function favicons() {
   return urls.map((u) => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'));
 }
 
-async function previewJpeg(font) {
-  const page = await open({ viewport: { width: 1200, height: 630 } });
-  await page.setContent(preview(font));
+async function picture(content, width, height, scale, options) {
+  const page = await open({ viewport: { width, height }, deviceScaleFactor: scale });
+  await page.setContent(content);
   await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
-  return page.screenshot({ type: 'jpeg', quality: 88 });
+  return page.screenshot(options);
 }
 
-// The largest difference between two pictures of 1200 x 630, each shrunk 8 times.
-async function difference(a, b) {
+// The largest difference between two pictures of one size, each shrunk 8 times; Infinity when one is no picture, or of another size.
+async function difference(a, b, [width, height]) {
   const page = await open();
-  return page.evaluate(async (pictures) => {
+  return page.evaluate(async ({ pictures, width, height }) => {
+    const w = Math.floor(width / 8), h = Math.floor(height / 8);
     const [p, q] = await Promise.all(pictures.map(async (b64) => {
-      const bitmap = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${b64}`)).blob());
-      if (bitmap.width !== 1200 || bitmap.height !== 630) throw new Error(`the preview is ${bitmap.width} x ${bitmap.height}`);
-      const context = Object.assign(document.createElement('canvas'), { width: 150, height: 78 }).getContext('2d');
+      const bitmap = await createImageBitmap(await (await fetch(`data:;base64,${b64}`)).blob()).catch(() => null);
+      if (bitmap?.width !== width || bitmap.height !== height) return null;
+      const context = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
       context.imageSmoothingQuality = 'high';
-      context.drawImage(bitmap, 0, 0, 150, 78);
-      return context.getImageData(0, 0, 150, 78).data;
+      context.drawImage(bitmap, 0, 0, w, h);
+      return context.getImageData(0, 0, w, h).data;
     }));
-    return p.reduce((most, v, i) => Math.max(most, Math.abs(v - q[i])), 0);
-  }, [a, b].map((picture) => picture.toString('base64')));
+    return !p || !q ? Infinity : p.reduce((most, v, i) => Math.max(most, Math.abs(v - q[i])), 0);
+  }, { pictures: [a, b].map((data) => data.toString('base64')), width, height });
 }
 
 // Where the page points: no `<link>` to another site but the canonical one, and everything of its own is there.
@@ -248,30 +279,31 @@ async function visit(colorScheme) {
   }));
 }
 
-const OUT = check ? 'build/site-check' : 'site';
+const OUT = check ? 'build/site-check' : '.';
 try {
   const font = read('build/Sauuna-Regular.woff2');
   const [small, large] = await favicons();
   const files = {
-    'fonts/Sauuna-Regular.woff2': font,
-    'fonts/Sauuna-OFL.txt': read('OFL.txt'),
-    'index.html': Buffer.from(pageWithDiagrams()),
-    'img/sauuna-logo.svg': Buffer.from(siteLogo),
-    'img/favicon-32.png': small,
-    'img/favicon-180.png': large,
-    [PREVIEW]: await previewJpeg(font),
+    'site/fonts/Sauuna-Regular.woff2': font,
+    'site/fonts/Sauuna-OFL.txt': read('OFL.txt'),
+    'site/index.html': Buffer.from(pageWithDiagrams()),
+    'site/img/sauuna-logo.svg': Buffer.from(siteLogo),
+    'site/img/favicon-32.png': small,
+    'site/img/favicon-180.png': large,
+    [PREVIEW]: await picture(preview(font), 1200, 630, 1, { type: 'jpeg', quality: 88 }),
+    [HERO]: await picture(hero(font), 1280, 520, 2, { omitBackground: true }),
   };
   if (problems.length) throw new Error('nothing is written');
   for (const [f, data] of Object.entries(files)) {
-    const committed = resolve(ROOT, 'site', f), had = existsSync(committed) ? readFileSync(committed) : null;
+    const committed = resolve(ROOT, f), had = existsSync(committed) ? readFileSync(committed) : null;
     const same = had?.equals(data);
     if (same && !check) continue;
-    if (check && !same && !(had && f === PREVIEW && await difference(had, data) <= PREVIEW_TOLERANCE)) {
-      problems.push(`site/${f} is not what the font and the logo give now`);
+    if (check && !same && !(had && PICTURES[f] && await difference(had, data, PICTURES[f]) <= TOLERANCE)) {
+      problems.push(`${f} is not what the font and the logo give now`);
     }
     mkdirSync(dirname(resolve(ROOT, OUT, f)), { recursive: true });
     writeFileSync(resolve(ROOT, OUT, f), data);
-    if (!check) console.log(`specimen: wrote site/${f} (${data.length} bytes)`);
+    if (!check) console.log(`specimen: wrote ${f} (${data.length} bytes)`);
   }
   if (problems.length) problems.push('run `make site` and commit what it writes (what it gives now is in build/site-check/)');
   for (const scheme of ['light', 'dark']) await visit(scheme);
@@ -283,4 +315,4 @@ try {
 
 for (const p of new Set(problems)) console.error(`specimen: FAIL ${p}`);
 if (problems.length) process.exit(1);
-console.log(check ? 'specimen: site/ is what the font and the logo give now, and the page opens from disk' : 'specimen: OK');
+console.log(check ? 'specimen: site/ and docs/img/hero.png are what the font and the logo give now, and the page opens from disk' : 'specimen: OK');
