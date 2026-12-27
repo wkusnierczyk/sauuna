@@ -63,7 +63,7 @@ A tag `v<version>` on `main` publishes the release: GitHub Actions run every che
 | [`logo/`](../logo/) | the logo, as SVG and PNG, also on dark; its page with the controls (`logo.html`, opened in a browser), its drawing code (`logo.js`) and its settings (`take-a-logo.json`) |
 | [`tools/`](../tools/) | scripts the build runs: the lab check, the font's spec (`font-spec.mjs`), the logo's files (`logo.mjs`) and what the product page takes from the font and the logo (`specimen.mjs`); in [`generator/`](../tools/generator/), the generator that builds the font from its spec, its check and its pinned packages; in [`bundle/`](../tools/bundle/), what packs the release's zip and writes its notes |
 | `docs/` | this page, and the picture at the README's head (`img/hero.png`) |
-| [`site/`](../site/) | the product page, deployed to GitHub Pages, set in the font as built, with diagrams drawn from its spec (`make site`) |
+| [`site/`](../site/) | the product page, deployed to GitHub Pages, its titles and samples set in the font as built, with diagrams drawn from its spec (`make site`) |
 | [`bundle/`](../bundle/) | the README that ships in the release's zip (`README.txt`) |
 | `.github/workflows/` | CI: `make font check` on every pull request, with the fonts and the bundle it builds as artifacts; the release, on a tag; the product page's deployment |
 | `Makefile`, `package.json` | the build: `make setup`, `make font`, `make bundle`, `make check`, `make spec`, `make logo`, `make site`, `make clean` |
@@ -85,8 +85,8 @@ A tag `v<version>` on `main` publishes the release: GitHub Actions run every che
 - **Except the logo, wherever it appears** (`logo/`, the product page, the picture at the README's head, the copy the glyph lab shows), with
   its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 - **Under `site/`**, the product page: `site/fonts/` holds Sauuna, under the OFL
-  ([`site/fonts/Sauuna-OFL.txt`](../site/fonts/Sauuna-OFL.txt)), and Atkinson Hyperlegible, Copyright 2020 Braille Institute of
-  America, Inc., under its own OFL ([`site/fonts/AtkinsonHyperlegible-OFL.txt`](../site/fonts/AtkinsonHyperlegible-OFL.txt));
+  ([`site/fonts/Sauuna-OFL.txt`](../site/fonts/Sauuna-OFL.txt)), and Noto Sans SemiCondensed, Copyright 2022 The Noto Project
+  Authors, under its own OFL ([`site/fonts/NotoSans-OFL.txt`](../site/fonts/NotoSans-OFL.txt));
   the diagrams in `site/index.html`, generated from the font's spec, are under the OFL;
   the logo's files in `site/img/` (the logo, the favicons, the link preview) all rights reserved; the
   rest of `site/` under MIT.

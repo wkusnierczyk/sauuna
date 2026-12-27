@@ -25,10 +25,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="The Sauuna logo, the word sauuna with steam over its two u's, above two lines set in Sauuna: A typeface for reading a watch in the sauna; löyly · 86° · 12:47">
 <style>
-/* The running text: Atkinson Hyperlegible, by the Braille Institute, the whole fonts, converted from google/fonts' TTFs
-   to WOFF2 unchanged; SIL Open Font License 1.1, fonts/AtkinsonHyperlegible-OFL.txt. */
-@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2"); }
+/* The running text: Noto Sans SemiCondensed, by the Noto Project, cut from google/fonts' variable TTF (version 2.015, width 87.5,
+   weights 400 and 700) to the Latin letters and punctuation; SIL Open Font License 1.1, fonts/NotoSans-OFL.txt. */
+@font-face { font-family: "Noto Sans SemiCondensed"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/NotoSans-SemiCondensedRegular.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans SemiCondensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/NotoSans-SemiCondensedBold.woff2") format("woff2"); }
 /* Sauuna itself, the released file; SIL Open Font License 1.1, fonts/Sauuna-OFL.txt. */
 @font-face { font-family: "Sauuna"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/Sauuna-Regular.woff2") format("woff2"); }
 
@@ -40,10 +40,11 @@
   --surface: #ffffff;
   --line: #e2dcd4;
   --ink: #1e1a16;
-  --ink-muted: #6b6259;
+  --ink-muted: #574e45;
   --heat: #d2541a;
   --accent: #b4460f;
-  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --sans: "Noto Sans SemiCondensed", system-ui, sans-serif;
+  --title: "Sauuna", "Noto Sans SemiCondensed", system-ui, sans-serif; /* the titles, larger: the font has no Bold */
   --wrap: 1080px;
   --gutter: 16px;
   --radius: 14px;
@@ -54,7 +55,7 @@
     --surface: #1d1a17;
     --line: #35302a;
     --ink: #efe9e2;
-    --ink-muted: #a79d92;
+    --ink-muted: #b8ada1;
     --heat: #f2803f;
     --accent: #f2803f;
   }
@@ -70,7 +71,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--sans);
+  font: 400 1.125rem/1.55 var(--sans);
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -129,8 +130,8 @@ nav.toc a:hover { color: var(--accent); text-decoration: underline; }
 /* ---- Sections ---- */
 section { padding: 72px 0; scroll-margin-top: -40px; }
 section + section { border-top: 1px solid var(--line); }
-h2 { font: 700 clamp(1.625rem, 4.4vw, 2.375rem)/1.15 var(--sans); margin: 0 0 8px; }
-.kicker { margin: 0 0 6px; font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h2 { font: 400 clamp(2rem, 5.4vw, 3rem)/1.12 var(--title); margin: 0 0 8px; }
+.kicker { margin: 0 0 6px; font: 400 1rem/1.55 var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .section-lede { color: var(--ink-muted); max-width: 40em; margin: 0 0 36px; }
 
 /* Legibility: the studies */
@@ -148,7 +149,7 @@ h2 { font: 700 clamp(1.625rem, 4.4vw, 2.375rem)/1.15 var(--sans); margin: 0 0 8p
 .show.dark { background: #000; border-color: #000; }
 .show svg { display: block; width: 100%; height: auto; }
 .show.dark svg { max-width: 420px; margin: 0 auto; }
-.idea h3 { font: 700 1.4375rem/1.2 var(--sans); margin: 0 0 8px; }
+.idea h3 { font: 400 1.75rem/1.2 var(--title); margin: 0 0 8px; }
 .idea p { margin: 0; color: var(--ink-muted); }
 .letters { fill: var(--ink); }
 .guide { stroke: var(--heat); stroke-width: 1.5; fill: none; }
@@ -301,7 +302,7 @@ footer p { margin: 0 0 6px; }
 <footer>
   <div class="wrap">
     <p>Copyright 2026 Wacław Kuśnierczyk. The font and the diagrams: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/OFL.txt">SIL Open Font License 1.1</a>. This page: <a href="https://github.com/wkusnierczyk/sauuna/blob/main/LICENSE">MIT License</a>. The logo: all rights reserved.</p>
-    <p>Running text set in <a href="fonts/AtkinsonHyperlegible-OFL.txt">Atkinson Hyperlegible</a>, by the Braille Institute, under the SIL Open Font License 1.1.</p>
+    <p>Running text set in <a href="fonts/NotoSans-OFL.txt">Noto Sans SemiCondensed</a>, by the Noto Project, under the SIL Open Font License 1.1.</p>
   </div>
 </footer>
 <script>
