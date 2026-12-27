@@ -1,7 +1,7 @@
 # sauuna
 
 A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a project of its own. Release
-0.1.0 is planned: `design.md` §12, the milestone `0.1.0`, and its issues.
+0.1.0 is the first: `design.md` §12. What comes after is in the milestone `Backlog`.
 
 ## Rules
 
@@ -40,7 +40,7 @@ A typeface for the sauna watch app (wkusnierczyk/garmin-sauna-app), and a projec
   Atkinson Hyperlegible, © Braille Institute, under its own OFL (each with its licence file beside it); the diagrams in
   `site/index.html`, generated from the spec, under the OFL; the logo's files in `site/img/` all rights reserved; the rest MIT.
 - `Co-Authored-By:` trailers in commits; **no Claude session links** in commits, PRs or comments: the
-  repository goes public at 0.1.0.
+  repository is public from 0.1.0 on.
 - Design document headings stay valid anchors: no em or en dashes, slashes or colons. Keep the two
   trailing spaces on the metadata lines.
 
@@ -58,7 +58,7 @@ The playbook's `reference/tracking.md` applies, adapted to a font, which has no 
   what they depend on). Title prefixes `[FEATURE]`, `[BUG]`, `[CLEANUP]`, `[DOCS]`.
 - **Project board:** [Sauuna](https://github.com/users/wkusnierczyk/projects/62) (user project 62, linked
   to this repository), Status `Pending` / `Parked` / `Progressing` / `Done`, with every issue and PR on it,
-  set together with the `progress:` label. It also holds wkusnierczyk/garmin-sauna-app#33, which waits on
+  set together with the `progress:` label. It also holds wkusnierczyk/garmin-sauna-app#33, the app's side of
   release 0.1.0.
 - **PRs:** every change goes through a PR, even while `main` is unprotected: the playbook's steps (title
   prefix, labels, `Closes #N`, linked with `~/dev/garmin/playbook/tools/link-pr.sh`, Codex locally with
@@ -71,7 +71,7 @@ The playbook's `reference/tracking.md` applies, adapted to a font, which has no 
 One integration branch per release, as the family rules and the playbook's `release.md` describe (owner,
 2026-12-19):
 
-- `dev-<version>` is cut from `origin/main` when the release's work starts (`dev-0.1.0` exists).
+- `dev-<version>` is cut from `origin/main` when the release's work starts.
   Every branch starts from `origin/dev-<version>`, and every PR targets it, small fixes included: a PR
   merged straight into `main` breaks the fast-forward.
 - The release PR (`[DOCS] Release as <version>`) is the branch's last. Then the owner fast-forwards
@@ -206,7 +206,6 @@ distributions install them themselves), then:
   `gh api -X POST repos/wkusnierczyk/sauuna/pages -f build_type=workflow`. Enabled after the
   fast-forward, follow it with `gh workflow run pages.yml` (#27).
 - CI (`.github/workflows/build.yml`) runs `make -k font check` (every check, whichever fails) on every PR and every push to `dev-*`, on Linux,
-  with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`), the release's zip (`bundle`) and, on a failure, the pictures of what differs (`differences`) as artifacts. Actions are enabled, but while the repository is private GitHub
-  refuses to start the job for billing (failed payments or the spending limit), so a PR's red `build`
-  check is that refusal, not a check result. The owner plans to make the repository public at the
-  0.1.0 release; until the refusal is resolved, every PR shows `make font check` run locally.
+  with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`), the release's zip (`bundle`) and, on a failure, the pictures of what differs (`differences`) as artifacts. While the repository was private,
+  until 0.1.0, GitHub refused to start the job for billing, so a red `build` check on a PR of that time is that refusal, not a
+  check result; those PRs show `make font check` run locally.

@@ -12,11 +12,8 @@
 # stylesheet with an empty one, refuses any other request that is not a local file, and
 # runs Chromium with no host resolution.
 #
-# Actions are enabled, but while the repository is private GitHub refuses to start the
-# job for billing ("recent account payments have failed or your spending limit needs to
-# be increased"), so the red `build` check on a PR is that refusal, not a check result.
-# The owner plans to make the repository public at the 0.1.0 release; until the refusal
-# is resolved, each PR shows `make font check` run locally.
+# While the repository was private, until the 0.1.0 release, GitHub refused to start the job
+# for billing, so a red `build` check on a PR of that time is the refusal, not a check result.
 #
 # The runner is named, not ubuntu-latest, which moves to a new Ubuntu by itself (it is 26.04
 # as of December 2026): a change of system is a change here, as a new version of anything else.

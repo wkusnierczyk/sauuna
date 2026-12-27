@@ -8,8 +8,7 @@
 # on an uploaded artifact, so no _config.yml is needed.
 #
 # Pages is enabled with the source "GitHub Actions" when the repository goes public at the 0.1.0
-# release (design.md §12.4; CLAUDE.md, Build, has the call and its order); until then this workflow
-# does not run (GitHub refuses Actions on the private repository for billing, see build.yml).
+# release (design.md §12.4; CLAUDE.md, Build, has the call and its order).
 #
 # Actions pinned by commit SHA, the release trailing, as build.yml pins them.
 name: pages
