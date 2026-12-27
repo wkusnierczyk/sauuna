@@ -205,5 +205,5 @@ distributions install them themselves), then:
   fast-forward, follow it with `gh workflow run pages.yml` (#27).
 - CI (`.github/workflows/build.yml`) runs `make -k font check` (every check, whichever fails) on every PR and every push to `dev-*`, on Linux,
   with the packages and Playwright's Chromium cached, and keeps the fonts (`fonts`), the release's zip (`bundle`) and, on a failure, the pictures of what differs (`differences`) as artifacts. While the repository was private,
-  until 0.1.0, GitHub refused to start the job for billing, so a red `build` check on a PR up to #51 is that refusal, not a
+  until 0.1.0, GitHub refused to start the job for billing, so a red `build` check on a PR of that time is that refusal, not a
   check result; those PRs show `make font check` run locally.

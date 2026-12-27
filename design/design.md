@@ -140,7 +140,7 @@ Settings kept for reference are saved as takes in `takes/`, one complete JSON fi
 
 **The owner's choices** (owner, 2026-12-25, #33). In the published lab, *Save my choices* sends the parameters as they stand to the artifact's database, for Claude to read before any work on the shapes. Auto-save, a switch, does it after every change; it is off at first, so that experiments are not taken for choices. Opened from disk, the lab hides the bar, and *Copy settings* gives the same parameters.
 
-Once the parameters settle, the generator writes the font with `fontTools`, and hand refinement starts where it pays: the smallest sizes and the most common figures.
+The generator writes the font from them (§8). Tuning the smallest bitmaps by hand comes after 0.1.0 (§11).
 
 ## 8. Pipeline
 
@@ -178,7 +178,7 @@ The **SIL Open Font License 1.1**, with **"Sauuna" as a Reserved Font Name** (ow
 
 The repository is licensed in three parts (owner, 2026-12-20):
 
-- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`) **their sources** (`design/`: the lab, the takes; `font/`: the spec the font is built from, §8) and **anything generated from them** under the OFL, as above.
+- **The fonts** (the release's TTF and WOFF2), **the text files that ship with them** (`OFL.txt`, `FONTLOG.txt`, `bundle/`), **their sources** (`design/`: the lab, the takes; `font/`: the spec the font is built from, §8) and **anything generated from them** under the OFL, as above.
 - **All other code, wherever it lives** (`tools/`, the generator, the `Makefile`, the workflows), and **everything else** (the rest of `site/`, `README.md`, `CLAUDE.md`, ...) under the MIT licence, as the owner's tools are: `LICENSE` at the repository's root.
 - **Except the logo, wherever it appears** (`logo/`, the product page, the copy of the SVG the lab shows), with its drawing code and settings (`logo/`): all rights reserved, under neither licence.
 
@@ -239,7 +239,7 @@ A page for the font, not for the app, on GitHub Pages (`wkusnierczyk.github.io/s
 - **Legibility:** what research says of type read through fog, blur and at a glance, each finding with its source, also what speaks against the design; and that Sauuna itself has not been tested;
 - **Design:** the six ideas behind the shapes (§4), each with a diagram;
 - **Characters:** the whole set, and a line to type in;
-- **Download**, pointing at the latest release (before the first one GitHub shows the repository's releases page, still empty), the licence, and links to the repository.
+- **Download**, pointing at the latest release, the licence, and links to the repository.
 
 The page is about the font alone: no app, no word of how or with what tools the font is made (owner, 2026-12-25).
 
@@ -247,7 +247,7 @@ It loads the font as built from the spec, the same bytes as the release's WOFF2,
 
 ### 12.4 Going public
 
-The repository was private until 0.1.0 and is public from its release (owner, 2026-12-19): GitHub Pages and public release downloads need it. Before the switch: no secrets, no Claude session links in the history (none on 2026-12-19), the licence files in place, and `main` protected once the plan allows it.
+The repository was private until 0.1.0 and is public from its release (owner, 2026-12-19): GitHub Pages and public release downloads need it. Before the switch: no secrets, no Claude session links in the history (none on 2026-12-27), the licence files in place. After it: `main` protected, which the plan allows for a public repository only.
 
 ## 13. References
 
